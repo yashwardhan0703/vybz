@@ -41,34 +41,58 @@ declare global {
 
 let apiLoaded = false;
 let apiLoading = false;
+let apiPromise: Promise<void> | null = null;
 
 function loadYouTubeAPI(): Promise<void> {
   if (typeof window !== 'undefined' && window.YT && window.YT.Player) {
     apiLoaded = true;
+    apiLoading = false;
     return Promise.resolve();
   }
   if (apiLoaded) return Promise.resolve();
-  if (apiLoading) {
-    return new Promise((res) => {
-      const orig = window.onYouTubeIframeAPIReady;
-      window.onYouTubeIframeAPIReady = () => {
-        orig?.();
-        apiLoaded = true;
-        res();
-      };
-    });
-  }
+  if (apiLoading && apiPromise) return apiPromise;
+
   apiLoading = true;
-  return new Promise((res) => {
+  apiPromise = new Promise((res, rej) => {
+    let settled = false;
+    const timeoutId = window.setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      apiLoading = false;
+      apiPromise = null;
+      rej(new Error('YouTube IFrame API load timeout'));
+    }, 8000);
+
+    const prevReady = window.onYouTubeIframeAPIReady;
     window.onYouTubeIframeAPIReady = () => {
+      try {
+        prevReady?.();
+      } catch {}
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timeoutId);
       apiLoaded = true;
       apiLoading = false;
       res();
     };
-    const tag = document.createElement('script');
-    tag.src = 'https://www.youtube.com/iframe_api';
-    document.head.appendChild(tag);
+
+    const existing = document.querySelector('script[src*="youtube.com/iframe_api"]');
+    if (!existing) {
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      tag.async = true;
+      tag.onerror = () => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timeoutId);
+        apiLoading = false;
+        apiPromise = null;
+        rej(new Error('Failed to load YouTube IFrame API'));
+      };
+      document.head.appendChild(tag);
+    }
   });
+  return apiPromise;
 }
 
 export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>) {
@@ -93,6 +117,9 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
   const userIntentPlayingRef = useRef<boolean>(false);
   const lastPositionRef = useRef<number>(0);
   const failedTrackIdsRef = useRef<Set<string>>(new Set());
+  const verifiedTrackIdsRef = useRef<Set<string>>(new Set());
+  const autoAdvancedTrackRef = useRef<string>('');
+  const loadingWatchdogRef = useRef<number | null>(null);
   const wasPlayingBeforeHideRef = useRef<boolean>(false);
   const currentWorldRef = useRef(usePlayerStore.getState().currentWorld);
   const repeatModeRef = useRef(usePlayerStore.getState().repeatMode);
@@ -375,9 +402,23 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
           }
           setCurrentTime(cur);
 
-          // Periodically persist playback progress to localStorage (when time changes by at least 1s)
-          if (Math.abs(cur - lastSavedTimeRef.current) >= 1) {
+          // Periodically persist playback progress to localStorage (every 2s to avoid transition jank)
+          if (Math.abs(cur - lastSavedTimeRef.current) >= 2) {
             persistState();
+          }
+
+          // Skip trailing YouTube outro silence for snappier queue transition
+          const curTrackId = activeCustomTrackRef.current?.videoId || usePlayerStore.getState().currentTrackId;
+          if (
+            dur > 30 &&
+            cur >= dur - 0.6 &&
+            userIntentPlayingRef.current &&
+            curTrackId &&
+            autoAdvancedTrackRef.current !== curTrackId
+          ) {
+            autoAdvancedTrackRef.current = curTrackId;
+            playNextTrackRef.current();
+            return;
           }
         } else if (lastPositionRef.current <= 1) {
           setCurrentTime(0);
@@ -752,15 +793,17 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
     };
   }, [setIsPlaying, setCurrentTime]);
 
-  // Initialize YT Player once (deferred 800ms so initial Home screen paints & scrolls first without WebView IFrame stall)
+  // Preload YouTube API immediately (non-blocking) and mount player after 150ms first paint
   useEffect(() => {
     let isCancelled = false;
     const container = containerRef.current;
 
+    const apiBootPromise = loadYouTubeAPI().catch(() => {});
+
     const initTimer = window.setTimeout(() => {
       if (isCancelled || !container) return;
-      loadYouTubeAPI().then(() => {
-        if (isCancelled || !container) return;
+      apiBootPromise.then(() => {
+        if (isCancelled || !container || !window.YT?.Player) return;
 
         container.innerHTML = '';
         const mountNode = document.createElement('div');
@@ -783,6 +826,7 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
           playerVars: {
             autoplay: 0 as YT.AutoPlay,
             playsinline: 1 as YT.PlaysInline,
+            origin: typeof window !== 'undefined' ? window.location.origin : 'https://vybzmusic.online',
             rel: 0,
             controls: 0,
             disablekb: 1,
@@ -806,6 +850,22 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
                 }
                 if (isShuffleRef.current) {
                   e.target.setShuffle(true);
+                }
+
+                if (pendingTrackRef.current) {
+                  const pt = pendingTrackRef.current;
+                  pendingTrackRef.current = null;
+                  playCustomVideoId(
+                    pt.videoId,
+                    pt.title,
+                    pt.artist,
+                    pt.thumbnail,
+                    pt.contextQueue,
+                    pt.queueStartIndex,
+                    pt.isVibeRadioMode,
+                    pt.initialDuration
+                  );
+                  return;
                 }
 
                 if (hasSavedTrack) {
@@ -875,20 +935,7 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
                   setTimeout(updateTrackMeta, 400);
                 }
 
-                if (pendingTrackRef.current) {
-                  const pt = pendingTrackRef.current;
-                  pendingTrackRef.current = null;
-                  playCustomVideoId(
-                    pt.videoId,
-                    pt.title,
-                    pt.artist,
-                    pt.thumbnail,
-                    pt.contextQueue,
-                    pt.queueStartIndex,
-                    pt.isVibeRadioMode,
-                    pt.initialDuration
-                  );
-                } else if (userIntentPlayingRef.current) {
+                if (userIntentPlayingRef.current) {
                   e.target.playVideo();
                 }
               } catch {}
@@ -897,6 +944,10 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
             const state = e.data;
             syncPlayerTimes();
             if (state === window.YT.PlayerState.PLAYING) {
+              if (loadingWatchdogRef.current) {
+                window.clearTimeout(loadingWatchdogRef.current);
+                loadingWatchdogRef.current = null;
+              }
               setIsPlaying(true);
               setIsLoading(false);
               userIntentPlayingRef.current = true;
@@ -919,7 +970,47 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
               startProgressInterval();
               updateTrackMeta();
               syncPlayerTimes();
-              persistState();
+              window.setTimeout(persistState, 0);
+
+              // Pre-verify next queue track embeddability in background to avoid onError transition lag
+              const nextIdx = queueIndexRef.current + 1;
+              const nextItem = queueRef.current[nextIdx];
+              if (
+                nextItem &&
+                nextItem.id &&
+                !verifiedTrackIdsRef.current.has(nextItem.id) &&
+                !failedTrackIdsRef.current.has(nextItem.id)
+              ) {
+                verifiedTrackIdsRef.current.add(nextItem.id);
+                fetch(
+                  `https://www.youtube.com/oembed?url=${encodeURIComponent(
+                    `https://www.youtube.com/watch?v=${nextItem.id}`
+                  )}&format=json`
+                )
+                  .then((r) => {
+                    if (r.ok || r.status >= 500) return;
+                    failedTrackIdsRef.current.add(nextItem.id);
+                    const q = `${nextItem.title} ${nextItem.artist || ''} official audio`;
+                    return fetch(`/api/search?q=${encodeURIComponent(q)}`)
+                      .then((sr) => (sr.ok ? sr.json() : null))
+                      .then((data) => {
+                        const results: Array<{ id: string; title: string; thumbnail?: string }> =
+                          data?.results || [];
+                        const alt = results.find(
+                          (x) => x.id && x.id !== nextItem.id && !failedTrackIdsRef.current.has(x.id)
+                        );
+                        if (alt && queueRef.current[nextIdx]?.id === nextItem.id) {
+                          queueRef.current[nextIdx] = {
+                            ...nextItem,
+                            id: alt.id,
+                            thumbnail: alt.thumbnail || nextItem.thumbnail,
+                          };
+                          setPlaybackQueue([...queueRef.current], queueIndexRef.current);
+                        }
+                      });
+                  })
+                  .catch(() => {});
+              }
             } else if (state === window.YT.PlayerState.PAUSED) {
               if (userIntentPlayingRef.current) {
                 // Keep playing in background when screen turns off or user switches apps (Both APK and Web/PWA!)
@@ -991,9 +1082,14 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
               playNextTrackRef.current();
             }
           },
-          onError: () => {
+          onError: (e: YT.OnErrorEvent) => {
+            if (loadingWatchdogRef.current) {
+              window.clearTimeout(loadingWatchdogRef.current);
+              loadingWatchdogRef.current = null;
+            }
             const failedTrack = activeCustomTrackRef.current;
             const failedId = failedTrack?.videoId;
+            console.warn('[VybZ] YT Player error:', e?.data, failedId);
 
             if (failedId) {
               failedTrackIdsRef.current.add(failedId);
@@ -1056,11 +1152,15 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
 
         new window.YT.Player(mountNode, playerOptions);
       });
-    }, 800);
+    }, 150);
 
     return () => {
       isCancelled = true;
       window.clearTimeout(initTimer);
+      if (loadingWatchdogRef.current) {
+        window.clearTimeout(loadingWatchdogRef.current);
+        loadingWatchdogRef.current = null;
+      }
       stopProgressInterval();
       try {
         playerRef.current?.destroy();
@@ -1143,11 +1243,15 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
     userIntentPlayingRef.current = true;
     wasPlayingBeforeHideRef.current = true;
     ensureSilentAudio();
+    setIsLoading(true);
+    if (loadingWatchdogRef.current) window.clearTimeout(loadingWatchdogRef.current);
+    loadingWatchdogRef.current = window.setTimeout(() => {
+      setIsLoading(false);
+    }, 8000);
     const p = playerRef.current;
     if (!p) return;
 
     try {
-      setIsLoading(true);
       p.playVideo();
     } catch {
       if (activeCustomTrackRef.current?.videoId) {
@@ -1183,6 +1287,7 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
   const seekTo = useCallback(
     (sec: number) => {
       lastPositionRef.current = sec;
+      autoAdvancedTrackRef.current = '';
       const p = playerRef.current;
       if (!p) return;
       try {
@@ -1206,8 +1311,33 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
       initialDuration?: string | number
     ) => {
       const p = playerRef.current;
+      userIntentPlayingRef.current = true;
+      wasPlayingBeforeHideRef.current = true;
+      ensureSilentAudio();
+      autoAdvancedTrackRef.current = '';
+
+      const resolvedTitle = title || 'Playing Song';
+      const resolvedArtist = artist || 'YouTube Music';
+      const resolvedThumb = thumbnail || `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`;
+
+      if (loadingWatchdogRef.current) window.clearTimeout(loadingWatchdogRef.current);
+      loadingWatchdogRef.current = window.setTimeout(() => {
+        setIsLoading(false);
+      }, 8000);
+
       if (!p) {
-        ensureSilentAudio();
+        setIsLoading(true);
+        setTrackInfo(
+          queueStartIndex !== undefined ? Math.max(0, queueStartIndex) : 0,
+          contextQueue?.length || 1,
+          resolvedTitle,
+          resolvedArtist,
+          resolvedThumb,
+          videoId
+        );
+        if (contextQueue && contextQueue.length > 0) {
+          setPlaybackQueue([...contextQueue], Math.max(0, queueStartIndex ?? 0));
+        }
         pendingTrackRef.current = {
           videoId,
           title,
@@ -1221,16 +1351,9 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
         return;
       }
       try {
-        userIntentPlayingRef.current = true;
-        wasPlayingBeforeHideRef.current = true;
-        ensureSilentAudio();
         setIsLoading(true);
         setCurrentTime(0);
         lastPositionRef.current = 0;
-
-        const resolvedTitle = title || 'Playing Song';
-        const resolvedArtist = artist || 'YouTube Music';
-        const resolvedThumb = thumbnail || `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`;
 
         const liveTop25 = usePlayerStore.getState().top25Tracks;
         // Immediately set the exact duration if known
@@ -1316,23 +1439,6 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
           p.playVideo();
         } catch {}
 
-        // Immediate micro-trigger and fallback trigger to ensure playback transitions out of CUED/UNSTARTED immediately
-        setTimeout(() => {
-          if (userIntentPlayingRef.current && playerRef.current) {
-            try {
-              playerRef.current.playVideo();
-            } catch {}
-          }
-        }, 120);
-
-        setTimeout(() => {
-          if (userIntentPlayingRef.current && playerRef.current) {
-            try {
-              playerRef.current.playVideo();
-            } catch {}
-          }
-        }, 350);
-
         setTrackInfo(
           queueIndexRef.current >= 0 ? queueIndexRef.current : 0,
           queueRef.current.length || 1,
@@ -1350,7 +1456,7 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
           initSec > 0 ? initSec : undefined,
           0
         );
-        persistState();
+        window.setTimeout(persistState, 0);
 
         // In Vibe Radio mode: fetch pure music recommendations only if starting new seed OR queue running low (<= 2 tracks left)
         const queueRemaining = queueRef.current.length - queueIndexRef.current;
@@ -1398,15 +1504,7 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
   // Play track at specific index in current vibe world
   const playAt = useCallback(
     (index: number) => {
-      userIntentPlayingRef.current = true;
-      wasPlayingBeforeHideRef.current = true;
-      ensureSilentAudio();
-      const p = playerRef.current;
-      if (!p) return;
       try {
-        setIsLoading(true);
-        setCurrentTime(0);
-        lastPositionRef.current = 0;
         const tracks = currentWorldRef.current.tracks ?? [];
         const worldQueue: QueueTrack[] = tracks.map((t) => ({
           id: t.id,
@@ -1429,7 +1527,7 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
         }
       } catch {}
     },
-    [setIsLoading, setCurrentTime, playCustomVideoId]
+    [playCustomVideoId]
   );
 
   // Play next track (Automatic autoplay or Next button)
@@ -1442,6 +1540,7 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
 
     // 1. Repeat One
     if (currentRepeat === 'one') {
+      autoAdvancedTrackRef.current = '';
       p.seekTo(0, true);
       p.playVideo();
       return;
