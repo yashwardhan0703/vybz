@@ -110,6 +110,7 @@ interface PlayerState {
 
   // Actions - World
   setWorld: (worldId: string) => void;
+  syncWorldOnly: (worldId: string) => void;
 
   // Actions - Personal Library (Cache/localStorage)
   toggleLike: (track: StoredTrack) => void;
@@ -334,6 +335,17 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         trackThumbnail: track?.id ? `https://img.youtube.com/vi/${track.id}/mqdefault.jpg` : '',
         currentTime: 0,
         duration: 0,
+      };
+    }),
+
+  syncWorldOnly: (worldId) =>
+    set((state) => {
+      if (state.currentWorldId === worldId) return {};
+      const world = WORLDS.find((w) => w.id === worldId);
+      if (!world) return {};
+      return {
+        currentWorldId: world.id,
+        currentWorld: world,
       };
     }),
 

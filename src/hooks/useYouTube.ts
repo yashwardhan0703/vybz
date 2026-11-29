@@ -1179,6 +1179,14 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
   useEffect(() => {
     if (prevWorldIdRef.current !== currentWorld.id) {
       prevWorldIdRef.current = currentWorld.id;
+      const activeTrackId =
+        activeCustomTrackRef.current?.videoId || usePlayerStore.getState().currentTrackId;
+      const isAlreadyPlayingThisWorld = Boolean(
+        activeTrackId && currentWorld.tracks?.some((t) => t.id === activeTrackId)
+      );
+      if (isAlreadyPlayingThisWorld) {
+        return;
+      }
       const tracks = currentWorld.tracks ?? [];
       const worldQueue: QueueTrack[] = tracks.map((t) => ({
         id: t.id,

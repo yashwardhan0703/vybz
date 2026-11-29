@@ -242,6 +242,7 @@ export default function UniqueIndianPlayer({
     isPlaying,
     currentWorld,
     setWorld,
+    syncWorldOnly,
     top25Tracks,
     isTop25Refreshing,
     refreshLiveTop25,
@@ -263,6 +264,7 @@ export default function UniqueIndianPlayer({
       isPlaying: s.isPlaying,
       currentWorld: s.currentWorld,
       setWorld: s.setWorld,
+      syncWorldOnly: s.syncWorldOnly,
       top25Tracks: s.top25Tracks,
       isTop25Refreshing: s.isTop25Refreshing,
       refreshLiveTop25: s.refreshLiveTop25,
@@ -939,6 +941,9 @@ export default function UniqueIndianPlayer({
     }));
     const sIdx = songIndex !== undefined ? songIndex : tracksList.findIndex((t) => t.id === songId);
     const targetTrack = tracksList[sIdx];
+    if (selectedVibeWorld) {
+      syncWorldOnly(selectedVibeWorld.id);
+    }
     onPlayCustomVideoId(
       songId,
       targetTrack?.title || songTitle,
@@ -1693,6 +1698,7 @@ export default function UniqueIndianPlayer({
                           onClick={() => {
                             const tracks = selectedVibeWorld.tracks || [];
                             if (tracks.length === 0) return;
+                            syncWorldOnly(selectedVibeWorld.id);
                             const r = Math.floor(Math.random() * tracks.length);
                             const t = tracks[r];
                             const q: QueueTrack[] = tracks.map((x) => ({
@@ -1720,6 +1726,36 @@ export default function UniqueIndianPlayer({
                         <button
                           type="button"
                           onClick={() => {
+                            if (selectedVibeWorld && currentWorld.id !== selectedVibeWorld.id) {
+                              const playingSelectedWorld = Boolean(
+                                currentTrackId &&
+                                  selectedVibeWorld.tracks?.some((t) => t.id === currentTrackId)
+                              );
+                              if (playingSelectedWorld) {
+                                syncWorldOnly(selectedVibeWorld.id);
+                              } else {
+                                const wasPlaying = isPlaying;
+                                setWorld(selectedVibeWorld.id);
+                                const first = selectedVibeWorld.tracks?.[0];
+                                if (wasPlaying && first) {
+                                  const q: QueueTrack[] = (selectedVibeWorld.tracks || []).map((t) => ({
+                                    id: t.id,
+                                    title: t.title,
+                                    artist: t.artist || selectedVibeWorld.name,
+                                    thumbnail: `https://img.youtube.com/vi/${t.id}/mqdefault.jpg`,
+                                  }));
+                                  onPlayCustomVideoId(
+                                    first.id,
+                                    first.title,
+                                    first.artist || selectedVibeWorld.name,
+                                    `https://img.youtube.com/vi/${first.id}/mqdefault.jpg`,
+                                    q,
+                                    0,
+                                    false
+                                  );
+                                }
+                              }
+                            }
                             window.location.hash = '#vibe';
                             setViewMode('vibe');
                           }}

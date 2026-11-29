@@ -5,7 +5,7 @@ interface TodayPlaylistBoardProps {
 }
 
 export default function TodayPlaylistBoard({ onPlayAt }: TodayPlaylistBoardProps) {
-  const { currentWorld, trackIndex, isPlaying } = usePlayerStore();
+  const { currentWorld, trackIndex, isPlaying, currentTrackId } = usePlayerStore();
 
   const previewTracks = currentWorld.tracks?.slice(0, 5) || [];
 
@@ -33,7 +33,7 @@ export default function TodayPlaylistBoard({ onPlayAt }: TodayPlaylistBoardProps
         {/* Numbered Songs List */}
         <ul className="relative mt-2 space-y-1.5 font-sans">
           {previewTracks.map((track, i) => {
-            const isActive = i === trackIndex;
+            const isActive = currentTrackId ? track.id === currentTrackId : i === trackIndex;
             // Short clean title without artist
             const cleanTitle = track.title.split('-')[0].trim();
 
