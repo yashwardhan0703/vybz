@@ -19,11 +19,16 @@ export default function CenterHero() {
   }, [currentQuotes.length]);
 
   return (
-    <div className="flex flex-col items-center text-center w-full max-w-2xl px-2 sm:px-4">
+    <div className="relative flex flex-col items-center text-center w-full max-w-2xl px-3 sm:px-6 py-4 rounded-3xl">
+      {/* Subtle radial dark readability halo behind hero typography */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-4 -z-10 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(7,10,16,0.58)_0%,rgba(7,10,16,0.28)_55%,transparent_80%)]"
+      />
       {/* 1. Big Bold Hindi Title */}
       <h1
         translate="no"
-        className="notranslate font-deva text-[clamp(2.4rem,9vw,4.4rem)] font-extrabold leading-none tracking-tight text-white drop-shadow-[0_6px_28px_rgba(0,0,0,0.92)]"
+        className="notranslate font-deva text-[clamp(2.1rem,8.5vw,4.4rem)] font-extrabold leading-none tracking-tight text-white drop-shadow-[0_6px_28px_rgba(0,0,0,0.92)]"
         aria-label={currentWorld.nameHindi}
       >
         {currentWorld.nameHindi}

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { X, Copy, Check, MessageCircle, Sparkles, Loader2, ArrowUpRight } from 'lucide-react';
 import { shareStoryToInstagram } from '../utils/storyShare';
 import { parseTrackMetadata } from '../utils/mediaHelpers';
+import { trackEvent } from '../utils/analytics';
 
 export interface ShareModalProps {
   isOpen: boolean;
@@ -43,6 +44,7 @@ export default function ShareModal({
 
   // 1. Instagram Story Share
   const handleInstagramShare = async () => {
+    trackEvent('share_vibe', { method: 'instagram_story', title: songTitle, vibe: vibeName || '' });
     setIsGeneratingStory(true);
     try {
       const res = await shareStoryToInstagram({
@@ -69,6 +71,7 @@ export default function ShareModal({
 
   // 2. WhatsApp Share
   const handleWhatsAppShare = () => {
+    trackEvent('share_vibe', { method: 'whatsapp', title: songTitle, vibe: vibeName || '' });
     let text = '';
     if (isAppShare) {
       text = `🔥 VybZ Music – 100% Ad-Free Indian Music\nSpotify ke ads se chhutkara!\n\n✦ Zero Ads & Zero Interruptions\n✦ Screen lock / Background me bhi chalta hai\n✦ Curated Mood Stations (Chai Tapri, Late Night Lo-Fi, Sufi)\n✦ Daily Top 25 Trending Hits\n\n🌐 Web Player: https://vybzmusic.online\n📲 Download Android App: https://vybzmusic.online/download`;
@@ -90,6 +93,7 @@ export default function ShareModal({
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard) {
         await navigator.clipboard.writeText(shareTargetUrl);
+        trackEvent('share_vibe', { method: 'copy_link', title: songTitle, vibe: vibeName || '' });
         setCopied(true);
         onToast('Link copied to clipboard! 🔗');
         setTimeout(() => setCopied(false), 2000);

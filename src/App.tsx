@@ -3,6 +3,7 @@ import { Sparkles } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import { useYouTube } from './hooks/useYouTube';
 import { usePlayerStore } from './store/playerStore';
+import { WORLDS } from './data/worlds';
 import WorldBackground from './components/WorldBackground';
 import Header from './components/Header';
 import CenterHero from './components/CenterHero';
@@ -18,6 +19,7 @@ import NowPlayingSheet from './components/NowPlayingSheet';
 import ShareModal from './components/ShareModal';
 import SharedPlaylistModal from './components/SharedPlaylistModal';
 import UpdateNotification from './components/UpdateNotification';
+import SmartApkPrompt from './components/SmartApkPrompt';
 import VersionManager from './components/VersionManager';
 import { decodeSharedPlaylist } from './utils/mediaHelpers';
 import type { StoredTrack } from './utils/localStorageHelper';
@@ -96,6 +98,25 @@ function AppLayout() {
     };
   }, []);
 
+  // Idle-preload all 10 Vibe Station .webp backgrounds once after first paint (~900 KB total)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (conn?.saveData) return;
+
+    const preloadVibes = () => {
+      WORLDS.forEach((w) => {
+        if (!w.bg) return;
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = w.bg;
+      });
+    };
+
+    const timer = window.setTimeout(preloadVibes, 2500);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   // Sync Vibe / Studio mode with browser back/forward buttons without breaking modal hashes
   useEffect(() => {
     // Initial mount check: unless URL hash explicitly requests #vibe, always default to Home (studio)
@@ -150,7 +171,7 @@ function AppLayout() {
             : 'relative flex flex-1 min-h-0 flex-col overflow-hidden'
         }
       >
-        {viewMode === 'studio' && (
+        <div className={isStudio ? 'contents' : 'hidden'} aria-hidden={!isStudio}>
           <UniqueIndianPlayer
             key="view-studio"
             onPlayCustomVideoId={playCustomVideoId}
@@ -158,7 +179,7 @@ function AppLayout() {
             onPlay={play}
             onPause={pause}
           />
-        )}
+        </div>
 
         {viewMode === 'vibe' && (
           <div key="view-vibe" className="relative flex flex-1 min-h-0 flex-col overflow-hidden animate-fade-in">
@@ -169,7 +190,7 @@ function AppLayout() {
             <Header />
 
             {/* 3. Main Center Hero & Right Chalkboard */}
-            <main className="relative flex-1 min-h-0 overflow-y-auto flex flex-col items-center justify-center px-4 py-6">
+            <main className="relative flex-1 min-h-0 overflow-y-auto flex flex-col items-center justify-center px-3 sm:px-6 py-4 sm:py-6 lg:pr-72 xl:pr-6">
               <CenterHero />
               <TodayPlaylistBoard onPlayAt={playAt} />
             </main>
@@ -247,6 +268,7 @@ function AppLayout() {
         }}
       />
       <UpdateNotification />
+      <SmartApkPrompt />
       <VersionManager />
 
       {/* Floating Share / Action Toast */}

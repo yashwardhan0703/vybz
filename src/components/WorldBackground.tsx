@@ -34,23 +34,23 @@ export default function WorldBackground() {
       {/* Dark warm base color */}
       <div className="absolute inset-0 bg-[#0d0f11]" />
 
-      {/* Full-bleed aesthetic background image */}
+      {/* Full-bleed aesthetic background image with GPU Ken-Burns edge framing */}
       <img
         src={currentWorld.bg}
         alt=""
         aria-hidden="true"
-        className="absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-1000"
-        style={{ opacity: isLoaded ? 0.78 : 0.4 }}
+        className="animate-vibe-drift absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-1000"
+        style={{ opacity: isLoaded ? 0.82 : 0.4 }}
       />
 
-      {/* Cinematic Vignette & Ambient Warm Overlay */}
+      {/* Cinematic Vignette & Center Readability Scrim */}
       <div
         className="absolute inset-0"
         style={{
           background: `radial-gradient(ellipse at center,
-            rgba(0,0,0,0.2) 0%,
-            rgba(0,0,0,0.5) 60%,
-            rgba(0,0,0,0.85) 100%)`,
+            rgba(7,10,16,0.46) 0%,
+            rgba(7,10,16,0.62) 55%,
+            rgba(7,10,16,0.88) 100%)`,
         }}
       />
 

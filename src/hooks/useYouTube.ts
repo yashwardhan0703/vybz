@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { usePlayerStore } from '../store/playerStore';
 import { fetchRelatedVibeQueue, getLocalVibeTracks, isDuplicateSong } from '../utils/vibeRecommender';
 import { getStoredPlaybackState, saveStoredPlaybackState } from '../utils/localStorageHelper';
+import { trackEvent } from '../utils/analytics';
 
 export interface QueueTrack {
   id: string;
@@ -1327,6 +1328,19 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
       const resolvedTitle = title || 'Playing Song';
       const resolvedArtist = artist || 'YouTube Music';
       const resolvedThumb = thumbnail || `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`;
+      // Increment songs played count for smart non-intrusive APK prompt
+      try {
+        const curCount = Number(localStorage.getItem('vybz_songs_played_count') || 0);
+        localStorage.setItem('vybz_songs_played_count', String(curCount + 1));
+        window.dispatchEvent(new Event('vybz-song-played'));
+      } catch {}
+
+      trackEvent('play_song', {
+        song_id: videoId,
+        song_title: resolvedTitle,
+        artist: resolvedArtist,
+        world_id: currentWorldRef.current?.id || '',
+      });
 
       if (loadingWatchdogRef.current) window.clearTimeout(loadingWatchdogRef.current);
       loadingWatchdogRef.current = window.setTimeout(() => {

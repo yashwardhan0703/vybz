@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { useShallow } from 'zustand/react/shallow';
+import { trackEvent } from '../utils/analytics';
 import {
   Play,
   Pause,
@@ -22,6 +23,16 @@ import {
   RefreshCw,
   Radio,
   Share2,
+  Coffee,
+  MoonStar,
+  Scissors,
+  CloudRain,
+  Compass,
+  Laptop,
+  Disc3,
+  Feather,
+  Music2,
+  TrainFront,
 } from 'lucide-react';
 import { usePlayerStore, type PlayerCategory } from '../store/playerStore';
 import type { TrendingTrack } from '../data/trendingSongs';
@@ -147,6 +158,43 @@ function getInitialVibeWorld(): ThemeWorld | null {
   return null;
 }
 
+export function VibeStationIcon({
+  worldId,
+  size = 16,
+  className = '',
+}: {
+  worldId?: string;
+  size?: number;
+  className?: string;
+}) {
+  switch (worldId) {
+    case 'chai_tapri':
+      return <Coffee size={size} className={className} />;
+    case 'sufi_ghazal':
+      return <MoonStar size={size} className={className} />;
+    case 'deluxe_salon':
+      return <Scissors size={size} className={className} />;
+    case 'monsoon_barish':
+    case 'monsoon_baarish':
+      return <CloudRain size={size} className={className} />;
+    case 'highway_dhaba':
+      return <Compass size={size} className={className} />;
+    case 'corporate_majdoor':
+    case 'corporate_chill':
+      return <Laptop size={size} className={className} />;
+    case 'bartan_time':
+      return <Disc3 size={size} className={className} />;
+    case 'alfaaz_ehsaas':
+      return <Feather size={size} className={className} />;
+    case 'hostel_ki_raat':
+      return <Music2 size={size} className={className} />;
+    case 'train_ki_khidki':
+      return <TrainFront size={size} className={className} />;
+    default:
+      return <Radio size={size} className={className} />;
+  }
+}
+
 export function getVibeIcon(world: ThemeWorld | { id: string; icon?: string } | null | undefined): string {
   if (!world) return '🎵';
   if ('icon' in world && world.icon) return world.icon;
@@ -239,6 +287,7 @@ export default function UniqueIndianPlayer({
     toggleSearch,
     setViewMode,
     currentTrackId,
+    trackTitle,
     isPlaying,
     currentWorld,
     setWorld,
@@ -261,6 +310,7 @@ export default function UniqueIndianPlayer({
       toggleSearch: s.toggleSearch,
       setViewMode: s.setViewMode,
       currentTrackId: s.currentTrackId,
+      trackTitle: s.trackTitle,
       isPlaying: s.isPlaying,
       currentWorld: s.currentWorld,
       setWorld: s.setWorld,
@@ -290,9 +340,7 @@ export default function UniqueIndianPlayer({
     return null;
   });
 
-  // Pagination & Display State for Selected Vibe Station (Defaults to true for full 25 continuous scroll)
-  const [vibePage, setVibePage] = useState<number>(1);
-  const [isVibeExpandAll, setIsVibeExpandAll] = useState<boolean>(true);
+  // Pagination & Display State for Selected Vibe Station (All 25 shown continuously)
 
   // Automatically reset scroll position to top whenever changing tab, artist, vibe, or playlist
   useEffect(() => {
@@ -331,8 +379,6 @@ export default function UniqueIndianPlayer({
     setSelectedVibeWorld(world);
     setSelectedArtist(null);
     setSelectedPlaylistId(null);
-    setVibePage(1);
-    setIsVibeExpandAll(true);
 
     // If user clicked just to view/select the vibe (userExplicitPlay is false),
     // NEVER auto-play! Simply navigate to the vibe page.
@@ -517,6 +563,7 @@ export default function UniqueIndianPlayer({
     // 1. Android Mobile Browser -> Direct APK download + Contextual Guide Drawer
     if (isAndroid) {
       const apkUrl = 'https://vybzmusic.online/vybz.apk';
+      trackEvent('apk_download', { source: 'header_install' });
       try {
         const link = document.createElement('a');
         link.href = apkUrl;
@@ -927,7 +974,13 @@ export default function UniqueIndianPlayer({
     songIndex?: number,
     vibeTracksList?: { id: string; title: string; artist?: string }[]
   ) => {
-    if (currentTrackId === songId) {
+    const isThisVibeSongPlaying =
+      currentTrackId === songId ||
+      (selectedVibeWorld &&
+        currentWorld.id === selectedVibeWorld.id &&
+        Boolean(trackTitle) &&
+        cleanSongTitle(trackTitle) === cleanSongTitle(songTitle));
+    if (isThisVibeSongPlaying) {
       if (isPlaying) onPause();
       else onPlay();
       return;
@@ -988,10 +1041,7 @@ export default function UniqueIndianPlayer({
     return selectedVibeWorld?.tracks || [];
   }, [selectedVibeWorld]);
 
-  const vibeStartIdx = (vibePage - 1) * 5;
-  const visibleVibeTracks = isVibeExpandAll
-    ? currentVibeTracks
-    : currentVibeTracks.slice(vibeStartIdx, vibeStartIdx + 5);
+  const visibleVibeTracks = currentVibeTracks;
 
   // Popular Artists: Home page shows Top 6 preview; dedicated /artists uses progressive batching
   const visibleArtists =
@@ -1628,17 +1678,22 @@ export default function UniqueIndianPlayer({
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0e141f] via-transparent to-[#0e141f]/80" />
 
                   <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-4 sm:gap-6">
-                    {/* Visual Icon Badge */}
+                    {/* Album Artwork Cover */}
                     <div
-                      className="size-24 sm:size-32 rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-amber-400/50 shadow-2xl shrink-0 flex flex-col items-center justify-center p-3 text-center bg-black/60 backdrop-blur-md"
+                      className="relative size-28 sm:size-36 rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-amber-400/45 shadow-2xl shrink-0 bg-black/60"
                       style={{
-                        boxShadow: `0 8px 32px ${selectedVibeWorld.themeColor}30`,
+                        boxShadow: `0 10px 34px ${selectedVibeWorld.themeColor}35`,
                       }}
                     >
-                      <span className="text-4xl sm:text-5xl drop-shadow">
-                        {getVibeIcon(selectedVibeWorld)}
-                      </span>
-                      <span className="mt-1 font-mono text-[0.62rem] font-bold uppercase tracking-wider text-amber-300">
+                      <img
+                        src={selectedVibeWorld.bg}
+                        alt={selectedVibeWorld.name}
+                        decoding="async"
+                        onError={handleArtworkError}
+                        className="size-full object-cover"
+                      />
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+                      <span className="absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/15 bg-black/70 px-2.5 py-0.5 font-mono text-[0.6rem] font-bold uppercase tracking-wider text-amber-300 backdrop-blur-sm">
                         {selectedVibeWorld.tracks?.length || 25} Songs
                       </span>
                     </div>
@@ -1758,6 +1813,7 @@ export default function UniqueIndianPlayer({
                             }
                             window.location.hash = '#vibe';
                             setViewMode('vibe');
+                            trackEvent('open_fullscreen_vibe', { world_id: selectedVibeWorld.id });
                           }}
                           className="flex items-center justify-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/10 px-4 py-2.5 text-xs font-bold text-amber-300 hover:bg-amber-400/20 active:scale-95 transition-all shadow-md shadow-amber-500/10"
                         >
@@ -1782,60 +1838,23 @@ export default function UniqueIndianPlayer({
 
                 {/* 25 TRACKS CONTAINER */}
                 <div className="rounded-2xl sm:rounded-3xl border border-white/10 bg-[#0c121b] p-3 sm:p-6 shadow-xl space-y-3">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-white/5">
+                  <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-white/5">
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="text-base sm:text-lg font-bold text-white">25 Curated Tracks</h3>
-                        <span className="rounded-full bg-amber-400/20 px-2 py-0.5 text-[0.62rem] sm:text-[0.65rem] font-bold text-amber-300">
-                          {isVibeExpandAll
-                            ? `All ${currentVibeTracks.length}`
-                            : `Page ${vibePage}/5 (${vibeStartIdx + 1}-${Math.min(vibeStartIdx + 5, currentVibeTracks.length)})`}
+                        <span className="rounded-full bg-amber-400/20 px-2.5 py-0.5 text-[0.62rem] sm:text-[0.65rem] font-bold text-amber-300">
+                          All {currentVibeTracks.length} Songs
                         </span>
                       </div>
                       <p className="text-[0.7rem] sm:text-xs text-white/45 mt-0.5">
-                        Selected timeless anthems & vibes for this mood
+                        Selected timeless anthems &amp; vibes for this mood
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar py-0.5 touch-pan-x">
-                      {[
-                        { page: 1, label: '1-5' },
-                        { page: 2, label: '6-10' },
-                        { page: 3, label: '11-15' },
-                        { page: 4, label: '16-20' },
-                        { page: 5, label: '21-25' },
-                      ].map(({ page, label }) => {
-                        const isActive = !isVibeExpandAll && vibePage === page;
-                        return (
-                          <button
-                            key={`vibe-page-${page}`}
-                            type="button"
-                            onClick={() => {
-                              setIsVibeExpandAll(false);
-                              setVibePage(page);
-                            }}
-                            className={`rounded-lg sm:rounded-xl px-2 sm:px-2.5 py-1 text-[0.65rem] sm:text-xs font-mono font-bold transition-colors shrink-0 ${
-                              isActive
-                                ? 'bg-amber-400 text-black shadow'
-                                : 'border border-white/10 bg-white/5 text-white/60 hover:text-white hover:bg-white/10'
-                            }`}
-                          >
-                            {label}
-                          </button>
-                        );
-                      })}
-                      <button
-                        type="button"
-                        onClick={() => setIsVibeExpandAll((prev) => !prev)}
-                        className={`rounded-lg sm:rounded-xl px-2 sm:px-2.5 py-1 text-[0.65rem] sm:text-xs font-mono font-bold transition-colors shrink-0 ${
-                          isVibeExpandAll
-                            ? 'bg-amber-400 text-black shadow'
-                            : 'border border-white/10 bg-white/5 text-white/60 hover:text-white hover:bg-white/10'
-                        }`}
-                      >
-                        {isVibeExpandAll ? '5-by-5' : 'All 25'}
-                      </button>
-                    </div>
+                    <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-white/5 border border-white/10 px-3 py-1 text-xs font-medium text-white/70">
+                      <span className="size-1.5 rounded-full bg-emerald-400" />
+                      100% Ad-Free
+                    </span>
                   </div>
 
                   {visibleVibeTracks.length === 0 ? (
@@ -1844,22 +1863,31 @@ export default function UniqueIndianPlayer({
                     </div>
                   ) : (
                     <div className="divide-y divide-white/5">
-                      {visibleVibeTracks.map((song, i) => {
+                      {visibleVibeTracks.map((song, overallIndex) => {
                         if (!song) return null;
-                        const overallIndex = isVibeExpandAll ? i : vibeStartIdx + i;
-                        const isSongCurrent = currentTrackId === song.id;
+                        const isSongCurrent =
+                          currentTrackId === song.id ||
+                          (currentWorld.id === selectedVibeWorld.id &&
+                            Boolean(trackTitle) &&
+                            cleanSongTitle(trackTitle) === cleanSongTitle(song.title));
                         return (
                           <div
                             key={`${song.id || 'vibe-song'}-${overallIndex}`}
                             className={`group flex items-center justify-between p-2 sm:p-3 rounded-xl transition-colors gap-2 ${
-                              isSongCurrent ? 'bg-amber-500/10' : 'hover:bg-white/5'
+                              isSongCurrent
+                                ? 'bg-amber-500/12 border border-amber-500/35'
+                                : 'hover:bg-white/5 border border-transparent'
                             }`}
                           >
                             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-                              <span className="w-5 text-center font-mono text-xs text-white/40 shrink-0">
+                              <span
+                                className={`w-5 text-center font-mono text-xs shrink-0 ${
+                                  isSongCurrent ? 'font-bold text-amber-400' : 'text-white/40'
+                                }`}
+                              >
                                 {overallIndex + 1}
                               </span>
-                              <div className="size-10 sm:size-11 rounded-lg overflow-hidden bg-black/40 shadow shrink-0 aspect-square">
+                              <div className="relative size-10 sm:size-11 rounded-lg overflow-hidden bg-black/40 shadow shrink-0 aspect-square">
                                 <img
                                   src={`https://img.youtube.com/vi/${song.id}/mqdefault.jpg`}
                                   alt=""
@@ -1868,6 +1896,11 @@ export default function UniqueIndianPlayer({
                                   onError={handleArtworkError}
                                   className="size-full object-cover"
                                 />
+                                {isSongCurrent && isPlaying && (
+                                  <div className="absolute inset-0 flex items-center justify-center bg-black/65">
+                                    <Volume2 size={14} className="text-amber-400 animate-pulse" />
+                                  </div>
+                                )}
                               </div>
                               <div className="min-w-0 flex-1">
                                 <p
@@ -1900,7 +1933,7 @@ export default function UniqueIndianPlayer({
                             <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                               <button
                                 type="button"
-                                aria-label={`Play ${song.title}`}
+                                aria-label={isSongCurrent && isPlaying ? `Pause ${song.title}` : `Play ${song.title}`}
                                 onClick={() =>
                                   handleTogglePlayVibeSong(
                                     song.id,
@@ -1910,7 +1943,11 @@ export default function UniqueIndianPlayer({
                                     currentVibeTracks
                                   )
                                 }
-                                className="grid size-8 sm:size-9 place-items-center rounded-full bg-white/10 text-white group-hover:bg-amber-400 group-hover:text-black transition-colors"
+                                className={`grid size-8 sm:size-9 place-items-center rounded-full transition-colors ${
+                                  isSongCurrent
+                                    ? 'bg-amber-400 text-black shadow'
+                                    : 'bg-white/10 text-white group-hover:bg-amber-400 group-hover:text-black'
+                                }`}
                               >
                                 {isSongCurrent && isPlaying ? (
                                   <Pause size={13} fill="currentColor" />
@@ -1925,45 +1962,16 @@ export default function UniqueIndianPlayer({
                     </div>
                   )}
 
-                  {/* Vibe Pagination Bar */}
-                  <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-white/5">
-                    {!isVibeExpandAll && vibePage > 1 ? (
-                      <button
-                        type="button"
-                        onClick={() => setVibePage((p) => Math.max(1, p - 1))}
-                        className="flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-3 sm:px-4 py-1.5 text-[0.7rem] sm:text-xs font-semibold text-white/80 hover:bg-white/10 transition-colors"
-                      >
-                        ← Prev 5
-                      </button>
-                    ) : (
-                      <div />
-                    )}
-
-                    <div className="flex items-center gap-2">
-                      {!isVibeExpandAll &&
-                        vibePage < 5 &&
-                        currentVibeTracks.length > vibePage * 5 && (
-                          <button
-                            type="button"
-                            onClick={() => setVibePage((p) => Math.min(5, p + 1))}
-                            className="flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-3.5 sm:px-5 py-1.5 text-[0.7rem] sm:text-xs font-bold text-black shadow hover:scale-102 active:scale-98 transition-transform"
-                          >
-                            <span>
-                              Next 5 ({vibePage * 5 + 1}-
-                              {Math.min((vibePage + 1) * 5, currentVibeTracks.length)})
-                            </span>
-                            <ChevronRight size={13} />
-                          </button>
-                        )}
-
-                      <button
-                        type="button"
-                        onClick={() => setIsVibeExpandAll((prev) => !prev)}
-                        className="rounded-full border border-amber-400/30 bg-amber-400/10 px-3 sm:px-4 py-1.5 text-[0.7rem] sm:text-xs font-semibold text-amber-300 hover:bg-amber-400/20 transition-colors"
-                      >
-                        {isVibeExpandAll ? 'Show 5' : 'All 25'}
-                      </button>
-                    </div>
+                  {/* Clean Station Footer */}
+                  <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-white/5 text-xs text-white/45">
+                    <span>{selectedVibeWorld.nameHindi} • {currentVibeTracks.length} Tracks</span>
+                    <button
+                      type="button"
+                      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                      className="text-amber-400/80 hover:text-amber-300 transition-colors font-medium"
+                    >
+                      Back to top ↑
+                    </button>
                   </div>
                 </div>
               </div>
@@ -2381,7 +2389,7 @@ export default function UniqueIndianPlayer({
                                 handlePlayVibeStation(world, false);
                               }
                             }}
-                            className={`group relative overflow-hidden rounded-3xl border p-3 sm:p-4 flex flex-col justify-between transition-colors cursor-pointer active:scale-[0.99] ${
+                            className={`group relative transform-gpu overflow-hidden rounded-2xl sm:rounded-3xl border p-2.5 sm:p-4 flex flex-col justify-between transition-colors cursor-pointer active:scale-[0.99] ${
                               isCurrentWorld
                                 ? 'border-amber-400/60 bg-[#141b2a] shadow-xl shadow-amber-500/15 ring-1 ring-amber-400/30'
                                 : 'border-white/10 bg-[#0f1522] hover:border-amber-400/40 hover:bg-[#131b2a] shadow-md'
@@ -2393,24 +2401,25 @@ export default function UniqueIndianPlayer({
                               alt=""
                               aria-hidden="true"
                               loading="eager"
-                              decoding="async"
+                              decoding="sync"
                               onError={(e) => {
                                 e.currentTarget.style.display = 'none';
                               }}
-                              className="pointer-events-none absolute inset-0 size-full object-cover opacity-20 group-hover:opacity-35 transition-opacity"
+                              className="pointer-events-none absolute inset-0 size-full object-cover opacity-45 group-hover:opacity-65 transition-opacity"
                             />
-                            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0f1522] via-[#0f1522]/85 to-transparent" />
+                            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0f1522] via-[#0f1522]/75 to-black/20" />
 
                             <div className="relative z-10">
                               <div className="flex items-center justify-between">
                                 <span
-                                  className="size-8 sm:size-9 grid place-items-center rounded-2xl text-sm shadow-md"
+                                  className="size-8 sm:size-9 grid place-items-center rounded-2xl shadow-md"
                                   style={{
-                                    backgroundColor: `${world.themeColor}25`,
-                                    border: `1px solid ${world.themeColor}50`,
+                                    backgroundColor: `${world.themeColor}28`,
+                                    border: `1px solid ${world.themeColor}55`,
+                                    color: world.themeColor || '#f59e0b',
                                   }}
                                 >
-                                  {getVibeIcon(world)}
+                                  <VibeStationIcon worldId={world.id} size={16} />
                                 </span>
                                 <span className="font-mono text-[0.6rem] sm:text-xs uppercase tracking-wider text-amber-300/80 font-bold px-2 py-0.5 rounded-full bg-white/5 border border-white/5">
                                   {world.tracks.length} Songs
@@ -3096,7 +3105,7 @@ export default function UniqueIndianPlayer({
                               }}
                               className="hover:text-amber-300 transition-colors text-left flex items-center gap-1.5"
                             >
-                              <span>{getVibeIcon(w)}</span>
+                              <VibeStationIcon worldId={w.id} size={13} className="text-amber-400/75 shrink-0" />
                               <span>{w.nameHindi} ({w.name})</span>
                             </a>
                           </li>
@@ -3528,6 +3537,7 @@ export default function UniqueIndianPlayer({
               <a
                 href="https://vybzmusic.online/vybz.apk"
                 download="vybz.apk"
+                onClick={() => trackEvent('apk_download', { source: 'android_modal_retry' })}
                 className="flex-1 rounded-xl border border-amber-400/30 bg-amber-400/10 py-2.5 text-center text-xs font-semibold text-amber-300 hover:bg-amber-400/20 active:scale-95 transition-all"
               >
                 Download Again ⟳

@@ -17,6 +17,7 @@ import {
   Share2,
   Laptop,
 } from 'lucide-react';
+import { trackEvent } from '../utils/analytics';
 
 interface DownloadLandingPageProps {
   onBackToPlayer: () => void;
@@ -70,6 +71,7 @@ export default function DownloadLandingPage({ onBackToPlayer }: DownloadLandingP
 
   const triggerApkDownload = () => {
     setDownloadStarted(true);
+    trackEvent('apk_download', { source: 'download_page' });
     try {
       const link = document.createElement('a');
       link.href = apkUrl;
