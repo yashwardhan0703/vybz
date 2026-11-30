@@ -52,6 +52,47 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+function parseDurationSeconds(dur) {
+  if (!dur || typeof dur !== 'string') return 240;
+  const parts = dur.trim().split(':').map((n) => parseInt(n, 10));
+  if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+    return parts[0] * 60 + parts[1];
+  }
+  return 240;
+}
+
+function toIsoDuration(dur) {
+  const totalSec = parseDurationSeconds(dur);
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return `PT${mins}M${secs}S`;
+}
+
+function getArtistSeoData(artist) {
+  const tracks = artist.topTracks || [];
+  const albumSet = new Set();
+  let totalSec = 0;
+  for (const t of tracks) {
+    if (t.album && t.album.trim()) albumSet.add(t.album.trim());
+    totalSec += parseDurationSeconds(t.duration);
+  }
+  const uniqueAlbums = Array.from(albumSet);
+  const totalMinutes = Math.max(1, Math.round(totalSec / 60));
+  const top3Titles = tracks.slice(0, 3).map((t) => t.title);
+  const top5Titles = tracks.slice(0, 5).map((t) => t.title);
+
+  const nameLower = artist.name.toLowerCase();
+  const featuredStations = THEMES.filter((w) =>
+    (w.tracks || []).some((t) => (t.artist || '').toLowerCase().includes(nameLower))
+  ).map((w) => ({
+    id: w.id,
+    name: w.name,
+    slug: WORLD_ID_TO_SLUG[w.id] || w.id.replace(/_/g, '-'),
+  }));
+
+  return { uniqueAlbums, totalMinutes, top3Titles, top5Titles, featuredStations };
+}
+
 function getRouteBodyHtml(canonicalPath, meta) {
   const clean = canonicalPath.replace(/\/+$/, '') || '/';
   if (clean === '/' || clean === '/index.html') return null;
@@ -61,6 +102,10 @@ function getRouteBodyHtml(canonicalPath, meta) {
     const artist = ARTISTS_CATALOG.find((a) => a.id === artId);
     if (!artist) return null;
 
+    const { uniqueAlbums, totalMinutes, top3Titles, featuredStations } = getArtistSeoData(artist);
+    const albumPreview = uniqueAlbums.slice(0, 4).map(escapeHtml).join(', ');
+    const top3Preview = top3Titles.map(escapeHtml).join(', ');
+
     const tracksHtml = artist.topTracks
       .map((t, i) => {
         const albumInfo = t.album ? ` — <span>${escapeHtml(t.album)}</span>` : '';
@@ -68,6 +113,10 @@ function getRouteBodyHtml(canonicalPath, meta) {
         return `<li>${i + 1}. <strong>${escapeHtml(t.title)}</strong>${albumInfo}${durInfo}</li>`;
       })
       .join('\n');
+
+    const stationLinks = featuredStations
+      .map((s) => `<a href="/vibes/${escapeHtml(s.slug)}">${escapeHtml(s.name)}</a>`)
+      .join(' • ');
 
     const idx = ARTISTS_CATALOG.findIndex((a) => a.id === artId);
     const related = [];
@@ -82,13 +131,15 @@ function getRouteBodyHtml(canonicalPath, meta) {
       <article>
         <section style="margin-bottom:24px;">
           <h2>${escapeHtml(artist.name)} — ${escapeHtml(artist.tagline)}</h2>
-          <p>Listen to ${artist.topTracks.length} curated hit songs by ${escapeHtml(artist.name)} online free on VybZ Music. No ads, no login required, instant playback with synchronized lyrics.</p>
+          <p>Stream ${artist.topTracks.length} handpicked ${escapeHtml(artist.name)} hit songs (~${totalMinutes} minutes of uninterrupted audio)${uniqueAlbums.length > 0 ? ` across ${uniqueAlbums.length} iconic soundtracks including ${albumPreview}` : ''}. Featuring chart-toppers like ${top3Preview} — 100% ad-free with synchronized lyrics and zero login on VybZ Music.</p>
+          <p>Looking for ${escapeHtml(artist.name)} evergreen hits, romantic Bollywood classics, or ad-free Hindi songs online? Play the complete ${escapeHtml(artist.name)} playlist seamlessly on Web &amp; Android.</p>
         </section>
         <section style="margin-bottom:24px;">
-          <h2>Top ${artist.topTracks.length} Verified Hits by ${escapeHtml(artist.name)}</h2>
+          <h2>Top ${artist.topTracks.length} Verified Hits by ${escapeHtml(artist.name)} (${totalMinutes} Mins)</h2>
           <ol>${tracksHtml}</ol>
         </section>
         <nav aria-label="More Indian Artists and Stations">
+          ${stationLinks ? `<p><strong>Also featured in VybZ Vibe Stations:</strong> ${stationLinks}</p>` : ''}
           <h3>Explore Similar Indian Artists</h3>
           <p>${related.join(' • ')}</p>
           <p><a href="/artists">Browse All 50 Indian Artists</a> • <a href="/vibes">24/7 Hindi Vibe Radio</a> • <a href="/top-25">Daily Top 25 India Chart</a></p>
@@ -1542,24 +1593,47 @@ export default {
           return Response.redirect(`https://vybzmusic.online${cleanedPath}`, 301);
         }
 
-        // Redirect common typos to canonical routes
+        // Enforce clean non-trailing-slash URLs across the entire website (excluding root '/')
+        if (pathname === '/index.html') {
+          return Response.redirect(`https://vybzmusic.online/${url.search}`, 301);
+        }
+        if (pathname.length > 1 && pathname.endsWith('/')) {
+          const strippedPath = pathname.replace(/\/+$/, '') || '/';
+          return Response.redirect(`https://vybzmusic.online${strippedPath}${url.search}`, 301);
+        }
+
+        // Redirect common typos & alias routes to canonical URLs (301 Permanent)
         const typoRedirects = {
           '/downloads': '/download',
           '/vybz.app': '/download',
           '/vybzmusic.apk': '/download',
           '/vibess': '/vibes',
+          '/disclaimer': '/dmca',
         };
         const cleanLower = lowerPath.replace(/\/+$/, '') || '/';
         if (typoRedirects[cleanLower]) {
-          return Response.redirect(`https://vybzmusic.online${typoRedirects[cleanLower]}`, 301);
+          return Response.redirect(`https://vybzmusic.online${typoRedirects[cleanLower]}${url.search}`, 301);
+        }
+        if (cleanLower.startsWith('/vibe/') || cleanLower === '/vibe') {
+          const rest = pathname.replace(/^\/vibe/i, '');
+          return Response.redirect(`https://vybzmusic.online/vibes${rest}${url.search}`, 301);
+        }
+        if (cleanLower.startsWith('/vibes/')) {
+          const slug = cleanLower.replace('/vibes/', '');
+          const mappedWorld = SLUG_TO_WORLD_ID[slug];
+          const canonicalSlug = mappedWorld ? WORLD_ID_TO_SLUG[mappedWorld] : null;
+          if (canonicalSlug && slug !== canonicalSlug) {
+            return Response.redirect(`https://vybzmusic.online/vibes/${canonicalSlug}${url.search}`, 301);
+          }
         }
 
         const indexReq = new Request(new URL('/', request.url), { method: 'GET' });
         const indexRes = await env.ASSETS.fetch(indexReq);
         let html = await indexRes.text();
 
+        const normalizedPath = pathname.length > 1 ? pathname.replace(/\/+$/, '') : '/';
         const canonicalPath =
-          pathname === '/' || pathname === '/index.html' ? '/' : pathname;
+          normalizedPath === '/' || normalizedPath === '/index.html' ? '/' : normalizedPath;
         const meta = getRouteMetadata(pathname);
         if (meta) {
           html = html
@@ -1593,12 +1667,12 @@ export default {
               `<link rel="canonical" href="https://vybzmusic.online${canonicalPath}" />`
             )
             .replace(
-              /<h1 id="seo-main-h1">.*?<\/h1>/,
-              `<h1 id="seo-main-h1">${meta.title}</h1>`
+              /<h1 id="seo-main-h1"[^>]*>.*?<\/h1>/,
+              `<h1 id="seo-main-h1" style="font-size:26px;font-weight:800;color:#ffffff;margin:0 0 8px;line-height:1.25;">${meta.title}</h1>`
             )
             .replace(
-              /<p id="seo-main-desc">[\s\S]*?<\/p>/,
-              `<p id="seo-main-desc">${meta.description}</p>`
+              /<p id="seo-main-desc"[^>]*>[\s\S]*?<\/p>/,
+              `<p id="seo-main-desc" style="font-size:14px;color:rgba(255,255,255,0.75);margin:0;">${meta.description}</p>`
             );
 
           const routeBodyHtml = getRouteBodyHtml(canonicalPath, meta);
@@ -1610,6 +1684,73 @@ export default {
         // Prevent indexing of personal localStorage-only pages and unknown/garbage URLs
         if (canonicalPath === '/playlists' || canonicalPath === '/liked' || (meta && meta.isUnknown)) {
           html = html.replace('</head>', '<meta name="robots" content="noindex, follow" />\n</head>');
+        }
+
+        if (canonicalPath.startsWith('/artist/') && meta && !meta.isUnknown) {
+          const artId = canonicalPath.replace('/artist/', '').trim();
+          const artist = ARTISTS_CATALOG.find((a) => a.id === artId);
+          if (artist) {
+            const { uniqueAlbums, totalMinutes, top5Titles } = getArtistSeoData(artist);
+            const artistSchema = `<script type="application/ld+json">
+${JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'MusicGroup',
+  name: artist.name,
+  description: `${artist.tagline}. Stream ${artist.topTracks.length} verified hit songs (${totalMinutes} mins) free without ads on VybZ Music.`,
+  url: `https://vybzmusic.online${canonicalPath}`,
+  image: `https://vybzmusic.online${artist.avatar}`,
+  track: {
+    '@type': 'ItemList',
+    numberOfItems: artist.topTracks.length,
+    itemListElement: artist.topTracks.map((t, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      item: {
+        '@type': 'MusicRecording',
+        name: t.title,
+        byArtist: { '@type': 'MusicGroup', name: artist.name },
+        ...(t.album ? { inAlbum: { '@type': 'MusicAlbum', name: t.album } } : {}),
+        ...(t.duration ? { duration: toIsoDuration(t.duration) } : {}),
+      },
+    })),
+  },
+})}
+</script>
+<script type="application/ld+json">
+${JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: `What are the most popular songs by ${artist.name}?`,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: `Top verified hit songs by ${artist.name} on VybZ Music include ${top5Titles.join(', ')}${uniqueAlbums.length > 0 ? `, from soundtracks like ${uniqueAlbums.slice(0, 3).join(', ')}` : ''}.`,
+      },
+    },
+    {
+      '@type': 'Question',
+      name: `How can I listen to ${artist.name} songs online free without ads or login?`,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: `You can stream all ${artist.topTracks.length} curated ${artist.name} hits 100% ad-free without creating an account on VybZ Music Web or the Android APK.`,
+      },
+    },
+    {
+      '@type': 'Question',
+      name: `How long is the ${artist.name} curated playlist on VybZ Music?`,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: `The ${artist.name} hits collection features ${artist.topTracks.length} songs with approximately ${totalMinutes} minutes of continuous ad-free listening.`,
+      },
+    },
+  ],
+})}
+</script>
+</head>`;
+            html = html.replace('</head>', artistSchema);
+          }
         }
 
         if (canonicalPath.startsWith('/vibes/') && meta && !meta.isUnknown) {

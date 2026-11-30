@@ -336,7 +336,8 @@ export function formatSlugToTitle(slug: string): string {
 /**
  * Update browser URL, title, and meta tags seamlessly without page reload
  */
-export function navigateTo(path: string, options: { replace?: boolean } = {}) {
+export function navigateTo(rawPath: string, options: { replace?: boolean } = {}) {
+  const path = rawPath.length > 1 ? rawPath.replace(/\/+$/, '') : '/';
   const currentPath = window.location.pathname;
   if (currentPath !== path || window.location.hash.startsWith('#artist/')) {
     if (options.replace) {
