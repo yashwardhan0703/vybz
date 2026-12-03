@@ -1317,8 +1317,8 @@ export default function UniqueIndianPlayer({
                 className="size-full object-contain"
               />
             </div>
-            <span className="text-base font-black tracking-tight text-white">
-              vybz
+            <span className="text-[15px] xs:text-base font-black tracking-tight text-white whitespace-nowrap">
+              vybz <span className="text-amber-400">music</span>
             </span>
           </div>
 
@@ -1327,11 +1327,11 @@ export default function UniqueIndianPlayer({
             type="button"
             onClick={toggleSearch}
             aria-label="Search songs, artists, or lyrics"
-            className="flex md:hidden flex-1 min-w-0 items-center gap-2 rounded-full border border-white/15 bg-[#0e1420] px-3 py-2 hover:border-amber-400/40 active:scale-[0.99] transition-all text-left"
+            className="flex md:hidden flex-1 min-w-0 items-center gap-2 rounded-full border border-amber-400/35 bg-[#101726] px-3 py-1.5 shadow-[0_0_14px_rgba(245,158,11,0.08)] hover:border-amber-400/65 active:scale-[0.99] transition-all text-left"
           >
             <Search size={14} className="text-amber-400 shrink-0" />
-            <span className="truncate text-xs text-white/55">
-              Search songs, artists...
+            <span className="truncate text-xs text-white/65">
+              Search songs...
             </span>
           </button>
 
@@ -1339,7 +1339,7 @@ export default function UniqueIndianPlayer({
           <button
             type="button"
             onClick={toggleSearch}
-            className="hidden md:flex items-center gap-2.5 rounded-full border border-white/10 bg-[#0e1420] px-4 py-2 hover:border-amber-400/40 hover:bg-[#131b2a] transition-colors flex-1 max-w-md text-left"
+            className="hidden md:flex items-center gap-2.5 rounded-full border border-amber-400/30 bg-[#101726] px-4 py-2 shadow-[0_0_14px_rgba(245,158,11,0.06)] hover:border-amber-400/60 hover:bg-[#131b2c] transition-colors flex-1 max-w-md text-left"
           >
             <Search size={15} className="text-amber-400 shrink-0" />
             <span className="truncate text-xs text-white/55">
