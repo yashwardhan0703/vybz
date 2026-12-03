@@ -366,6 +366,7 @@ export default function UniqueIndianPlayer({
     );
 
   const mainScrollRef = useRef<HTMLElement | null>(null);
+  const recentScrollRef = useRef<HTMLDivElement | null>(null);
   const suggestionsScrollRef = useRef<HTMLDivElement | null>(null);
   const best90sScrollRef = useRef<HTMLDivElement | null>(null);
   const bhaktiScrollRef = useRef<HTMLDivElement | null>(null);
@@ -2071,66 +2072,103 @@ export default function UniqueIndianPlayer({
                 )}
 
                 {/* ========================================================
-                    RECENTLY PLAYED STRIP (Shown on Discover Home)
+                    RECENTLY PLAYED CAROUSEL (Jump Back In — up to 10 recent)
                    ======================================================== */}
                 {activeCategory === 'all' && recentHistory.length > 0 && (
                   <section className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Clock size={15} className="text-amber-400" />
-                        <h2 className="text-sm sm:text-base font-bold text-white">
-                          Jump Back In
-                        </h2>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <Clock size={15} className="text-amber-400 shrink-0" />
+                          <h2 className="text-base sm:text-xl font-bold text-white truncate">
+                            Jump Back In
+                          </h2>
+                        </div>
+                        <p className="text-[0.68rem] sm:text-xs text-white/50 truncate mt-0.5">
+                          Recently played tracks • Tap to resume
+                        </p>
                       </div>
-                      <span className="font-mono text-[0.62rem] text-white/40 uppercase tracking-wider">
-                        Recent
-                      </span>
+
+                      <div className="hidden sm:flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => scrollCarousel(recentScrollRef.current, 'left')}
+                          aria-label="Scroll recent tracks left"
+                          className="grid size-8 place-items-center rounded-full border border-white/10 bg-[#0e1420] text-white/70 hover:border-amber-400/40 hover:text-amber-300 active:scale-95 transition-all cursor-pointer"
+                        >
+                          <ChevronLeft size={16} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => scrollCarousel(recentScrollRef.current, 'right')}
+                          aria-label="Scroll recent tracks right"
+                          className="grid size-8 place-items-center rounded-full border border-white/10 bg-[#0e1420] text-white/70 hover:border-amber-400/40 hover:text-amber-300 active:scale-95 transition-all cursor-pointer"
+                        >
+                          <ChevronRight size={16} />
+                        </button>
+                      </div>
                     </div>
 
-                    <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
-                      {recentHistory.slice(0, 4).map((track, idx) => {
+                    <div
+                      ref={recentScrollRef}
+                      className="no-scrollbar flex gap-2.5 sm:gap-4 overflow-x-auto [touch-action:pan-x_pan-y] snap-x snap-proximity py-0.5"
+                    >
+                      {recentHistory.slice(0, 10).map((track, idx) => {
                         const isCur = currentTrackId === track.id;
+                        const { displayTitle, displaySubtitle } = parseTrackMetadata(
+                          track.title,
+                          track.artist
+                        );
                         return (
                           <button
                             key={`recent-${track.id}-${idx}`}
                             type="button"
                             onClick={() => handleTogglePlayStored(track, idx, recentHistory)}
-                            className={`group flex items-center gap-2 sm:gap-3 rounded-2xl border p-2 sm:p-2.5 text-left transition-all ${
+                            className={`group w-[136px] xs:w-[148px] sm:w-[168px] lg:w-[174px] shrink-0 snap-start rounded-2xl border p-2 sm:p-2.5 text-left transition-all cursor-pointer ${
                               isCur
-                                ? 'border-amber-400/50 bg-[#141b2a] shadow-md ring-1 ring-amber-400/25'
-                                : 'border-white/10 bg-[#0f1522] hover:border-amber-400/35 hover:bg-[#131b2a] shadow-sm'
+                                ? 'border-amber-400/50 bg-[#151d2e] shadow-lg shadow-amber-500/10'
+                                : 'border-white/[0.07] bg-[#0c111c]/90 hover:border-amber-400/35 hover:bg-[#121929]'
                             }`}
                           >
-                            <div className="relative size-10 sm:size-12 shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-amber-500/20 via-[#131b29] to-[#0a0f18] aspect-square border border-white/5 flex items-center justify-center">
-                              <Sparkles size={14} className="absolute text-amber-400/40" />
+                            <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-black/50 shadow-md">
                               <img
                                 src={track.thumbnail}
-                                alt=""
-                                loading="eager"
+                                alt={displayTitle}
+                                loading={idx < 6 ? 'eager' : 'lazy'}
+                                decoding="async"
                                 onError={handleArtworkError}
-                                className="relative z-10 size-full object-cover transition-transform group-hover:scale-105"
+                                className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
                               />
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <p
-                                translate="no"
-                                className={`notranslate truncate text-xs sm:text-sm font-semibold transition-colors ${
-                                  isCur ? 'text-amber-300' : 'text-white group-hover:text-amber-300'
+                              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
+                              <span
+                                className={`absolute bottom-2 right-2 grid size-9 place-items-center rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-black shadow-lg transition-all duration-200 ${
+                                  isCur
+                                    ? 'opacity-100 translate-y-0'
+                                    : 'opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0'
                                 }`}
                               >
-                                {track.title}
-                              </p>
-                              <p translate="no" className="notranslate truncate text-[0.68rem] text-white/50 mt-0.5">
-                                {track.artist}
-                              </p>
+                                {isCur && isPlaying ? (
+                                  <Pause size={15} fill="black" />
+                                ) : (
+                                  <Play size={15} fill="black" className="ml-0.5" />
+                                )}
+                              </span>
                             </div>
-                            <span className="grid size-7 sm:size-8 shrink-0 place-items-center rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-black shadow-md opacity-90 sm:opacity-0 group-hover:opacity-100 transition-all group-hover:scale-105 active:scale-95">
-                              {isCur && isPlaying ? (
-                                <Pause size={12} fill="black" />
-                              ) : (
-                                <Play size={12} fill="black" className="ml-0.5" />
-                              )}
-                            </span>
+
+                            <p
+                              translate="no"
+                              className={`notranslate mt-2.5 truncate text-xs sm:text-[13px] font-bold leading-snug ${
+                                isCur ? 'text-amber-300' : 'text-white group-hover:text-amber-200'
+                              }`}
+                            >
+                              {displayTitle}
+                            </p>
+                            <p
+                              translate="no"
+                              className="notranslate mt-0.5 truncate text-[11px] text-white/55"
+                            >
+                              {displaySubtitle}
+                            </p>
                           </button>
                         );
                       })}
@@ -2178,7 +2216,7 @@ export default function UniqueIndianPlayer({
 
                     <div
                       ref={suggestionsScrollRef}
-                      className="no-scrollbar flex gap-2.5 sm:gap-4 overflow-x-auto touch-pan-x snap-x snap-mandatory py-0.5"
+                      className="no-scrollbar flex gap-2.5 sm:gap-4 overflow-x-auto [touch-action:pan-x_pan-y] snap-x snap-proximity py-0.5"
                     >
                       {visibleSuggestions.map((track, idx) => {
                         const isCur = currentTrackId === track.id;
@@ -2814,7 +2852,7 @@ export default function UniqueIndianPlayer({
 
                     <div
                       ref={best90sScrollRef}
-                      className="no-scrollbar flex gap-2.5 sm:gap-4 overflow-x-auto touch-pan-x snap-x snap-mandatory py-0.5"
+                      className="no-scrollbar flex gap-2.5 sm:gap-4 overflow-x-auto [touch-action:pan-x_pan-y] snap-x snap-proximity py-0.5"
                     >
                       {visibleBest90s.map((track, idx) => {
                         const isCur = currentTrackId === track.id;
@@ -2950,7 +2988,7 @@ export default function UniqueIndianPlayer({
 
                     <div
                       ref={bhaktiScrollRef}
-                      className="no-scrollbar flex gap-2.5 sm:gap-4 overflow-x-auto touch-pan-x snap-x snap-mandatory py-0.5"
+                      className="no-scrollbar flex gap-2.5 sm:gap-4 overflow-x-auto [touch-action:pan-x_pan-y] snap-x snap-proximity py-0.5"
                     >
                       {visibleBhakti.map((track, idx) => {
                         const isCur = currentTrackId === track.id;
