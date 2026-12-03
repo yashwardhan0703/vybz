@@ -1307,9 +1307,9 @@ export default function UniqueIndianPlayer({
          ======================================================== */}
       <div className="relative z-10 flex flex-1 min-w-0 flex-col">
         {/* TOP HEADER BAR */}
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-white/10 bg-[#090d14] px-3 sm:px-6 lg:px-8 pt-[max(0.6rem,env(safe-area-inset-top))] pb-2.5 sm:py-3 shrink-0">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-2.5 border-b border-white/10 bg-[#090d14] px-3 sm:px-6 lg:px-8 pt-[max(0.6rem,env(safe-area-inset-top))] pb-2.5 sm:py-3 shrink-0">
           {/* Mobile Brand Lockup (< md) */}
-          <div className="flex md:hidden items-center gap-2 min-w-0">
+          <div className="flex md:hidden items-center gap-1.5 shrink-0">
             <div className="flex size-8 items-center justify-center rounded-xl bg-amber-400/10 p-0.5 border border-amber-400/25 shrink-0">
               <img
                 src="/logo.png"
@@ -1317,12 +1317,25 @@ export default function UniqueIndianPlayer({
                 className="size-full object-contain"
               />
             </div>
-            <span className="block text-lg font-black tracking-tight text-white truncate">
-              vybz <span className="text-amber-400">music</span>
+            <span className="text-base font-black tracking-tight text-white">
+              vybz
             </span>
           </div>
 
-          {/* Search Bar Trigger (md+ spacious bar, compact icon on < md) */}
+          {/* Mobile Horizontal Search Pill (< md) */}
+          <button
+            type="button"
+            onClick={toggleSearch}
+            aria-label="Search songs, artists, or lyrics"
+            className="flex md:hidden flex-1 min-w-0 items-center gap-2 rounded-full border border-white/15 bg-[#0e1420] px-3 py-2 hover:border-amber-400/40 active:scale-[0.99] transition-all text-left"
+          >
+            <Search size={14} className="text-amber-400 shrink-0" />
+            <span className="truncate text-xs text-white/55">
+              Search songs, artists...
+            </span>
+          </button>
+
+          {/* Desktop Search Bar Trigger (md+) */}
           <button
             type="button"
             onClick={toggleSearch}
@@ -1338,8 +1351,8 @@ export default function UniqueIndianPlayer({
           </button>
 
           {/* Right Header Actions */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0 ml-auto">
-            {/* Share VybZ App */}
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0 md:ml-auto">
+            {/* Share VybZ App (Desktop only — Mobile has Share in player/sheets) */}
             <button
               type="button"
               onClick={() => {
@@ -1352,10 +1365,10 @@ export default function UniqueIndianPlayer({
                 });
               }}
               aria-label="Share VybZ Music with friends"
-              className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 hover:border-amber-400/40 hover:bg-white/10 px-2.5 sm:px-3 py-1.5 text-[0.72rem] sm:text-xs font-semibold text-white/80 hover:text-white transition-all active:scale-95 cursor-pointer"
+              className="hidden md:flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 hover:border-amber-400/40 hover:bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/80 hover:text-white transition-all active:scale-95 cursor-pointer"
             >
               <Share2 size={13} className="text-amber-400 shrink-0" />
-              <span className="hidden xs:inline">Share</span>
+              <span>Share</span>
             </button>
 
             {showInstallBtn && (
@@ -1374,16 +1387,6 @@ export default function UniqueIndianPlayer({
                 </span>
               </button>
             )}
-
-            {/* Mobile Search Icon */}
-            <button
-              type="button"
-              onClick={toggleSearch}
-              aria-label="Search songs and lyrics"
-              className="md:hidden grid size-9 place-items-center rounded-xl border border-white/10 bg-white/5 text-amber-400 hover:bg-white/10 active:scale-95 transition-transform"
-            >
-              <Search size={16} />
-            </button>
           </div>
         </header>
 
