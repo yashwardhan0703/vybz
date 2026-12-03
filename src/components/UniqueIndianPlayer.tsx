@@ -2352,7 +2352,7 @@ export default function UniqueIndianPlayer({
                         <button
                           type="button"
                           onClick={() => handleSelectCategory('vibes')}
-                          className="text-xs sm:text-sm font-semibold text-white/60 hover:text-amber-300 transition-colors flex items-center gap-0.5 active:scale-95 py-1 px-1.5"
+                          className="shrink-0 whitespace-nowrap text-xs sm:text-sm font-semibold text-white/60 hover:text-amber-300 transition-colors flex items-center gap-0.5 active:scale-95 py-1 px-1.5"
                         >
                           <span>Show all</span>
                           <ChevronRight size={15} />
@@ -2381,13 +2381,13 @@ export default function UniqueIndianPlayer({
                                 : 'border-white/10 bg-[#0f1522] hover:border-amber-400/40 hover:bg-[#131b2a] shadow-md'
                             }`}
                           >
-                            {/* Background ambient subtle image accent (eagerly decoded for instant below-fold paint) */}
+                            {/* Background ambient subtle image accent (async decode for smooth 60fps scroll) */}
                             <img
                               src={world.bg}
                               alt=""
                               aria-hidden="true"
-                              loading="eager"
-                              decoding="sync"
+                              loading="lazy"
+                              decoding="async"
                               onError={(e) => {
                                 e.currentTarget.style.display = 'none';
                               }}
@@ -2630,7 +2630,7 @@ export default function UniqueIndianPlayer({
                             <button
                               type="button"
                               onClick={() => handleSelectCategory('trending')}
-                              className="text-xs sm:text-sm font-semibold text-white/60 hover:text-amber-300 transition-colors flex items-center gap-0.5 active:scale-95 py-1 px-1.5"
+                              className="shrink-0 whitespace-nowrap text-xs sm:text-sm font-semibold text-white/60 hover:text-amber-300 transition-colors flex items-center gap-0.5 active:scale-95 py-1 px-1.5"
                             >
                               <span>Show all</span>
                               <ChevronRight size={15} />
@@ -3124,7 +3124,7 @@ export default function UniqueIndianPlayer({
                         <button
                           type="button"
                           onClick={() => handleSelectCategory('artists')}
-                          className="text-xs sm:text-sm font-semibold text-white/60 hover:text-amber-300 transition-colors flex items-center gap-0.5 active:scale-95 py-1 px-1.5"
+                          className="shrink-0 whitespace-nowrap text-xs sm:text-sm font-semibold text-white/60 hover:text-amber-300 transition-colors flex items-center gap-0.5 active:scale-95 py-1 px-1.5"
                         >
                           <span>Show all</span>
                           <ChevronRight size={15} />
@@ -3132,7 +3132,13 @@ export default function UniqueIndianPlayer({
                       </div>
                     )}
 
-                    <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-3.5">
+                    <div
+                      className={
+                        activeCategory === 'all'
+                          ? 'no-scrollbar flex gap-2.5 overflow-x-auto [touch-action:pan-x_pan-y] snap-x snap-proximity py-0.5 md:grid md:grid-cols-3 lg:grid-cols-6 md:gap-3.5 md:overflow-visible'
+                          : 'grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-3.5'
+                      }
+                    >
                       {visibleArtists.map((artist, aIdx) => {
                         if (!artist) return null;
                         return (
@@ -3147,7 +3153,11 @@ export default function UniqueIndianPlayer({
                                 openArtist(artist);
                               }
                             }}
-                            className="group relative flex flex-col rounded-xl sm:rounded-2xl border border-white/5 bg-[#0e1420] p-2 sm:p-3.5 transition-colors hover:border-amber-400/40 hover:bg-[#131c2b] cursor-pointer shadow-md"
+                            className={`group relative flex flex-col rounded-xl sm:rounded-2xl border border-white/5 bg-[#0e1420] p-2 sm:p-3.5 transition-colors hover:border-amber-400/40 hover:bg-[#131c2b] cursor-pointer shadow-md ${
+                              activeCategory === 'all'
+                                ? 'w-[116px] xs:w-[124px] shrink-0 snap-start md:w-auto md:shrink'
+                                : ''
+                            }`}
                           >
                             <div className="relative aspect-square w-full overflow-hidden rounded-full shadow-md bg-gradient-to-tr from-amber-500/15 via-[#131b29] to-[#0c121d] border-2 border-white/10 group-hover:border-amber-400 transition-colors">
                               {/* Glowing fallback icon so it never looks black */}
@@ -3157,7 +3167,7 @@ export default function UniqueIndianPlayer({
                               <ArtistAvatarImage
                                 src={artist.avatar}
                                 alt={artist.name}
-                                eager={activeCategory === 'all' || aIdx < 24}
+                                eager={activeCategory === 'artists' && aIdx < 18}
                               />
 
                               <button
