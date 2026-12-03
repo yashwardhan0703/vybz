@@ -2081,7 +2081,7 @@ export default function UniqueIndianPlayer({
                         <div className="flex items-center gap-2">
                           <Clock size={15} className="text-amber-400 shrink-0" />
                           <h2 className="text-base sm:text-xl font-bold text-white truncate">
-                            Jump Back In
+                            Recent Songs
                           </h2>
                         </div>
                         <p className="text-[0.68rem] sm:text-xs text-white/50 truncate mt-0.5">
