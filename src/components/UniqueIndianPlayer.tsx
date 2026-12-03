@@ -12,6 +12,7 @@ import {
   Mic2,
   FolderHeart,
   Shuffle,
+  ChevronLeft,
   ChevronRight,
   TrendingUp,
   LayoutGrid,
@@ -45,7 +46,13 @@ import {
   handleArtworkError,
   cleanSongTitle,
   encodeSharedPlaylist,
+  parseTrackMetadata,
 } from '../utils/mediaHelpers';
+import {
+  BEST_OF_90S_TRACKS,
+  BHAKTI_BHAJAN_TRACKS,
+  getPersonalizedSuggestions,
+} from '../utils/vibeRecommender';
 import {
   navigateTo,
   parseRoute,
@@ -269,7 +276,7 @@ function getCachedArtistTracks(artistId: string, artistName?: string): ArtistSon
 }
 
 export default function UniqueIndianPlayer({
-  onPlayCustomVideoId,
+  onPlayCustomVideoId: rawPlayCustomVideoId,
   onPlay,
   onPause,
 }: UniqueIndianPlayerProps) {
@@ -289,6 +296,7 @@ export default function UniqueIndianPlayer({
     currentTrackId,
     trackTitle,
     isPlaying,
+    isVibeRadioMode,
     currentWorld,
     setWorld,
     syncWorldOnly,
@@ -312,6 +320,7 @@ export default function UniqueIndianPlayer({
       currentTrackId: s.currentTrackId,
       trackTitle: s.trackTitle,
       isPlaying: s.isPlaying,
+      isVibeRadioMode: s.isVibeRadioMode,
       currentWorld: s.currentWorld,
       setWorld: s.setWorld,
       syncWorldOnly: s.syncWorldOnly,
@@ -321,7 +330,82 @@ export default function UniqueIndianPlayer({
     }))
   );
 
+  // Track which Vibe Station (if any) actually initiated current playback,
+  // so playing Search/Suggested/Top25/Artist tracks never highlights Chai Tapri as Pause.
+  const [activeVibeStationId, setActiveVibeStationId] = useState<string | null>(null);
+
+  const onPlayCustomVideoId: UniqueIndianPlayerProps['onPlayCustomVideoId'] = (
+    videoId,
+    title,
+    artist,
+    thumbnail,
+    contextQueue,
+    queueStartIndex,
+    vibeRadioMode,
+    initialDuration
+  ) => {
+    setActiveVibeStationId(null);
+    rawPlayCustomVideoId(
+      videoId,
+      title,
+      artist,
+      thumbnail,
+      contextQueue,
+      queueStartIndex,
+      vibeRadioMode,
+      initialDuration
+    );
+  };
+
+  const isWorldPlaybackActive = (world: ThemeWorld) =>
+    Boolean(
+      activeVibeStationId === world.id &&
+        currentTrackId &&
+        !isVibeRadioMode &&
+        world.tracks.some((t) => t.id === currentTrackId)
+    );
+
   const mainScrollRef = useRef<HTMLElement | null>(null);
+  const suggestionsScrollRef = useRef<HTMLDivElement | null>(null);
+  const best90sScrollRef = useRef<HTMLDivElement | null>(null);
+  const bhaktiScrollRef = useRef<HTMLDivElement | null>(null);
+  const [brokenSuggestionIds, setBrokenSuggestionIds] = useState<Set<string>>(() => new Set());
+  const [broken90sIds, setBroken90sIds] = useState<Set<string>>(() => new Set());
+  const [brokenBhaktiIds, setBrokenBhaktiIds] = useState<Set<string>>(() => new Set());
+
+  // Snapshot suggestions once per session so playing/changing songs never jumps or reshuffles the carousel
+  const [personalizedSuggestions] = useState(() =>
+    getPersonalizedSuggestions({
+      recentHistory,
+      likedSongs,
+      top25Tracks,
+      offset: 0,
+    })
+  );
+
+  const visibleSuggestions = useMemo(
+    () =>
+      personalizedSuggestions.tracks
+        .filter((t) => !brokenSuggestionIds.has(t.id))
+        .slice(0, 18),
+    [personalizedSuggestions.tracks, brokenSuggestionIds]
+  );
+
+  const visibleBest90s = useMemo(
+    () => BEST_OF_90S_TRACKS.filter((t) => !broken90sIds.has(t.id)).slice(0, 18),
+    [broken90sIds]
+  );
+
+  const visibleBhakti = useMemo(
+    () => BHAKTI_BHAJAN_TRACKS.filter((t) => !brokenBhaktiIds.has(t.id)).slice(0, 18),
+    [brokenBhaktiIds]
+  );
+
+  const scrollCarousel = (el: HTMLDivElement | null, dir: 'left' | 'right') => {
+    if (!el) return;
+    const step = Math.max(260, Math.floor(el.clientWidth * 0.75));
+    el.scrollBy({ left: dir === 'right' ? step : -step, behavior: 'smooth' });
+  };
 
   // Lazy-initialize artist and vibe world from URL pathname to avoid synchronous setState in useEffect
   const [selectedArtist, setSelectedArtist] = useState<Artist | null>(getInitialArtist);
@@ -387,11 +471,10 @@ export default function UniqueIndianPlayer({
       return;
     }
 
-    const isSameWorld = currentWorld.id === world.id;
-    const hasActiveAudio = Boolean(currentTrackId);
+    const isSameWorld = isWorldPlaybackActive(world);
 
     // If this vibe is already loaded and active, NEVER restart from 0:00!
-    if (isSameWorld && hasActiveAudio) {
+    if (isSameWorld) {
       if (isPlaying) {
         onPause();
       } else {
@@ -411,7 +494,8 @@ export default function UniqueIndianPlayer({
         artist: t.artist || world.name,
         thumbnail: `https://img.youtube.com/vi/${t.id}/mqdefault.jpg`,
       }));
-      onPlayCustomVideoId(
+      setActiveVibeStationId(world.id);
+      rawPlayCustomVideoId(
         first.id,
         first.title,
         first.artist || world.name,
@@ -996,8 +1080,9 @@ export default function UniqueIndianPlayer({
     const targetTrack = tracksList[sIdx];
     if (selectedVibeWorld) {
       syncWorldOnly(selectedVibeWorld.id);
+      setActiveVibeStationId(selectedVibeWorld.id);
     }
-    onPlayCustomVideoId(
+    rawPlayCustomVideoId(
       songId,
       targetTrack?.title || songTitle,
       targetTrack?.artist || artistName || selectedVibeWorld?.name,
@@ -1302,8 +1387,8 @@ export default function UniqueIndianPlayer({
         </header>
 
         {/* NATIVE WINDOW SCROLL DISCOVERY CONTENT (Zero-blank fling scrolling on Android WebView & Mobile) */}
-        <main ref={mainScrollRef} className="relative z-10 flex-1 px-3 sm:px-6 lg:px-8 pt-3 sm:pt-5 pb-36 md:pb-28">
-          <div className="mx-auto w-full max-w-[1440px] space-y-6 sm:space-y-8 pb-6">
+        <main ref={mainScrollRef} className="relative z-10 flex-1 min-w-0 overflow-x-hidden px-3 sm:px-6 lg:px-8 pt-3 sm:pt-5 pb-36 md:pb-28">
+          <div className="mx-auto w-full min-w-0 max-w-[1440px] space-y-6 sm:space-y-8 pb-6">
             {/* ========================================================
                 ARTIST DETAIL VIEW
                ======================================================== */}
@@ -1733,11 +1818,11 @@ export default function UniqueIndianPlayer({
                           onClick={() => handlePlayVibeStation(selectedVibeWorld, true)}
                           className="flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-5 sm:px-6 py-2.5 text-xs font-bold text-black shadow hover:scale-105 active:scale-95 transition-transform"
                         >
-                          {currentWorld.id === selectedVibeWorld.id && isPlaying ? (
+                          {isWorldPlaybackActive(selectedVibeWorld) && isPlaying ? (
                             <>
                               <Pause size={14} fill="black" /> Pause Radio
                             </>
-                          ) : currentWorld.id === selectedVibeWorld.id && currentTrackId ? (
+                          ) : isWorldPlaybackActive(selectedVibeWorld) ? (
                             <>
                               <Play size={14} fill="black" /> Resume Radio
                             </>
@@ -1754,6 +1839,7 @@ export default function UniqueIndianPlayer({
                             const tracks = selectedVibeWorld.tracks || [];
                             if (tracks.length === 0) return;
                             syncWorldOnly(selectedVibeWorld.id);
+                            setActiveVibeStationId(selectedVibeWorld.id);
                             const r = Math.floor(Math.random() * tracks.length);
                             const t = tracks[r];
                             const q: QueueTrack[] = tracks.map((x) => ({
@@ -1762,7 +1848,7 @@ export default function UniqueIndianPlayer({
                               artist: x.artist || selectedVibeWorld.name,
                               thumbnail: `https://img.youtube.com/vi/${x.id}/mqdefault.jpg`,
                             }));
-                            onPlayCustomVideoId(
+                            rawPlayCustomVideoId(
                               t.id,
                               t.title,
                               t.artist || selectedVibeWorld.name,
@@ -1799,7 +1885,8 @@ export default function UniqueIndianPlayer({
                                     artist: t.artist || selectedVibeWorld.name,
                                     thumbnail: `https://img.youtube.com/vi/${t.id}/mqdefault.jpg`,
                                   }));
-                                  onPlayCustomVideoId(
+                                  setActiveVibeStationId(selectedVibeWorld.id);
+                                  rawPlayCustomVideoId(
                                     first.id,
                                     first.title,
                                     first.artist || selectedVibeWorld.name,
@@ -1977,6 +2064,12 @@ export default function UniqueIndianPlayer({
               </div>
             ) : (
               <>
+                {activeCategory === 'all' && (
+                  <h1 className="sr-only">
+                    VybZ Music — Discover Indian Songs, Top 25 Trending Hits &amp; Mood Vibe Stations
+                  </h1>
+                )}
+
                 {/* ========================================================
                     RECENTLY PLAYED STRIP (Shown on Discover Home)
                    ======================================================== */}
@@ -1994,7 +2087,7 @@ export default function UniqueIndianPlayer({
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+                    <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
                       {recentHistory.slice(0, 4).map((track, idx) => {
                         const isCur = currentTrackId === track.id;
                         return (
@@ -2002,13 +2095,13 @@ export default function UniqueIndianPlayer({
                             key={`recent-${track.id}-${idx}`}
                             type="button"
                             onClick={() => handleTogglePlayStored(track, idx, recentHistory)}
-                            className={`group flex items-center gap-3 rounded-2xl border p-2.5 text-left transition-all ${
+                            className={`group flex items-center gap-2 sm:gap-3 rounded-2xl border p-2 sm:p-2.5 text-left transition-all ${
                               isCur
                                 ? 'border-amber-400/50 bg-[#141b2a] shadow-md ring-1 ring-amber-400/25'
                                 : 'border-white/10 bg-[#0f1522] hover:border-amber-400/35 hover:bg-[#131b2a] shadow-sm'
                             }`}
                           >
-                            <div className="relative size-11 sm:size-12 shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-amber-500/20 via-[#131b29] to-[#0a0f18] aspect-square border border-white/5 flex items-center justify-center">
+                            <div className="relative size-10 sm:size-12 shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-amber-500/20 via-[#131b29] to-[#0a0f18] aspect-square border border-white/5 flex items-center justify-center">
                               <Sparkles size={14} className="absolute text-amber-400/40" />
                               <img
                                 src={track.thumbnail}
@@ -2046,11 +2139,322 @@ export default function UniqueIndianPlayer({
                 )}
 
                 {/* ========================================================
+                    SUGGESTED FOR YOU — VYBZ SIGNATURE HORIZONTAL CAROUSEL
+                   ======================================================== */}
+                {activeCategory === 'all' && visibleSuggestions.length > 0 && (
+                  <section className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <Sparkles size={15} className="text-amber-400 shrink-0" />
+                          <h2 className="text-base sm:text-xl font-bold text-white truncate">
+                            Suggested For You
+                          </h2>
+                        </div>
+                        <p className="text-[0.68rem] sm:text-xs text-white/50 truncate mt-0.5">
+                          {personalizedSuggestions.subtitle}
+                        </p>
+                      </div>
+
+                      <div className="hidden sm:flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => scrollCarousel(suggestionsScrollRef.current, 'left')}
+                          aria-label="Scroll suggestions left"
+                          className="grid size-8 place-items-center rounded-full border border-white/10 bg-[#0e1420] text-white/70 hover:border-amber-400/40 hover:text-amber-300 active:scale-95 transition-all cursor-pointer"
+                        >
+                          <ChevronLeft size={16} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => scrollCarousel(suggestionsScrollRef.current, 'right')}
+                          aria-label="Scroll suggestions right"
+                          className="grid size-8 place-items-center rounded-full border border-white/10 bg-[#0e1420] text-white/70 hover:border-amber-400/40 hover:text-amber-300 active:scale-95 transition-all cursor-pointer"
+                        >
+                          <ChevronRight size={16} />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div
+                      ref={suggestionsScrollRef}
+                      className="no-scrollbar flex gap-2.5 sm:gap-4 overflow-x-auto touch-pan-x snap-x snap-mandatory py-0.5"
+                    >
+                      {visibleSuggestions.map((track, idx) => {
+                        const isCur = currentTrackId === track.id;
+                        const { displayTitle, displaySubtitle } = parseTrackMetadata(
+                          track.title,
+                          track.artist
+                        );
+                        return (
+                          <button
+                            key={`sug-${track.id}-${idx}`}
+                            type="button"
+                            onClick={() => {
+                              if (isCur) {
+                                if (isPlaying) onPause();
+                                else onPlay();
+                              } else {
+                                onPlayCustomVideoId(
+                                  track.id,
+                                  track.title,
+                                  track.artist,
+                                  track.thumbnail,
+                                  visibleSuggestions,
+                                  idx,
+                                  true,
+                                  track.duration
+                                );
+                              }
+                            }}
+                            className={`group w-[136px] xs:w-[148px] sm:w-[168px] lg:w-[174px] shrink-0 snap-start rounded-2xl border p-2 sm:p-2.5 text-left transition-all cursor-pointer ${
+                              isCur
+                                ? 'border-amber-400/50 bg-[#151d2e] shadow-lg shadow-amber-500/10'
+                                : 'border-white/[0.07] bg-[#0c111c]/90 hover:border-amber-400/35 hover:bg-[#121929]'
+                            }`}
+                          >
+                            <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-black/50 shadow-md">
+                              <img
+                                src={track.thumbnail}
+                                alt={displayTitle}
+                                loading={idx < 6 ? 'eager' : 'lazy'}
+                                decoding="async"
+                                onLoad={(e) => {
+                                  if (e.currentTarget.naturalWidth > 0 && e.currentTarget.naturalWidth <= 120) {
+                                    setBrokenSuggestionIds((prev) => {
+                                      const next = new Set(prev);
+                                      next.add(track.id);
+                                      return next;
+                                    });
+                                  }
+                                }}
+                                onError={() => {
+                                  setBrokenSuggestionIds((prev) => {
+                                    const next = new Set(prev);
+                                    next.add(track.id);
+                                    return next;
+                                  });
+                                }}
+                                className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+                              />
+                              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
+                              <span
+                                className={`absolute bottom-2 right-2 grid size-9 place-items-center rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-black shadow-lg transition-all duration-200 ${
+                                  isCur
+                                    ? 'opacity-100 translate-y-0'
+                                    : 'opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0'
+                                }`}
+                              >
+                                {isCur && isPlaying ? (
+                                  <Pause size={15} fill="black" />
+                                ) : (
+                                  <Play size={15} fill="black" className="ml-0.5" />
+                                )}
+                              </span>
+                            </div>
+
+                            <p
+                              translate="no"
+                              className={`notranslate mt-2.5 truncate text-xs sm:text-[13px] font-bold leading-snug ${
+                                isCur ? 'text-amber-300' : 'text-white group-hover:text-amber-200'
+                              }`}
+                            >
+                              {displayTitle}
+                            </p>
+                            <p
+                              translate="no"
+                              className="notranslate mt-0.5 truncate text-[11px] text-white/55"
+                            >
+                              {displaySubtitle}
+                            </p>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
+                )}
+
+                {/* ========================================================
+                    MOOD & VIBE STATIONS (Signature VybZ Soundscapes)
+                   ======================================================== */}
+                {(activeCategory === 'all' || activeCategory === 'vibes') && (
+                  <section className="space-y-3.5">
+                    {activeCategory === 'vibes' ? (
+                      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-amber-400/30 bg-gradient-to-r from-amber-500/15 via-[#0d131f] to-orange-500/10 p-4 sm:p-7 shadow-xl">
+                        <div className="relative z-10 max-w-2xl">
+                          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-amber-300">
+                            <Radio size={14} />
+                            <span>Desi Ambient Radios • {WORLDS.length} Iconic Indian Atmospheres</span>
+                          </div>
+                          <h1 className="mt-1 sm:mt-2 text-xl sm:text-3xl font-black text-white leading-tight">
+                            Mood & Vibe Stations
+                          </h1>
+                          <p className="mt-1 text-xs sm:text-sm text-white/75 leading-relaxed">
+                            Handcrafted aesthetic soundscapes and nostalgic music for every Indian mood. Tap any station to start audio and enter its full-screen visual world.
+                          </p>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-between gap-2.5 pb-1">
+                        <div>
+                          <div className="flex items-center gap-1.5">
+                            <Sparkles size={16} className="text-amber-400" />
+                            <h2 className="text-base sm:text-lg font-bold text-white">
+                              Curated Mood & Vibe Stations
+                            </h2>
+                          </div>
+                          <p className="text-[0.68rem] sm:text-xs text-white/45 mt-0.5">
+                            Handcrafted Indian soundscapes & nostalgic ambient radios
+                          </p>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => handleSelectCategory('vibes')}
+                          className="text-xs sm:text-sm font-semibold text-white/60 hover:text-amber-300 transition-colors flex items-center gap-0.5 active:scale-95 py-1 px-1.5"
+                        >
+                          <span>Show all</span>
+                          <ChevronRight size={15} />
+                        </button>
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3.5">
+                      {(activeCategory === 'all' ? WORLDS.slice(0, 4) : WORLDS).map((world) => {
+                        const isCurrentWorld = isWorldPlaybackActive(world);
+                        return (
+                          <div
+                            key={`vibe-${world.id}`}
+                            onClick={() => handlePlayVibeStation(world, false)}
+                            role="button"
+                            tabIndex={0}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                handlePlayVibeStation(world, false);
+                              }
+                            }}
+                            className={`group relative transform-gpu overflow-hidden rounded-2xl sm:rounded-3xl border p-2.5 sm:p-4 flex flex-col justify-between transition-colors cursor-pointer active:scale-[0.99] ${
+                              isCurrentWorld
+                                ? 'border-amber-400/60 bg-[#141b2a] shadow-xl shadow-amber-500/15 ring-1 ring-amber-400/30'
+                                : 'border-white/10 bg-[#0f1522] hover:border-amber-400/40 hover:bg-[#131b2a] shadow-md'
+                            }`}
+                          >
+                            {/* Background ambient subtle image accent (eagerly decoded for instant below-fold paint) */}
+                            <img
+                              src={world.bg}
+                              alt=""
+                              aria-hidden="true"
+                              loading="eager"
+                              decoding="sync"
+                              onError={(e) => {
+                                e.currentTarget.style.display = 'none';
+                              }}
+                              className="pointer-events-none absolute inset-0 size-full object-cover opacity-45 group-hover:opacity-65 transition-opacity"
+                            />
+                            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0f1522] via-[#0f1522]/75 to-black/20" />
+
+                            <div className="relative z-10">
+                              <div className="flex items-center justify-between">
+                                <span
+                                  className="size-8 sm:size-9 grid place-items-center rounded-2xl shadow-md"
+                                  style={{
+                                    backgroundColor: `${world.themeColor}28`,
+                                    border: `1px solid ${world.themeColor}55`,
+                                    color: world.themeColor || '#f59e0b',
+                                  }}
+                                >
+                                  <VibeStationIcon worldId={world.id} size={16} />
+                                </span>
+                                <span className="font-mono text-[0.6rem] sm:text-xs uppercase tracking-wider text-amber-300/80 font-bold px-2 py-0.5 rounded-full bg-white/5 border border-white/5">
+                                  {world.tracks.length} Songs
+                                </span>
+                              </div>
+
+                              <h3 className="mt-2.5 text-sm sm:text-base font-bold text-white leading-snug group-hover:text-amber-300 transition-colors">
+                                <a
+                                  href={`/vibes/${WORLD_ID_TO_SLUG[world.id] || world.id.replace(/_/g, '-')}`}
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    handlePlayVibeStation(world, false);
+                                  }}
+                                  className="hover:text-amber-300 transition-colors"
+                                >
+                                  {world.nameHindi}
+                                </a>
+                              </h3>
+                              <p className="font-mono text-[0.65rem] sm:text-xs text-amber-400/90 font-medium truncate mt-0.5">
+                                {world.name}
+                              </p>
+                              <p className="text-[0.62rem] sm:text-xs text-white/55 line-clamp-1 sm:line-clamp-2 mt-1 leading-relaxed">
+                                {world.tagline || world.subtitle}
+                              </p>
+                            </div>
+
+                            <div className="relative z-10 mt-3 pt-2.5 border-t border-white/5">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handlePlayVibeStation(world, true);
+                                }}
+                                className={`w-full flex items-center justify-center gap-1.5 rounded-xl py-2 px-3 text-xs font-bold transition-all shadow-md ${
+                                  isCurrentWorld && isPlaying
+                                    ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-black shadow-amber-400/30'
+                                    : isCurrentWorld && currentTrackId
+                                      ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40'
+                                      : 'bg-white/10 text-white group-hover:bg-gradient-to-r group-hover:from-amber-400 group-hover:to-orange-500 group-hover:text-black active:scale-95'
+                                }`}
+                              >
+                                {isCurrentWorld && isPlaying ? (
+                                  <>
+                                    <Pause size={11} fill="currentColor" className="shrink-0" />
+                                    <span>Pause</span>
+                                  </>
+                                ) : isCurrentWorld && currentTrackId ? (
+                                  <>
+                                    <Play size={11} fill="currentColor" className="shrink-0" />
+                                    <span>Resume</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Play size={11} fill="currentColor" className="shrink-0" />
+                                    <span>Play Vibe</span>
+                                  </>
+                                )}
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {activeCategory === 'vibes' && (
+                      <div className="mt-3 sm:mt-5 pt-3 border-t border-white/5 flex items-center justify-between text-xs text-white/45 px-1 py-1">
+                        <span className="flex items-center gap-1.5">
+                          <span className="inline-block size-2 rounded-full bg-emerald-400" />
+                          Desi Ambient Radios • 10 Unique Stations
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                          className="text-amber-400/80 hover:text-amber-300 transition-colors font-medium"
+                        >
+                          Back to top ↑
+                        </button>
+                      </div>
+                    )}
+                  </section>
+                )}
+
+                {/* ========================================================
                     SECTION 1: TOP 25 TRENDING INDIAN SONGS
                    ======================================================== */}
                 {(activeCategory === 'all' || activeCategory === 'trending') && (
                   <section className="space-y-4">
-                    {/* Billboard Banner */}
+                    {/* Billboard Banner (Dedicated Top 25 Hits Tab) */}
+                    {activeCategory === 'trending' && (
                     <div
                       className="relative overflow-hidden rounded-3xl border border-amber-400/25 bg-gradient-to-br from-amber-500/12 via-[#0e1420] to-[#070a10] p-4 sm:p-7 shadow-[0_15px_35px_rgba(0,0,0,0.5)]"
                     >
@@ -2129,14 +2533,18 @@ export default function UniqueIndianPlayer({
                         </div>
                       </div>
                     </div>
+                    )}
 
                     {/* TOP 25 CHART CONTAINER */}
                     <div className="rounded-2xl sm:rounded-3xl border border-white/10 bg-[#0a0e17] p-3 sm:p-6 shadow-xl">
                       <div className="flex items-center justify-between gap-2.5 pb-3 border-b border-white/5">
                         <div>
-                          <h3 className="text-base sm:text-lg font-bold text-white">
-                            {activeCategory === 'all' ? 'Top 25 Trending Hits' : 'Top 25 India Chart'}
-                          </h3>
+                          <div className="flex items-center gap-2">
+                            <TrendingUp size={16} className="text-amber-400 shrink-0" />
+                            <h3 className="text-base sm:text-lg font-bold text-white">
+                              {activeCategory === 'all' ? 'Top 25 Trending Hits' : 'Top 25 India Chart'}
+                            </h3>
+                          </div>
                           <p className="text-[0.68rem] sm:text-xs text-white/45 mt-0.5">
                             {activeCategory === 'all'
                               ? "India's daily trending chart • Tap to stream"
@@ -2145,14 +2553,48 @@ export default function UniqueIndianPlayer({
                         </div>
 
                         {activeCategory === 'all' ? (
-                          <button
-                            type="button"
-                            onClick={() => handleSelectCategory('trending')}
-                            className="text-xs sm:text-sm font-semibold text-white/60 hover:text-amber-300 transition-colors flex items-center gap-0.5 active:scale-95 py-1 px-1.5"
-                          >
-                            <span>Show all</span>
-                            <ChevronRight size={15} />
-                          </button>
+                          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                top25Tracks[0] && handleTogglePlayTrending(top25Tracks[0], 0)
+                              }
+                              className={`inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r ${themeStyles.accentGradient} px-3 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-bold text-black shadow hover:brightness-110 active:scale-95 transition-all`}
+                            >
+                              {top25Tracks[0] &&
+                              currentTrackId === top25Tracks[0].id &&
+                              isPlaying ? (
+                                <>
+                                  <Pause size={12} fill="black" /> <span>Pause #1</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Play size={12} fill="black" /> <span>Play #1</span>
+                                </>
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (top25Tracks.length === 0) return;
+                                const r = Math.floor(Math.random() * top25Tracks.length);
+                                handleTogglePlayTrending(top25Tracks[r], r);
+                              }}
+                              aria-label="Shuffle Top 25"
+                              title="Shuffle Top 25"
+                              className="hidden sm:inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/80 hover:bg-white/10 active:scale-95 transition-colors"
+                            >
+                              <Shuffle size={12} /> <span>Shuffle</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleSelectCategory('trending')}
+                              className="text-xs sm:text-sm font-semibold text-white/60 hover:text-amber-300 transition-colors flex items-center gap-0.5 active:scale-95 py-1 px-1.5"
+                            >
+                              <span>Show all</span>
+                              <ChevronRight size={15} />
+                            </button>
+                          </div>
                         ) : (
                           <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-white/5 border border-white/10 px-3 py-1 text-xs font-medium text-white/70">
                             <span className="size-1.5 rounded-full bg-emerald-400" />
@@ -2330,181 +2772,282 @@ export default function UniqueIndianPlayer({
                 )}
 
                 {/* ========================================================
-                    MOOD & VIBE STATIONS (SEO & Nostalgic Radios)
+                    SECTION 2: POPULAR INDIAN ARTISTS
                    ======================================================== */}
-                {(activeCategory === 'all' || activeCategory === 'vibes') && (
-                  <section className="space-y-3.5">
-                    {activeCategory === 'vibes' ? (
-                      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-amber-400/30 bg-gradient-to-r from-amber-500/15 via-[#0d131f] to-orange-500/10 p-4 sm:p-7 shadow-xl">
-                        <div className="relative z-10 max-w-2xl">
-                          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-amber-300">
-                            <Radio size={14} />
-                            <span>Desi Ambient Radios • {WORLDS.length} Iconic Indian Atmospheres</span>
-                          </div>
-                          <h1 className="mt-1 sm:mt-2 text-xl sm:text-3xl font-black text-white leading-tight">
-                            Mood & Vibe Stations
-                          </h1>
-                          <p className="mt-1 text-xs sm:text-sm text-white/75 leading-relaxed">
-                            Handcrafted aesthetic soundscapes and nostalgic music for every Indian mood. Tap any station to start audio and enter its full-screen visual world.
-                          </p>
+                {/* ========================================================
+                    BEST OF 90s — PURE 1990–1999 NOSTALGIA CAROUSEL
+                   ======================================================== */}
+                {activeCategory === 'all' && visibleBest90s.length > 0 && (
+                  <section className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <Disc3 size={15} className="text-amber-400 shrink-0" />
+                          <h2 className="text-base sm:text-xl font-bold text-white truncate">
+                            Best Of 90s
+                          </h2>
                         </div>
+                        <p className="text-[0.68rem] sm:text-xs text-white/50 truncate mt-0.5">
+                          Evergreen 1990–1999 Bollywood &amp; Indipop classics • 90s-only queue
+                        </p>
                       </div>
-                    ) : (
-                      <div className="flex items-center justify-between gap-2.5 pb-1">
-                        <div>
-                          <div className="flex items-center gap-1.5">
-                            <Sparkles size={16} className="text-amber-400" />
-                            <h2 className="text-base sm:text-lg font-bold text-white">
-                              Curated Mood & Vibe Stations
-                            </h2>
-                          </div>
-                          <p className="text-[0.68rem] sm:text-xs text-white/45 mt-0.5">
-                            Handcrafted Indian soundscapes & nostalgic ambient radios
-                          </p>
-                        </div>
 
+                      <div className="hidden sm:flex items-center gap-1.5 shrink-0">
                         <button
                           type="button"
-                          onClick={() => handleSelectCategory('vibes')}
-                          className="text-xs sm:text-sm font-semibold text-white/60 hover:text-amber-300 transition-colors flex items-center gap-0.5 active:scale-95 py-1 px-1.5"
+                          onClick={() => scrollCarousel(best90sScrollRef.current, 'left')}
+                          aria-label="Scroll Best Of 90s left"
+                          className="grid size-8 place-items-center rounded-full border border-white/10 bg-[#0e1420] text-white/70 hover:border-amber-400/40 hover:text-amber-300 active:scale-95 transition-all cursor-pointer"
                         >
-                          <span>Show all</span>
-                          <ChevronRight size={15} />
+                          <ChevronLeft size={16} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => scrollCarousel(best90sScrollRef.current, 'right')}
+                          aria-label="Scroll Best Of 90s right"
+                          className="grid size-8 place-items-center rounded-full border border-white/10 bg-[#0e1420] text-white/70 hover:border-amber-400/40 hover:text-amber-300 active:scale-95 transition-all cursor-pointer"
+                        >
+                          <ChevronRight size={16} />
                         </button>
                       </div>
-                    )}
+                    </div>
 
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3.5">
-                      {(activeCategory === 'all' ? WORLDS.slice(0, 4) : WORLDS).map((world) => {
-                        const isCurrentWorld = currentWorld.id === world.id;
+                    <div
+                      ref={best90sScrollRef}
+                      className="no-scrollbar flex gap-2.5 sm:gap-4 overflow-x-auto touch-pan-x snap-x snap-mandatory py-0.5"
+                    >
+                      {visibleBest90s.map((track, idx) => {
+                        const isCur = currentTrackId === track.id;
+                        const { displayTitle, displaySubtitle } = parseTrackMetadata(
+                          track.title,
+                          track.artist
+                        );
                         return (
-                          <div
-                            key={`vibe-${world.id}`}
-                            onClick={() => handlePlayVibeStation(world, false)}
-                            role="button"
-                            tabIndex={0}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter' || e.key === ' ') {
-                                e.preventDefault();
-                                handlePlayVibeStation(world, false);
+                          <button
+                            key={`best90s-${track.id}-${idx}`}
+                            type="button"
+                            onClick={() => {
+                              if (isCur) {
+                                if (isPlaying) onPause();
+                                else onPlay();
+                              } else {
+                                onPlayCustomVideoId(
+                                  track.id,
+                                  track.title,
+                                  track.artist,
+                                  track.thumbnail,
+                                  visibleBest90s,
+                                  idx,
+                                  false,
+                                  track.duration
+                                );
                               }
                             }}
-                            className={`group relative transform-gpu overflow-hidden rounded-2xl sm:rounded-3xl border p-2.5 sm:p-4 flex flex-col justify-between transition-colors cursor-pointer active:scale-[0.99] ${
-                              isCurrentWorld
-                                ? 'border-amber-400/60 bg-[#141b2a] shadow-xl shadow-amber-500/15 ring-1 ring-amber-400/30'
-                                : 'border-white/10 bg-[#0f1522] hover:border-amber-400/40 hover:bg-[#131b2a] shadow-md'
+                            className={`group w-[136px] xs:w-[148px] sm:w-[168px] lg:w-[174px] shrink-0 snap-start rounded-2xl border p-2 sm:p-2.5 text-left transition-all cursor-pointer ${
+                              isCur
+                                ? 'border-amber-400/50 bg-[#151d2e] shadow-lg shadow-amber-500/10'
+                                : 'border-white/[0.07] bg-[#0c111c]/90 hover:border-amber-400/35 hover:bg-[#121929]'
                             }`}
                           >
-                            {/* Background ambient subtle image accent (eagerly decoded for instant below-fold paint) */}
-                            <img
-                              src={world.bg}
-                              alt=""
-                              aria-hidden="true"
-                              loading="eager"
-                              decoding="sync"
-                              onError={(e) => {
-                                e.currentTarget.style.display = 'none';
-                              }}
-                              className="pointer-events-none absolute inset-0 size-full object-cover opacity-45 group-hover:opacity-65 transition-opacity"
-                            />
-                            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0f1522] via-[#0f1522]/75 to-black/20" />
-
-                            <div className="relative z-10">
-                              <div className="flex items-center justify-between">
-                                <span
-                                  className="size-8 sm:size-9 grid place-items-center rounded-2xl shadow-md"
-                                  style={{
-                                    backgroundColor: `${world.themeColor}28`,
-                                    border: `1px solid ${world.themeColor}55`,
-                                    color: world.themeColor || '#f59e0b',
-                                  }}
-                                >
-                                  <VibeStationIcon worldId={world.id} size={16} />
-                                </span>
-                                <span className="font-mono text-[0.6rem] sm:text-xs uppercase tracking-wider text-amber-300/80 font-bold px-2 py-0.5 rounded-full bg-white/5 border border-white/5">
-                                  {world.tracks.length} Songs
-                                </span>
-                              </div>
-
-                              <h3 className="mt-2.5 text-sm sm:text-base font-bold text-white leading-snug group-hover:text-amber-300 transition-colors">
-                                <a
-                                  href={`/vibes/${WORLD_ID_TO_SLUG[world.id] || world.id.replace(/_/g, '-')}`}
-                                  onClick={(e) => {
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                    handlePlayVibeStation(world, false);
-                                  }}
-                                  className="hover:text-amber-300 transition-colors"
-                                >
-                                  {world.nameHindi}
-                                </a>
-                              </h3>
-                              <p className="font-mono text-[0.65rem] sm:text-xs text-amber-400/90 font-medium truncate mt-0.5">
-                                {world.name}
-                              </p>
-                              <p className="text-[0.62rem] sm:text-xs text-white/55 line-clamp-1 sm:line-clamp-2 mt-1 leading-relaxed">
-                                {world.tagline || world.subtitle}
-                              </p>
-                            </div>
-
-                            <div className="relative z-10 mt-3 pt-2.5 border-t border-white/5">
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handlePlayVibeStation(world, true);
+                            <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-black/50 shadow-md">
+                              <img
+                                src={track.thumbnail}
+                                alt={displayTitle}
+                                loading={idx < 6 ? 'eager' : 'lazy'}
+                                decoding="async"
+                                onLoad={(e) => {
+                                  if (e.currentTarget.naturalWidth > 0 && e.currentTarget.naturalWidth <= 120) {
+                                    setBroken90sIds((prev) => {
+                                      const next = new Set(prev);
+                                      next.add(track.id);
+                                      return next;
+                                    });
+                                  }
                                 }}
-                                className={`w-full flex items-center justify-center gap-1.5 rounded-xl py-2 px-3 text-xs font-bold transition-all shadow-md ${
-                                  isCurrentWorld && isPlaying
-                                    ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-black shadow-amber-400/30'
-                                    : isCurrentWorld && currentTrackId
-                                      ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40'
-                                      : 'bg-white/10 text-white group-hover:bg-gradient-to-r group-hover:from-amber-400 group-hover:to-orange-500 group-hover:text-black active:scale-95'
+                                onError={() => {
+                                  setBroken90sIds((prev) => {
+                                    const next = new Set(prev);
+                                    next.add(track.id);
+                                    return next;
+                                  });
+                                }}
+                                className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+                              />
+                              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
+                              <span
+                                className={`absolute bottom-2 right-2 grid size-9 place-items-center rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-black shadow-lg transition-all duration-200 ${
+                                  isCur
+                                    ? 'opacity-100 translate-y-0'
+                                    : 'opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0'
                                 }`}
                               >
-                                {isCurrentWorld && isPlaying ? (
-                                  <>
-                                    <Pause size={11} fill="currentColor" className="shrink-0" />
-                                    <span>Pause</span>
-                                  </>
-                                ) : isCurrentWorld && currentTrackId ? (
-                                  <>
-                                    <Play size={11} fill="currentColor" className="shrink-0" />
-                                    <span>Resume</span>
-                                  </>
+                                {isCur && isPlaying ? (
+                                  <Pause size={15} fill="black" />
                                 ) : (
-                                  <>
-                                    <Play size={11} fill="currentColor" className="shrink-0" />
-                                    <span>Play Vibe</span>
-                                  </>
+                                  <Play size={15} fill="black" className="ml-0.5" />
                                 )}
-                              </button>
+                              </span>
                             </div>
-                          </div>
+
+                            <p
+                              translate="no"
+                              className={`notranslate mt-2.5 truncate text-xs sm:text-[13px] font-bold leading-snug ${
+                                isCur ? 'text-amber-300' : 'text-white group-hover:text-amber-200'
+                              }`}
+                            >
+                              {displayTitle}
+                            </p>
+                            <p
+                              translate="no"
+                              className="notranslate mt-0.5 truncate text-[11px] text-white/55"
+                            >
+                              {displaySubtitle}
+                            </p>
+                          </button>
                         );
                       })}
                     </div>
-
-                    {activeCategory === 'vibes' && (
-                      <div className="mt-3 sm:mt-5 pt-3 border-t border-white/5 flex items-center justify-between text-xs text-white/45 px-1 py-1">
-                        <span className="flex items-center gap-1.5">
-                          <span className="inline-block size-2 rounded-full bg-emerald-400" />
-                          Desi Ambient Radios • 10 Unique Stations
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                          className="text-amber-400/80 hover:text-amber-300 transition-colors font-medium"
-                        >
-                          Back to top ↑
-                        </button>
-                      </div>
-                    )}
                   </section>
                 )}
 
                 {/* ========================================================
-                    SECTION 2: POPULAR INDIAN ARTISTS
+                    BHAKTI & BHAJAN — STRICT DEVOTIONAL CAROUSEL & RADIO
+                   ======================================================== */}
+                {activeCategory === 'all' && visibleBhakti.length > 0 && (
+                  <section className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <Sparkles size={15} className="text-amber-400 shrink-0" />
+                          <h2 className="text-base sm:text-xl font-bold text-white truncate">
+                            Bhakti &amp; Bhajan
+                          </h2>
+                        </div>
+                        <p className="text-[0.68rem] sm:text-xs text-white/50 truncate mt-0.5">
+                          Morning Aarti, Chalisa &amp; Soulful Bhajans • Devotional-only radio
+                        </p>
+                      </div>
+
+                      <div className="hidden sm:flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => scrollCarousel(bhaktiScrollRef.current, 'left')}
+                          aria-label="Scroll Bhakti & Bhajan left"
+                          className="grid size-8 place-items-center rounded-full border border-white/10 bg-[#0e1420] text-white/70 hover:border-amber-400/40 hover:text-amber-300 active:scale-95 transition-all cursor-pointer"
+                        >
+                          <ChevronLeft size={16} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => scrollCarousel(bhaktiScrollRef.current, 'right')}
+                          aria-label="Scroll Bhakti & Bhajan right"
+                          className="grid size-8 place-items-center rounded-full border border-white/10 bg-[#0e1420] text-white/70 hover:border-amber-400/40 hover:text-amber-300 active:scale-95 transition-all cursor-pointer"
+                        >
+                          <ChevronRight size={16} />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div
+                      ref={bhaktiScrollRef}
+                      className="no-scrollbar flex gap-2.5 sm:gap-4 overflow-x-auto touch-pan-x snap-x snap-mandatory py-0.5"
+                    >
+                      {visibleBhakti.map((track, idx) => {
+                        const isCur = currentTrackId === track.id;
+                        const { displayTitle, displaySubtitle } = parseTrackMetadata(
+                          track.title,
+                          track.artist
+                        );
+                        return (
+                          <button
+                            key={`bhakti-${track.id}-${idx}`}
+                            type="button"
+                            onClick={() => {
+                              if (isCur) {
+                                if (isPlaying) onPause();
+                                else onPlay();
+                              } else {
+                                onPlayCustomVideoId(
+                                  track.id,
+                                  track.title,
+                                  track.artist,
+                                  track.thumbnail,
+                                  visibleBhakti,
+                                  idx,
+                                  true,
+                                  track.duration
+                                );
+                              }
+                            }}
+                            className={`group w-[136px] xs:w-[148px] sm:w-[168px] lg:w-[174px] shrink-0 snap-start rounded-2xl border p-2 sm:p-2.5 text-left transition-all cursor-pointer ${
+                              isCur
+                                ? 'border-amber-400/50 bg-[#151d2e] shadow-lg shadow-amber-500/10'
+                                : 'border-white/[0.07] bg-[#0c111c]/90 hover:border-amber-400/35 hover:bg-[#121929]'
+                            }`}
+                          >
+                            <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-black/50 shadow-md">
+                              <img
+                                src={track.thumbnail}
+                                alt={displayTitle}
+                                loading={idx < 6 ? 'eager' : 'lazy'}
+                                decoding="async"
+                                onLoad={(e) => {
+                                  if (e.currentTarget.naturalWidth > 0 && e.currentTarget.naturalWidth <= 120) {
+                                    setBrokenBhaktiIds((prev) => {
+                                      const next = new Set(prev);
+                                      next.add(track.id);
+                                      return next;
+                                    });
+                                  }
+                                }}
+                                onError={() => {
+                                  setBrokenBhaktiIds((prev) => {
+                                    const next = new Set(prev);
+                                    next.add(track.id);
+                                    return next;
+                                  });
+                                }}
+                                className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+                              />
+                              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
+                              <span
+                                className={`absolute bottom-2 right-2 grid size-9 place-items-center rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-black shadow-lg transition-all duration-200 ${
+                                  isCur
+                                    ? 'opacity-100 translate-y-0'
+                                    : 'opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0'
+                                }`}
+                              >
+                                {isCur && isPlaying ? (
+                                  <Pause size={15} fill="black" />
+                                ) : (
+                                  <Play size={15} fill="black" className="ml-0.5" />
+                                )}
+                              </span>
+                            </div>
+
+                            <p
+                              translate="no"
+                              className={`notranslate mt-2.5 truncate text-xs sm:text-[13px] font-bold leading-snug ${
+                                isCur ? 'text-amber-300' : 'text-white group-hover:text-amber-200'
+                              }`}
+                            >
+                              {displayTitle}
+                            </p>
+                            <p
+                              translate="no"
+                              className="notranslate mt-0.5 truncate text-[11px] text-white/55"
+                            >
+                              {displaySubtitle}
+                            </p>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
+                )}
+
+                {/* ========================================================
+                    SECTION 3: POPULAR ARTISTS
                    ======================================================== */}
                 {(activeCategory === 'all' || activeCategory === 'artists') && (
                   <section className="space-y-4">

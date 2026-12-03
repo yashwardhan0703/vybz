@@ -58,6 +58,8 @@ interface PlayerState {
   isPlaying: boolean;
   isLoading: boolean;
   isShuffle: boolean;
+  sleepTimerEndsAt: number | null;
+  sleepTimerEndOfSong: boolean;
   repeatMode: RepeatMode;
   volume: number;
   isMuted: boolean;
@@ -123,6 +125,9 @@ interface PlayerState {
 
   // Actions - Playback
   setIsTuning: (tuning: boolean) => void;
+  setSleepTimerMinutes: (minutes: number | null) => void;
+  setSleepTimerEndOfSong: (enabled: boolean) => void;
+  clearSleepTimer: () => void;
   setTuningProgress: (progress: number) => void;
   setIsPlaying: (playing: boolean) => void;
   setIsLoading: (loading: boolean) => void;
@@ -168,7 +173,6 @@ const initialWorld =
   (persistedState?.currentWorldId && WORLDS.find((w) => w.id === persistedState.currentWorldId)) ||
   WORLDS.find((w) => w.id === DEFAULT_WORLD_ID) ||
   WORLDS[0];
-const initialTrack = initialWorld.tracks?.[0];
 
 const getInitialViewMode = (): ViewMode => {
   if (typeof window !== 'undefined' && window.location.hash === '#vibe') {
@@ -256,6 +260,8 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   isPlaying: false,
   isLoading: false,
   isShuffle: persistedState?.isShuffle ?? false,
+  sleepTimerEndsAt: null,
+  sleepTimerEndOfSong: false,
   repeatMode: persistedState?.repeatMode ?? 'none',
   volume: persistedState?.volume ?? 80,
   isMuted: persistedState?.isMuted ?? false,
@@ -266,12 +272,10 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     persistedState?.queue && persistedState.queue.length > 0
       ? persistedState.queue.length
       : initialWorld.tracks?.length ?? 0,
-  currentTrackId: persistedState?.currentTrackId ?? (initialTrack?.id || ''),
-  trackTitle: persistedState?.trackTitle ?? initialTrack?.title ?? initialWorld.nameHindi,
-  trackArtist: persistedState?.trackArtist ?? initialTrack?.artist ?? initialWorld.name,
-  trackThumbnail:
-    persistedState?.trackThumbnail ??
-    (initialTrack?.id ? `https://img.youtube.com/vi/${initialTrack.id}/mqdefault.jpg` : ''),
+  currentTrackId: persistedState?.currentTrackId ?? '',
+  trackTitle: persistedState?.trackTitle ?? '',
+  trackArtist: persistedState?.trackArtist ?? '',
+  trackThumbnail: persistedState?.trackThumbnail ?? '',
 
   isTrackListOpen: false,
   isWorldSwitcherOpen: false,
@@ -421,6 +425,21 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   setIsTuning: (tuning) => set({ isTuning: tuning }),
   setTuningProgress: (progress) => set({ tuningProgress: progress }),
   setIsPlaying: (playing) => set({ isPlaying: playing }),
+  setSleepTimerMinutes: (minutes) =>
+    set({
+      sleepTimerEndsAt: minutes && minutes > 0 ? Date.now() + minutes * 60_000 : null,
+      sleepTimerEndOfSong: false,
+    }),
+  setSleepTimerEndOfSong: (enabled) =>
+    set({
+      sleepTimerEndOfSong: enabled,
+      sleepTimerEndsAt: null,
+    }),
+  clearSleepTimer: () =>
+    set({
+      sleepTimerEndsAt: null,
+      sleepTimerEndOfSong: false,
+    }),
   setIsLoading: (loading) => set({ isLoading: loading }),
 
   toggleShuffle: () =>

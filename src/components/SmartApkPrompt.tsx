@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Download, X, Check, Smartphone } from 'lucide-react';
 import { trackEvent } from '../utils/analytics';
 
@@ -8,8 +8,30 @@ const PROMPT_COUNT_KEY = 'vybz_apk_prompt_show_count';
 const APK_DOWNLOADED_KEY = 'vybz_apk_downloaded';
 const SONGS_PLAYED_KEY = 'vybz_songs_played_count';
 
+function isPromptBlocked(): boolean {
+  try {
+    if (localStorage.getItem(PERMANENT_DISMISS_KEY) === 'true') return true;
+    if (localStorage.getItem(APK_DOWNLOADED_KEY) === 'true') return true;
+
+    const dismissedUntil = Number(localStorage.getItem(DISMISS_KEY) || 0);
+    if (Date.now() < dismissedUntil) return true;
+
+    const showCount = Number(localStorage.getItem(PROMPT_COUNT_KEY) || 0);
+    if (showCount >= 2) {
+      localStorage.setItem(PERMANENT_DISMISS_KEY, 'true');
+      return true;
+    }
+
+    const liked = JSON.parse(localStorage.getItem('vybz_music_liked_songs') || '[]');
+    if (Array.isArray(liked) && liked.length >= 3) return true;
+  } catch {}
+  return false;
+}
+
 export default function SmartApkPrompt() {
   const [isVisible, setIsVisible] = useState(false);
+  const dismissedThisSessionRef = useRef(false);
+  const shownThisSessionRef = useRef(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -24,40 +46,32 @@ export default function SmartApkPrompt() {
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
     if (isVybZApp || isStandalone) return;
 
-    // 3. HARD BLOCK: Permanent mute / Already downloaded / Already have it
-    if (localStorage.getItem(PERMANENT_DISMISS_KEY) === 'true') return;
-    if (localStorage.getItem(APK_DOWNLOADED_KEY) === 'true') return;
+    if (isPromptBlocked()) return;
 
-    // 4. TEMPORARY DISMISS CHECK (e.g. dismissed for 14 days)
-    const dismissedUntil = Number(localStorage.getItem(DISMISS_KEY) || 0);
-    if (Date.now() < dismissedUntil) return;
-
-    // 5. MAX STRIKES CHECK: Max 2 times lifetime
-    const showCount = Number(localStorage.getItem(PROMPT_COUNT_KEY) || 0);
-    if (showCount >= 2) {
-      localStorage.setItem(PERMANENT_DISMISS_KEY, 'true');
-      return;
-    }
-
-    // 6. RETURNING POWER USER BLOCK: If user already has 3+ liked songs, don't nag them
-    try {
-      const liked = JSON.parse(localStorage.getItem('vybz_music_liked_songs') || '[]');
-      if (Array.isArray(liked) && liked.length >= 3) return;
-    } catch {}
-
-    // Check songs played count
+    // Check songs played count (re-verifies dismiss flags every time)
     const checkPlayThreshold = () => {
-      const played = Number(localStorage.getItem(SONGS_PLAYED_KEY) || 0);
-      if (played >= 2) {
-        setIsVisible(true);
-        localStorage.setItem(PROMPT_COUNT_KEY, String(showCount + 1));
-        trackEvent('apk_prompt_shown', { count: showCount + 1 });
+      if (dismissedThisSessionRef.current || shownThisSessionRef.current || isPromptBlocked()) {
+        window.removeEventListener('vybz-song-played', checkPlayThreshold);
+        return;
       }
+      try {
+        const played = Number(localStorage.getItem(SONGS_PLAYED_KEY) || 0);
+        if (played >= 2) {
+          shownThisSessionRef.current = true;
+          const latestCount = Number(localStorage.getItem(PROMPT_COUNT_KEY) || 0) + 1;
+          localStorage.setItem(PROMPT_COUNT_KEY, String(latestCount));
+          setIsVisible(true);
+          trackEvent('apk_prompt_shown', { count: latestCount });
+          window.removeEventListener('vybz-song-played', checkPlayThreshold);
+        }
+      } catch {}
     };
 
     // Initial check + listen for song ends/changes
     checkPlayThreshold();
-    window.addEventListener('vybz-song-played', checkPlayThreshold);
+    if (!shownThisSessionRef.current) {
+      window.addEventListener('vybz-song-played', checkPlayThreshold);
+    }
     return () => window.removeEventListener('vybz-song-played', checkPlayThreshold);
   }, []);
 
@@ -71,8 +85,11 @@ export default function SmartApkPrompt() {
   }, [isVisible]);
 
   const handleDownload = () => {
-    localStorage.setItem(APK_DOWNLOADED_KEY, 'true');
-    localStorage.setItem(PERMANENT_DISMISS_KEY, 'true');
+    dismissedThisSessionRef.current = true;
+    try {
+      localStorage.setItem(APK_DOWNLOADED_KEY, 'true');
+      localStorage.setItem(PERMANENT_DISMISS_KEY, 'true');
+    } catch {}
     setIsVisible(false);
     trackEvent('apk_download', { source: 'smart_banner' });
 
@@ -85,15 +102,21 @@ export default function SmartApkPrompt() {
   };
 
   const handlePermanentDismiss = () => {
-    localStorage.setItem(PERMANENT_DISMISS_KEY, 'true');
+    dismissedThisSessionRef.current = true;
+    try {
+      localStorage.setItem(PERMANENT_DISMISS_KEY, 'true');
+    } catch {}
     setIsVisible(false);
     trackEvent('apk_prompt_dismiss', { reason: 'already_have_app' });
   };
 
   const handleSoftDismiss = () => {
+    dismissedThisSessionRef.current = true;
     // 14 days silent
-    const fourteenDays = Date.now() + 14 * 24 * 60 * 60 * 1000;
-    localStorage.setItem(DISMISS_KEY, String(fourteenDays));
+    try {
+      const fourteenDays = Date.now() + 14 * 24 * 60 * 60 * 1000;
+      localStorage.setItem(DISMISS_KEY, String(fourteenDays));
+    } catch {}
     setIsVisible(false);
     trackEvent('apk_prompt_dismiss', { reason: 'soft_close' });
   };
@@ -103,7 +126,7 @@ export default function SmartApkPrompt() {
   return (
     <aside
       aria-label="App suggestion"
-      className="fixed bottom-[88px] sm:bottom-[92px] inset-x-2 sm:inset-x-auto sm:right-4 z-50 max-w-sm rounded-2xl border border-amber-400/30 bg-[#0d131f]/95 p-3 text-white shadow-2xl backdrop-blur-md animate-fade-in transition-all"
+      className="fixed bottom-[126px] md:bottom-24 inset-x-2 sm:inset-x-auto sm:right-4 z-50 max-w-sm rounded-2xl border border-amber-400/30 bg-[#0d131f]/95 p-3 text-white shadow-2xl backdrop-blur-md animate-fade-in transition-all"
     >
       <div className="flex items-start justify-between gap-2.5">
         <div className="flex items-center gap-2.5 min-w-0">

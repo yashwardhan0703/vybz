@@ -126,6 +126,51 @@ export function decodeSharedPlaylist(
   }
 }
 
+export interface DedicatedVibePayload {
+  trackId?: string;
+  title: string;
+  artist: string;
+  worldId?: string;
+  note: string;
+  from?: string;
+}
+
+/** Encode a song/vibe dedication with a personal note into a clean URL-safe parameter */
+export function encodeDedicatedVibe(payload: DedicatedVibePayload): string {
+  const compact = {
+    i: (payload.trackId || '').slice(0, 20),
+    t: cleanSongTitle(payload.title || 'VybZ Vibe').slice(0, 60),
+    a: (payload.artist || 'VybZ Music').slice(0, 40),
+    w: (payload.worldId || '').slice(0, 30),
+    n: (payload.note || 'Yeh vibe tere liye ✨').slice(0, 110),
+    f: (payload.from || '').slice(0, 25),
+  };
+  const json = JSON.stringify(compact);
+  const b64 = btoa(unescape(encodeURIComponent(json)));
+  return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+/** Decode a dedicated vibe payload from ?d=... or ?dedicate=... */
+export function decodeDedicatedVibe(encoded: string): DedicatedVibePayload | null {
+  try {
+    let b64 = decodeURIComponent(encoded).replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    const json = decodeURIComponent(escape(atob(b64)));
+    const parsed = JSON.parse(json);
+    if (!parsed || typeof parsed.t !== 'string' || typeof parsed.n !== 'string') return null;
+    return {
+      trackId: typeof parsed.i === 'string' && parsed.i ? parsed.i : undefined,
+      title: parsed.t,
+      artist: typeof parsed.a === 'string' ? parsed.a : 'VybZ Music',
+      worldId: typeof parsed.w === 'string' && parsed.w ? parsed.w : undefined,
+      note: parsed.n,
+      from: typeof parsed.f === 'string' && parsed.f ? parsed.f : undefined,
+    };
+  } catch {
+    return null;
+  }
+}
+
 /** Shares a track or app link with WhatsApp fallback and clipboard copy */
 export async function shareTrackOrApp(
   title?: string,

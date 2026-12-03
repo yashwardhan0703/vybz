@@ -15,6 +15,7 @@ import {
   Sparkles,
   Check,
   Share2,
+  Moon,
 } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import { usePlayerStore } from '../store/playerStore';
@@ -70,6 +71,11 @@ export default function NowPlayingSheet({
     isVibeRadioMode,
     toggleShuffle,
     cycleRepeat,
+    sleepTimerEndsAt,
+    sleepTimerEndOfSong,
+    setSleepTimerMinutes,
+    setSleepTimerEndOfSong,
+    clearSleepTimer,
   } = usePlayerStore(
     useShallow((s) => ({
       isNowPlayingOpen: s.isNowPlayingOpen,
@@ -97,11 +103,18 @@ export default function NowPlayingSheet({
       isVibeRadioMode: s.isVibeRadioMode,
       toggleShuffle: s.toggleShuffle,
       cycleRepeat: s.cycleRepeat,
+      sleepTimerEndsAt: s.sleepTimerEndsAt,
+      sleepTimerEndOfSong: s.sleepTimerEndOfSong,
+      setSleepTimerMinutes: s.setSleepTimerMinutes,
+      setSleepTimerEndOfSong: s.setSleepTimerEndOfSong,
+      clearSleepTimer: s.clearSleepTimer,
     }))
   );
 
   const [mobilePanel, setMobilePanel] = useState<'player' | 'queue'>('player');
   const [showPlaylistPicker, setShowPlaylistPicker] = useState(false);
+  const [showSleepPicker, setShowSleepPicker] = useState(false);
+  const [sleepRemainingSec, setSleepRemainingSec] = useState<number | null>(null);
   const [addedToPlaylistId, setAddedToPlaylistId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
@@ -141,12 +154,28 @@ export default function NowPlayingSheet({
 
   const handleClose = useCallback(() => {
     setShowPlaylistPicker(false);
+    setShowSleepPicker(false);
     if (window.location.hash.includes('now-playing')) {
       window.history.back();
     } else {
       setNowPlayingOpen(false);
     }
   }, [setNowPlayingOpen]);
+
+  // Live Sleep Timer countdown display
+  useEffect(() => {
+    if (!sleepTimerEndsAt) {
+      setSleepRemainingSec(null);
+      return;
+    }
+    const update = () => {
+      const rem = Math.max(0, Math.ceil((sleepTimerEndsAt - Date.now()) / 1000));
+      setSleepRemainingSec(rem);
+    };
+    update();
+    const id = window.setInterval(update, 1000);
+    return () => window.clearInterval(id);
+  }, [sleepTimerEndsAt]);
 
   // Infinite scroll trigger when user scrolls to bottom of Queue (MUST stay before early return!)
   useEffect(() => {
@@ -166,7 +195,14 @@ export default function NowPlayingSheet({
     return () => observer.disconnect();
   }, [isNowPlayingOpen, isVibeRadioMode, onLoadMoreQueue, playbackQueue.length, mobilePanel]);
 
-  if (!isNowPlayingOpen) return null;
+  const isSleepActive = Boolean(sleepTimerEndsAt || sleepTimerEndOfSong);
+  const sleepBadgeLabel = sleepTimerEndOfSong
+    ? 'End'
+    : sleepRemainingSec !== null
+      ? formatTime(sleepRemainingSec)
+      : null;
+
+  if (!isNowPlayingOpen || !currentTrackId) return null;
 
   const activeTrack = currentWorld.tracks?.[trackIndex] || currentWorld.tracks?.[0];
   const displayTitle =
@@ -289,7 +325,7 @@ export default function NowPlayingSheet({
           {/* Mobile Queue Toggle */}
           <button
             type="button"
-            onClick={() => setMobilePanel((p) => (p === 'player' ? 'queue' : 'player'))}
+            onClick={() => setMobilePanel((p) => (p === 'queue' ? 'player' : 'queue'))}
             aria-label="Toggle Up Next Queue"
             className={`md:hidden grid size-10 place-items-center rounded-full border transition-all active:scale-95 ${
               mobilePanel === 'queue'
@@ -353,7 +389,7 @@ export default function NowPlayingSheet({
                 </p>
               </div>
 
-              <div className="flex items-center gap-1 shrink-0">
+              <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
                 <button
                   type="button"
                   onClick={() => {
@@ -367,18 +403,41 @@ export default function NowPlayingSheet({
                     });
                   }}
                   aria-label={isLiked ? 'Remove from Liked Songs' : 'Save to Liked Songs'}
-                  className="grid size-10 place-items-center rounded-full text-white/65 hover:bg-white/5 hover:text-rose-500 active:scale-90 transition-all"
+                  className="grid size-9 sm:size-10 place-items-center rounded-full text-white/65 hover:bg-white/5 hover:text-rose-500 active:scale-90 transition-all"
                 >
-                  <Heart size={22} className={isLiked ? 'fill-rose-500 text-rose-500' : ''} />
+                  <Heart size={20} className={isLiked ? 'fill-rose-500 text-rose-500' : ''} />
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => setShowPlaylistPicker((prev) => !prev)}
-                  aria-label="Add to Playlist"
-                  className="grid size-10 place-items-center rounded-full text-white/65 hover:bg-white/5 hover:text-amber-400 active:scale-90 transition-all"
+                  onClick={() => {
+                    setShowSleepPicker((prev) => !prev);
+                    setShowPlaylistPicker(false);
+                  }}
+                  aria-label="Sleep Timer"
+                  title="Sleep Timer"
+                  className={`relative grid size-9 sm:size-10 place-items-center rounded-full hover:bg-white/5 active:scale-90 transition-all ${
+                    isSleepActive ? 'text-amber-400 bg-amber-400/10' : 'text-white/65 hover:text-amber-400'
+                  }`}
                 >
-                  <Plus size={22} />
+                  <Moon size={18} />
+                  {sleepBadgeLabel && (
+                    <span className="absolute -bottom-1 rounded-full bg-amber-400 px-1 text-[0.5rem] font-black leading-tight text-black">
+                      {sleepBadgeLabel}
+                    </span>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowPlaylistPicker((prev) => !prev);
+                    setShowSleepPicker(false);
+                  }}
+                  aria-label="Add to Playlist"
+                  className="grid size-9 sm:size-10 place-items-center rounded-full text-white/65 hover:bg-white/5 hover:text-amber-400 active:scale-90 transition-all"
+                >
+                  <Plus size={20} />
                 </button>
 
                 <button
@@ -386,9 +445,9 @@ export default function NowPlayingSheet({
                   onClick={handleShareCurrentTrack}
                   aria-label="Share song"
                   title="Share to WhatsApp / Copy link"
-                  className="grid size-10 place-items-center rounded-full text-white/65 hover:bg-white/5 hover:text-amber-400 active:scale-90 transition-all"
+                  className="grid size-9 sm:size-10 place-items-center rounded-full text-white/65 hover:bg-white/5 hover:text-amber-400 active:scale-90 transition-all"
                 >
-                  <Share2 size={20} />
+                  <Share2 size={18} />
                 </button>
               </div>
             </div>
@@ -399,6 +458,64 @@ export default function NowPlayingSheet({
                 <span className="rounded-full bg-amber-400 px-3.5 py-1 text-xs font-bold text-black shadow-lg animate-fade-in">
                   {toastMessage}
                 </span>
+              </div>
+            )}
+
+            {/* Inline Sleep Timer Picker */}
+            {showSleepPicker && (
+              <div className="w-full rounded-2xl border border-white/10 bg-[#0e1420] p-3 shadow-xl space-y-2">
+                <div className="flex items-center justify-between">
+                  <p className="text-[0.7rem] font-semibold uppercase tracking-wider text-amber-400">
+                    Sleep Timer {sleepBadgeLabel ? `• ${sleepBadgeLabel}` : ''}
+                  </p>
+                  {isSleepActive && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        clearSleepTimer();
+                        setShowSleepPicker(false);
+                        setToastMessage('Sleep timer cancelled');
+                        setTimeout(() => setToastMessage(null), 1500);
+                      }}
+                      className="text-[0.68rem] font-semibold text-rose-400 hover:text-rose-300"
+                    >
+                      Turn Off
+                    </button>
+                  )}
+                </div>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {[15, 30, 45, 60].map((mins) => (
+                    <button
+                      key={`sleep-${mins}`}
+                      type="button"
+                      onClick={() => {
+                        setSleepTimerMinutes(mins);
+                        setShowSleepPicker(false);
+                        setToastMessage(`Sleep timer set for ${mins}m`);
+                        setTimeout(() => setToastMessage(null), 1500);
+                      }}
+                      className="rounded-xl border border-white/10 bg-white/5 py-1.5 text-xs font-semibold text-white/85 hover:border-amber-400/40 hover:bg-amber-400/15 hover:text-amber-300 transition-colors"
+                    >
+                      {mins} min
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSleepTimerEndOfSong(true);
+                      setShowSleepPicker(false);
+                      setToastMessage('Pauses after current song');
+                      setTimeout(() => setToastMessage(null), 1500);
+                    }}
+                    className={`col-span-2 rounded-xl border py-1.5 text-xs font-semibold transition-colors ${
+                      sleepTimerEndOfSong
+                        ? 'border-amber-400/60 bg-amber-400/20 text-amber-300'
+                        : 'border-white/10 bg-white/5 text-white/85 hover:border-amber-400/40 hover:bg-amber-400/15 hover:text-amber-300'
+                    }`}
+                  >
+                    End of Song
+                  </button>
+                </div>
               </div>
             )}
 

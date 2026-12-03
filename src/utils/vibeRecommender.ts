@@ -34,8 +34,13 @@ export const VIBE_CLUSTERS: Record<string, VibeCluster> = {
     id: 'bhakti_devotional',
     name: 'Bhakti & Devotional',
     keywords: [
-      'bhajan', 'aarti', 'chalisa', 'krishna', 'shiva', 'ram ', 'hanuman',
-      'mata rani', 't-series bhakti', 'devotional', 'katha'
+      'bhajan', 'aarti', 'chalisa', 'mantra', 'stotram', 'stotra', 'ashtak',
+      'vandana', 'kirtan', 'bhakti', 'katha', 'hanuman', 'shambhu', 'mahadev',
+      'bholenath', 'bhandari', 'achyutam', 'keshavam', 'govind', 'murari',
+      'radhe', 'shyam', 'ganesh', 'ganpati', 'gayatri', 'ram siya', 'ram aayenge',
+      'mere ghar ram', 'hey ram', 'ram dhun', 'ram ratan', 'jagdish hare',
+      'aigiri nandini', 'mata rani', 't-series bhakti', 'devotional', 'prarthana',
+      'namo namo'
     ],
     peerArtistNames: []
   },
@@ -250,7 +255,14 @@ export function getLocalVibeTracks(currentId: string, title: string, artist: str
   // 2. Identify Vibe Cluster & Peer Artists
   const cluster = detectVibeCluster(title, artist);
 
-  // If no artist match in catalog AND cluster has no static peers (e.g. Haryanvi, Bhojpuri, Bhakti),
+  // Strict devotional isolation: NEVER mix Bollywood/Punjabi catalog tracks into Bhakti playback
+  if (cluster?.id === 'bhakti_devotional') {
+    return BHAKTI_BHAJAN_TRACKS.filter(
+      (t) => t.id !== currentId && !isDuplicateSong(t.title, title)
+    ).slice(0, 15);
+  }
+
+  // If no artist match in catalog AND cluster has no static peers (e.g. Haryanvi, Bhojpuri),
   // DO NOT poison queue with random Bollywood tracks! Return empty so live API populates it.
   if (!matchedArtist && (!cluster || cluster.peerArtistNames.length === 0)) {
     return [];
@@ -428,6 +440,17 @@ export function isCandidateMatchingCluster(
     return true;
   }
 
+  if (cluster.id === 'bhakti_devotional') {
+    const nonBhaktiBlocklist = [
+      'remix', 'dj ', 'party', 'rap', 'hip hop', 'hip-hop', 'lofi', 'lo-fi',
+      'slowed', 'reverb', 'bollywood', 'item song', 'love song', 'romantic',
+      'mashup', 'club mix', 'shivaay', 'ram leela', 'masroof', 'param sundari',
+      'punjabi', 'sad song',
+    ];
+    if (nonBhaktiBlocklist.some((m) => combined.includes(m))) return false;
+    return VIBE_CLUSTERS.bhakti_devotional.keywords.some((kw) => combined.includes(kw));
+  }
+
   return true;
 }
 
@@ -470,3 +493,171 @@ export async function fetchRelatedVibeQueue(
   // Fallback to local smart vibe classification
   return getLocalVibeTracks(videoId, title, artist);
 }
+
+export interface PersonalizedSuggestionsResult {
+  subtitle: string;
+  tracks: QueueTrack[];
+}
+
+/**
+ * Build 18 personalized horizontal-carousel suggestions from likedSongs + recentHistory
+ * (or a diverse curated mix for brand-new listeners). Clicking any card starts an
+ * unlimited radio queue via isVibeRadioMode=true.
+ */
+export function getPersonalizedSuggestions(params: {
+  recentHistory: Array<{ id: string; title: string; artist: string; thumbnail?: string; duration?: string | number }>;
+  likedSongs: Array<{ id: string; title: string; artist: string; thumbnail?: string; duration?: string | number }>;
+  top25Tracks?: Array<{ id: string; title: string; singers: string; movie?: string; thumbnail: string; duration?: string }>;
+  offset?: number;
+}): PersonalizedSuggestionsResult {
+  const { recentHistory, likedSongs, top25Tracks = [], offset = 0 } = params;
+  const seeds = [...likedSongs.slice(0, 2), ...recentHistory.slice(0, 3)];
+  const collected: QueueTrack[] = [];
+  const seenIds = new Set<string>();
+
+  const pushUnique = (item: QueueTrack) => {
+    if (!item.id || seenIds.has(item.id)) return;
+    if (collected.some((c) => isDuplicateSong(c.title, item.title))) return;
+    seenIds.add(item.id);
+    collected.push({
+      ...item,
+      thumbnail: item.thumbnail || `https://img.youtube.com/vi/${item.id}/mqdefault.jpg`,
+    });
+  };
+
+  let subtitle = 'Handpicked starter mix • Tap any song for unlimited radio';
+  const chartSource = top25Tracks.length > 0 ? top25Tracks : TOP_25_TRENDING_INDIAN;
+
+  if (seeds.length > 0) {
+    let matchedPrimarySeed: (typeof seeds)[number] | null = null;
+    for (let sIdx = 0; sIdx < seeds.length; sIdx++) {
+      const seed = seeds[(sIdx + offset) % seeds.length];
+      const matches = getLocalVibeTracks(seed.id, seed.title, seed.artist);
+      if (matches.length > 0 && !matchedPrimarySeed) {
+        matchedPrimarySeed = seed;
+      }
+      matches.forEach(pushUnique);
+      if (collected.length >= 24) break;
+    }
+
+    if (collected.length > 0 && matchedPrimarySeed) {
+      const cluster = detectVibeCluster(matchedPrimarySeed.title, matchedPrimarySeed.artist);
+      subtitle = cluster
+        ? `Based on your vibe • ${cluster.name}`
+        : `Inspired by ${matchedPrimarySeed.artist || matchedPrimarySeed.title}`;
+    }
+  }
+
+  // Cold-start or unmatched regional seeds: curate a diverse multi-genre starter mix
+  // from ARTISTS_CATALOG without duplicating Top 25 Trending Hits shown right below.
+  if (collected.length === 0 && ARTISTS_CATALOG.length > 0) {
+    const chartIds = new Set(chartSource.map((t) => t.id));
+    const stride = 7; // spread across Bollywood, Retro, Indie, Punjabi, Sufi, Lo-Fi
+    const maxRounds = 3;
+    for (let round = 0; round < maxRounds && collected.length < 24; round++) {
+      for (let i = 0; i < ARTISTS_CATALOG.length && collected.length < 24; i++) {
+        const idx = (i * stride + offset * 3) % ARTISTS_CATALOG.length;
+        const art = ARTISTS_CATALOG[idx];
+        const track = art.topTracks?.[round % (art.topTracks?.length || 1)];
+        if (!track || chartIds.has(track.id)) continue;
+        pushUnique({
+          id: track.id,
+          title: track.title,
+          artist: art.name,
+          thumbnail: `https://img.youtube.com/vi/${track.id}/mqdefault.jpg`,
+          duration: track.duration,
+        });
+      }
+    }
+  }
+
+  // Supplement from Artists Catalog (if returning user needs more) then Top 25 as final fallback
+  if (collected.length < 24 && ARTISTS_CATALOG.length > 0) {
+    const aStart = (offset * 3) % ARTISTS_CATALOG.length;
+    for (let i = 0; i < ARTISTS_CATALOG.length; i++) {
+      const art = ARTISTS_CATALOG[(aStart + i) % ARTISTS_CATALOG.length];
+      const track = art.topTracks?.[offset % (art.topTracks?.length || 1)];
+      if (track) {
+        pushUnique({
+          id: track.id,
+          title: track.title,
+          artist: art.name,
+          thumbnail: `https://img.youtube.com/vi/${track.id}/mqdefault.jpg`,
+          duration: track.duration,
+        });
+      }
+      if (collected.length >= 24) break;
+    }
+  }
+
+  if (collected.length < 24 && chartSource.length > 0) {
+    const start = (offset * 5) % chartSource.length;
+    for (let i = 0; i < chartSource.length; i++) {
+      const t = chartSource[(start + i) % chartSource.length];
+      pushUnique({
+        id: t.id,
+        title: t.title,
+        artist: t.singers,
+        thumbnail: t.thumbnail || `https://img.youtube.com/vi/${t.id}/mqdefault.jpg`,
+        duration: t.duration,
+      });
+      if (collected.length >= 24) break;
+    }
+  }
+
+  return {
+    subtitle,
+    tracks: collected.slice(0, 24),
+  };
+}
+
+/**
+ * Strictly verified 1990–1999 Indian classics curated without overlapping
+ * Mood & Vibe Stations (such as Deluxe Salon).
+ */
+export const BEST_OF_90S_TRACKS: QueueTrack[] = [
+  { id: 'Ui5lR_YxNTM', title: 'Sochenge Tumhe Pyaar', artist: 'Kumar Sanu', duration: '6:25', thumbnail: 'https://img.youtube.com/vi/Ui5lR_YxNTM/mqdefault.jpg' },
+  { id: 'n_oP9Onj0r0', title: 'Jaadu Teri Nazar', artist: 'Udit Narayan', duration: '2:38', thumbnail: 'https://img.youtube.com/vi/n_oP9Onj0r0/mqdefault.jpg' },
+  { id: '9EodaUmLhAI', title: 'Chaiyya Chaiyya', artist: 'A.R. Rahman, Sukhwinder Singh', duration: '6:54', thumbnail: 'https://img.youtube.com/vi/9EodaUmLhAI/mqdefault.jpg' },
+  { id: 'EP5A8TwE6CQ', title: 'Jo Haal Dil Ka', artist: 'Kumar Sanu, Alka Yagnik', duration: '4:24', thumbnail: 'https://img.youtube.com/vi/EP5A8TwE6CQ/mqdefault.jpg' },
+  { id: 'wOGKW1IL8IU', title: 'O Sanam', artist: 'Lucky Ali', duration: '3:44', thumbnail: 'https://img.youtube.com/vi/wOGKW1IL8IU/mqdefault.jpg' },
+  { id: 'jD3SGW0NHY0', title: 'Chand Se Parda Kijiye', artist: 'Kumar Sanu', duration: '6:13', thumbnail: 'https://img.youtube.com/vi/jD3SGW0NHY0/mqdefault.jpg' },
+  { id: 'B77UXAuKUm4', title: 'Hoshwalon Ko Khabar Kya', artist: 'Jagjit Singh', duration: '5:05', thumbnail: 'https://img.youtube.com/vi/B77UXAuKUm4/mqdefault.jpg' },
+  { id: '6Ma7xfGTAhc', title: 'Tumhein Apna Banane Ki Kasam', artist: 'Kumar Sanu, Anuradha Paudwal', duration: '6:49', thumbnail: 'https://img.youtube.com/vi/6Ma7xfGTAhc/mqdefault.jpg' },
+  { id: 'fBylcT-TWZw', title: 'Bas Ek Sanam Chahiye', artist: 'Kumar Sanu', duration: '6:11', thumbnail: 'https://img.youtube.com/vi/fBylcT-TWZw/mqdefault.jpg' },
+  { id: '_KOVzFV2QjM', title: 'Dekha Hai Aise Bhi', artist: 'Lucky Ali', duration: '4:00', thumbnail: 'https://img.youtube.com/vi/_KOVzFV2QjM/mqdefault.jpg' },
+  { id: 'lZ2C5w2jQHk', title: 'Dil Kya Kare', artist: 'Udit Narayan, Alka Yagnik', duration: '4:28', thumbnail: 'https://img.youtube.com/vi/lZ2C5w2jQHk/mqdefault.jpg' },
+  { id: 'DeSa4z6rV9c', title: 'Mera Chand Mujhe Aaya Hai Nazar', artist: 'Kumar Sanu', duration: '6:06', thumbnail: 'https://img.youtube.com/vi/DeSa4z6rV9c/mqdefault.jpg' },
+  { id: 'KgoJ1aK1AgY', title: 'Kitni Haseen Zindagi', artist: 'Lucky Ali', duration: '4:17', thumbnail: 'https://img.youtube.com/vi/KgoJ1aK1AgY/mqdefault.jpg' },
+  { id: 'vf0au_2CYYE', title: 'Jhuki Jhuki Nazar Teri Kamaal', artist: 'Udit Narayan, Alka Yagnik', duration: '7:20', thumbnail: 'https://img.youtube.com/vi/vf0au_2CYYE/mqdefault.jpg' },
+  { id: 'HbOCFkEdrbI', title: 'Chithi Na Koi Sandesh', artist: 'Jagjit Singh', duration: '6:54', thumbnail: 'https://img.youtube.com/vi/HbOCFkEdrbI/mqdefault.jpg' },
+  { id: 'WBzG-Mcn4Ko', title: 'Tumhari Nazron Mein Humne Dekha', artist: 'Kumar Sanu, Asha Bhosle', duration: '5:02', thumbnail: 'https://img.youtube.com/vi/WBzG-Mcn4Ko/mqdefault.jpg' },
+  { id: 'sc4-3M_NVdA', title: 'Gori Teri Aankhen', artist: 'Lucky Ali, Kavita Krishnamurthy', duration: '4:45', thumbnail: 'https://img.youtube.com/vi/sc4-3M_NVdA/mqdefault.jpg' },
+  { id: 'dbVYiSB58uo', title: 'Jab Haal E Dil Tumse Kehne Ko', artist: 'Alka Yagnik', duration: '6:16', thumbnail: 'https://img.youtube.com/vi/dbVYiSB58uo/mqdefault.jpg' },
+];
+
+/**
+ * Verified HTTP 200 Bhakti & Bhajan tracks (Aarti, Chalisa, Mantras & Devotional Bhajans).
+ * Strict devotional-only isolation ensures Bollywood/Punjabi songs never enter Bhakti queue.
+ */
+export const BHAKTI_BHAJAN_TRACKS: QueueTrack[] = [
+  { id: 'AETFvQonfV8', title: 'Shree Hanuman Chalisa', artist: 'Hariharan, Gulshan Kumar', thumbnail: 'https://img.youtube.com/vi/AETFvQonfV8/mqdefault.jpg' },
+  { id: 'S980-z1qx3g', title: 'Shiv Tandav Stotram', artist: 'Shankar Mahadevan', thumbnail: 'https://img.youtube.com/vi/S980-z1qx3g/mqdefault.jpg' },
+  { id: 'pzzPowh241o', title: 'Achyutam Keshavam Krishna Damodaram', artist: 'Spiritual Mantra', thumbnail: 'https://img.youtube.com/vi/pzzPowh241o/mqdefault.jpg' },
+  { id: 'RZK30grtV-0', title: 'Har Har Shambhu Shiv Mahadeva', artist: 'Abhilipsa Panda, Jeetu Sharma', thumbnail: 'https://img.youtube.com/vi/RZK30grtV-0/mqdefault.jpg' },
+  { id: 'q5PmN7SuUkY', title: 'Mere Ghar Ram Aaye Hain', artist: 'Jubin Nautiyal, Payal Dev', thumbnail: 'https://img.youtube.com/vi/q5PmN7SuUkY/mqdefault.jpg' },
+  { id: 'Tl4bQBfOtbg', title: 'Ram Siya Ram', artist: 'Sachet-Parampara', thumbnail: 'https://img.youtube.com/vi/Tl4bQBfOtbg/mqdefault.jpg' },
+  { id: 'nwRoHC83wx0', title: 'Gayatri Mantra (108 Times)', artist: 'Anuradha Paudwal', thumbnail: 'https://img.youtube.com/vi/nwRoHC83wx0/mqdefault.jpg' },
+  { id: '3ucCEjXS9n8', title: 'Om Jai Jagdish Hare Aarti', artist: 'Anuradha Paudwal', thumbnail: 'https://img.youtube.com/vi/3ucCEjXS9n8/mqdefault.jpg' },
+  { id: 'CmaMIQGZefo', title: 'Aigiri Nandini (Mahishasura Mardini)', artist: 'Madhubanti Bagchi', thumbnail: 'https://img.youtube.com/vi/CmaMIQGZefo/mqdefault.jpg' },
+  { id: 'gaJR15qWTDA', title: 'Mera Bhola Hai Bhandari', artist: 'Hansraj Raghuwanshi', thumbnail: 'https://img.youtube.com/vi/gaJR15qWTDA/mqdefault.jpg' },
+  { id: '1qmPNot9NJs', title: 'Shri Krishna Govind Hare Murari', artist: 'Jubin Nautiyal', thumbnail: 'https://img.youtube.com/vi/1qmPNot9NJs/mqdefault.jpg' },
+  { id: '-7P-c1mZDBQ', title: 'Haare Ka Sahara Mera Shyam', artist: 'Raj Pareek', thumbnail: 'https://img.youtube.com/vi/-7P-c1mZDBQ/mqdefault.jpg' },
+  { id: 'eVzyOEhTBy8', title: 'Payoji Maine Ram Ratan Dhan Payo', artist: 'Lata Mangeshkar', thumbnail: 'https://img.youtube.com/vi/eVzyOEhTBy8/mqdefault.jpg' },
+  { id: '5okmVjPW6IQ', title: 'Tumhi Ho Mata Pita Tumhi Ho', artist: 'Prarthana Bhajan', thumbnail: 'https://img.youtube.com/vi/5okmVjPW6IQ/mqdefault.jpg' },
+  { id: 'yALvgZi-84o', title: 'Namo Namo Shankara', artist: 'Amit Trivedi', thumbnail: 'https://img.youtube.com/vi/yALvgZi-84o/mqdefault.jpg' },
+  { id: '3TylP-ux8W0', title: 'Ram Aayenge', artist: 'Vishal Mishra, Payal Dev', thumbnail: 'https://img.youtube.com/vi/3TylP-ux8W0/mqdefault.jpg' },
+  { id: 'Hy55Ij78amM', title: 'Hey Ram Hey Ram (Shri Ram Dhun)', artist: 'Jagjit Singh', thumbnail: 'https://img.youtube.com/vi/Hy55Ij78amM/mqdefault.jpg' },
+  { id: '61EGpAy4Ids', title: 'Radhe Radhe Barsane Wali Radhe', artist: 'Vipul Music Bhakti', thumbnail: 'https://img.youtube.com/vi/61EGpAy4Ids/mqdefault.jpg' },
+  { id: 'HH_a6aRO1TE', title: 'Sankat Mochan Hanuman Ashtak', artist: 'Hariharan', thumbnail: 'https://img.youtube.com/vi/HH_a6aRO1TE/mqdefault.jpg' },
+];

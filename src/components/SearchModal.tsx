@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Search, X, Play, Music, Sparkles, Loader2, PlayCircle } from 'lucide-react';
+import { Search, X, Play, Music, Loader2, PlayCircle, Clock, Trash2, ArrowLeft, Flame, Disc3, Coffee, MoonStar } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import { usePlayerStore } from '../store/playerStore';
 import { THEMES } from '../data/worlds';
@@ -32,16 +32,45 @@ interface SearchModalProps {
 }
 
 const QUICK_TAGS = [
-  'aaj kal tanha main kahan hoon',
   'Arijit Singh',
   'Diljit Dosanjh',
-  'Kishore Kumar',
-  'Taylor Swift',
-  'Sidhu Moosewala',
-  'Atif Aslam',
   '90s Bollywood',
+  'Kishore Kumar',
+  'Atif Aslam',
   'Lo-Fi Hindi',
+  'Sufi Hits',
+  'Punjabi Beats',
 ];
+
+const QUICK_MOOD_CARDS = [
+  { label: 'Top 25 Hits', sub: 'Daily Trending', query: 'Bollywood Trending 2025', icon: 'flame' as const },
+  { label: 'Best Of 90s', sub: 'Kumar Sanu & Udit', query: '90s Bollywood Romantic Hits', icon: 'disc' as const },
+  { label: 'Chai Tapri', sub: 'Acoustic & Retro', query: 'Kishore Kumar Chai Tapri', icon: 'coffee' as const },
+  { label: 'Sufi & Sukoon', sub: 'Late Night Soul', query: 'Sufi Songs Nusrat Rahat', icon: 'moon' as const },
+];
+
+const SEARCH_HISTORY_KEY = 'vybz_search_history_v1';
+const MAX_SEARCH_HISTORY = 10;
+
+function loadSearchHistory(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(SEARCH_HISTORY_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item): item is string => typeof item === 'string' && item.trim().length > 0).slice(0, MAX_SEARCH_HISTORY);
+  } catch {
+    return [];
+  }
+}
+
+function persistSearchHistory(items: string[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(items.slice(0, MAX_SEARCH_HISTORY)));
+  } catch {}
+}
 
 function extractYouTubeId(urlOrText: string): string | null {
   const trimmed = urlOrText.trim();
@@ -54,11 +83,10 @@ function extractYouTubeId(urlOrText: string): string | null {
 }
 
 export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
-  const { isSearchOpen, setSearchOpen, currentWorld } = usePlayerStore(
+  const { isSearchOpen, setSearchOpen } = usePlayerStore(
     useShallow((s) => ({
       isSearchOpen: s.isSearchOpen,
       setSearchOpen: s.setSearchOpen,
-      currentWorld: s.currentWorld,
     }))
   );
   const [query, setQuery] = useState('');
@@ -66,11 +94,39 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [apiOffline, setApiOffline] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [searchHistory, setSearchHistory] = useState<string[]>(loadSearchHistory);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
-  const themeColor = currentWorld.themeColor || '#2dd4bf';
+  const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const longPressTriggeredRef = useRef(false);
+
+  const addToSearchHistory = useCallback((term: string) => {
+    const clean = term.trim();
+    if (clean.length < 2) return;
+    setSearchHistory((prev) => {
+      const next = [clean, ...prev.filter((item) => item.toLowerCase() !== clean.toLowerCase())].slice(
+        0,
+        MAX_SEARCH_HISTORY
+      );
+      persistSearchHistory(next);
+      return next;
+    });
+  }, []);
+
+  const removeHistoryItem = useCallback((term: string) => {
+    setSearchHistory((prev) => {
+      const next = prev.filter((item) => item !== term);
+      persistSearchHistory(next);
+      return next;
+    });
+  }, []);
+
+  const clearAllHistory = useCallback(() => {
+    setSearchHistory([]);
+    persistSearchHistory([]);
+  }, []);
 
   // Auto focus input when opened & handle mobile / browser back button
   useEffect(() => {
@@ -262,6 +318,7 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
   const handleSelectTrack = useCallback(
     (item: SearchResultItem, _index?: number) => {
       if (!item.id) return;
+      addToSearchHistory(query.trim() || item.title);
       // Spotify/JioSaavn style: seed queue with ONLY the chosen track so RD Radio Mix populates clean Up Next songs
       const radioQueue: QueueTrack[] = [
         {
@@ -285,7 +342,7 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
       );
       closeSearch();
     },
-    [onPlayCustomVideoId, closeSearch]
+    [onPlayCustomVideoId, closeSearch, addToSearchHistory, query]
   );
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -302,6 +359,7 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
       if (results.length > 0 && selectedIndex >= 0 && selectedIndex < results.length) {
         handleSelectTrack(results[selectedIndex], selectedIndex);
       } else if (query.trim()) {
+        addToSearchHistory(query.trim());
         executeSearch(query.trim());
       }
     }
@@ -313,78 +371,220 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
     <>
       {/* Backdrop (Zero heavy blur for 60 FPS mobile WebView typing) */}
       <div
-        className="fixed inset-0 z-50 bg-black/85 transition-opacity"
+        className="fixed inset-0 z-50 bg-black/80 transition-opacity"
         onClick={closeSearch}
         aria-hidden="true"
       />
 
-      {/* Spotify & YouTube style Spotlight Search Dialog */}
+      {/* Full-screen native search on mobile (< sm), sleek Spotlight dialog on sm+ */}
       <div
         role="dialog"
         aria-label="VybZ Music & Lyrics Search"
-        className="fixed inset-x-2.5 top-[max(0.75rem,env(safe-area-inset-top))] sm:top-14 z-50 mx-auto w-auto sm:w-[94vw] max-w-2xl sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[80dvh] overflow-hidden rounded-2xl border border-white/15 bg-[#0e1218] shadow-[0_30px_90px_rgba(0,0,0,0.98)]"
+        className="fixed inset-0 sm:inset-auto sm:top-16 sm:left-1/2 sm:-translate-x-1/2 z-50 w-full sm:w-[94vw] max-w-2xl flex flex-col h-[100dvh] sm:h-auto sm:max-h-[78dvh] overflow-hidden rounded-none sm:rounded-3xl border-0 sm:border sm:border-white/15 bg-[#090d16] shadow-[0_30px_90px_rgba(0,0,0,0.98)]"
       >
-        {/* Top Search Input Box */}
-        <div className="flex items-center gap-2 sm:gap-3 border-b border-white/10 px-3 py-2.5 sm:px-5 sm:py-3.5">
-          <Search size={18} className="shrink-0 text-white/50" />
-          <input
-            ref={inputRef}
-            type="text"
-            value={query}
-            onChange={handleInputChange}
-            onKeyDown={handleKeyDown}
-            placeholder="Search song, artist, or lyrics..."
-            className="flex-1 bg-transparent font-sans text-[16px] sm:text-base text-white placeholder-white/40 outline-none"
-          />
-          {isLoading && (
-            <Loader2 size={16} className="shrink-0 animate-spin text-teal-400" />
-          )}
-          {query && !isLoading && (
-            <button
-              type="button"
-              onClick={() => {
-                setQuery('');
-                setResults([]);
-                inputRef.current?.focus();
-              }}
-              className="text-white/40 hover:text-white p-1"
-              aria-label="Clear query"
-            >
-              <X size={16} />
-            </button>
-          )}
+        {/* Top Search Input Header */}
+        <div className="flex items-center gap-2 border-b border-white/10 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2.5 sm:px-5 sm:py-3.5 shrink-0">
+          <button
+            type="button"
+            onClick={closeSearch}
+            aria-label="Back"
+            className="sm:hidden grid size-9 shrink-0 place-items-center rounded-full text-white/75 hover:bg-white/10 active:scale-95 transition-all"
+          >
+            <ArrowLeft size={19} />
+          </button>
+
+          <div className="flex flex-1 items-center gap-2.5 rounded-full border border-white/10 bg-[#101624] px-3.5 py-2 focus-within:border-amber-400/55 focus-within:bg-[#131b2c] transition-colors">
+            <Search size={16} className="shrink-0 text-amber-400" />
+            <input
+              ref={inputRef}
+              type="text"
+              inputMode="search"
+              enterKeyHint="search"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              value={query}
+              onChange={handleInputChange}
+              onKeyDown={handleKeyDown}
+              placeholder="Search songs, artists, or 90s hits..."
+              className="flex-1 min-w-0 bg-transparent font-sans text-[16px] sm:text-sm text-white placeholder-white/40 outline-none focus:outline-none focus-visible:outline-none"
+            />
+            {isLoading && (
+              <Loader2 size={15} className="shrink-0 animate-spin text-amber-400" />
+            )}
+            {query && !isLoading && (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery('');
+                  setResults([]);
+                  inputRef.current?.focus();
+                }}
+                className="grid size-6 shrink-0 place-items-center rounded-full bg-white/10 text-white/70 hover:bg-white/20 hover:text-white transition-colors"
+                aria-label="Clear query"
+              >
+                <X size={13} />
+              </button>
+            )}
+          </div>
+
           <button
             type="button"
             onClick={closeSearch}
             aria-label="Close search"
-            className="rounded-lg bg-white/10 px-2.5 py-1 text-xs font-medium text-white/70 hover:bg-white/20 hover:text-white shrink-0 active:scale-95 transition-all"
+            className="hidden sm:inline-flex rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-mono text-white/65 hover:bg-white/10 hover:text-white shrink-0 active:scale-95 transition-all cursor-pointer"
           >
-            <span className="sm:hidden font-sans">Cancel</span>
-            <span className="hidden sm:inline font-mono text-[0.65rem]">ESC</span>
+            ESC
           </button>
         </div>
 
-        {/* Quick Discovery Tags (shown when query is empty) */}
+        {/* Recent Search History + Trending + Quick Moods (shown when query is empty) */}
         {!query && (
-          <div className="p-4 sm:p-5 overflow-y-auto">
-            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-white/50 mb-3">
-              <Sparkles size={13} style={{ color: themeColor }} />
-              <span>Try Searching By Lyrics or Song Name</span>
+          <div className="flex-1 min-h-0 p-4 sm:p-5 overflow-y-auto space-y-5">
+            {searchHistory.length > 0 && (
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-2.5">
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-white/55">
+                    <Clock size={13} className="text-amber-400" />
+                    <span>Recent Searches ({searchHistory.length})</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={clearAllHistory}
+                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-white/50 hover:bg-white/10 hover:text-rose-400 active:scale-95 transition-colors cursor-pointer"
+                  >
+                    <Trash2 size={11} />
+                    <span>Clear history</span>
+                  </button>
+                </div>
+
+                {/* Max 5 rows visible (~196px), remaining up to 10 revealed on scroll */}
+                <ul className="max-h-[196px] overflow-y-auto pr-1 divide-y divide-white/5 rounded-2xl border border-white/10 bg-[#0d1320]">
+                  {searchHistory.map((term) => (
+                    <li
+                      key={term}
+                      onTouchStart={() => {
+                        longPressTriggeredRef.current = false;
+                        if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
+                        longPressTimerRef.current = setTimeout(() => {
+                          longPressTriggeredRef.current = true;
+                          removeHistoryItem(term);
+                        }, 500);
+                      }}
+                      onTouchMove={() => {
+                        if (longPressTimerRef.current) {
+                          clearTimeout(longPressTimerRef.current);
+                          longPressTimerRef.current = null;
+                        }
+                      }}
+                      onTouchEnd={() => {
+                        if (longPressTimerRef.current) {
+                          clearTimeout(longPressTimerRef.current);
+                          longPressTimerRef.current = null;
+                        }
+                      }}
+                      onContextMenu={(e) => {
+                        e.preventDefault();
+                        removeHistoryItem(term);
+                      }}
+                      className="group flex items-center justify-between gap-2 px-3.5 py-2.5 hover:bg-white/[0.06] transition-colors select-none"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (longPressTriggeredRef.current) {
+                            longPressTriggeredRef.current = false;
+                            return;
+                          }
+                          setQuery(term);
+                          addToSearchHistory(term);
+                          executeSearch(term);
+                        }}
+                        className="flex flex-1 min-w-0 items-center gap-2.5 text-left cursor-pointer"
+                      >
+                        <Clock size={14} className="shrink-0 text-white/35 group-hover:text-amber-300 transition-colors" />
+                        <span className="truncate text-xs sm:text-sm text-white/85 group-hover:text-white">
+                          {term}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          removeHistoryItem(term);
+                        }}
+                        aria-label={`Remove ${term} from search history`}
+                        title="Delete (or hold item)"
+                        className="grid size-7 shrink-0 place-items-center rounded-lg text-white/35 hover:bg-white/10 hover:text-rose-400 active:scale-95 transition-colors cursor-pointer"
+                      >
+                        <X size={14} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-1.5 text-[10px] text-white/35">
+                  Tip: Tap × or press &amp; hold any search to remove it.
+                </p>
+              </div>
+            )}
+
+            <div>
+              <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-white/55 mb-2.5">
+                <Flame size={13} className="text-amber-400" />
+                <span>Trending Searches</span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {QUICK_TAGS.map((tag) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => {
+                      setQuery(tag);
+                      addToSearchHistory(tag);
+                      executeSearch(tag);
+                    }}
+                    className="rounded-full border border-white/10 bg-[#101624] px-3.5 py-1.5 text-xs font-medium text-white/80 transition-all hover:border-amber-400/45 hover:bg-amber-400/10 hover:text-amber-300 active:scale-95 cursor-pointer"
+                  >
+                    {tag}
+                  </button>
+                ))}
+              </div>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {QUICK_TAGS.map((tag) => (
-                <button
-                  key={tag}
-                  type="button"
-                  onClick={() => {
-                    setQuery(tag);
-                    executeSearch(tag);
-                  }}
-                  className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white/80 transition-all hover:border-white/30 hover:bg-white/15 hover:text-white active:scale-95"
-                >
-                  {tag}
-                </button>
-              ))}
+
+            <div>
+              <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-white/55 mb-2.5">
+                <Music size={13} className="text-amber-400" />
+                <span>Quick Browse Moods</span>
+              </div>
+              <div className="grid grid-cols-1 xs:grid-cols-2 gap-2 sm:gap-2.5">
+                {QUICK_MOOD_CARDS.map((card) => (
+                  <button
+                    key={card.label}
+                    type="button"
+                    onClick={() => {
+                      setQuery(card.query);
+                      addToSearchHistory(card.query);
+                      executeSearch(card.query);
+                    }}
+                    className="group flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0d1320] p-3 text-left hover:border-amber-400/40 hover:bg-[#131b2c] active:scale-[0.98] transition-all cursor-pointer"
+                  >
+                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-amber-400/15 text-amber-400 border border-amber-400/25">
+                      {card.icon === 'flame' && <Flame size={16} />}
+                      {card.icon === 'disc' && <Disc3 size={16} />}
+                      {card.icon === 'coffee' && <Coffee size={16} />}
+                      {card.icon === 'moon' && <MoonStar size={16} />}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-xs sm:text-sm font-bold text-white group-hover:text-amber-300 transition-colors">
+                        {card.label}
+                      </p>
+                      <p className="truncate text-[11px] text-white/45">
+                        {card.sub}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         )}
@@ -422,8 +622,10 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
                 <div
                   key={`${item.id}-${idx}`}
                   onClick={() => handleSelectTrack(item, idx)}
-                  className={`group flex items-center justify-between gap-2.5 sm:gap-3 rounded-xl p-2 sm:p-3 cursor-pointer transition-all ${
-                    isSelected ? 'bg-white/15 text-white' : 'hover:bg-white/10 text-white/90'
+                  className={`group flex items-center justify-between gap-2.5 sm:gap-3 rounded-xl border p-2 sm:p-3 cursor-pointer transition-all ${
+                    isSelected
+                      ? 'border-amber-400/35 bg-amber-400/10 text-white'
+                      : 'border-transparent hover:bg-white/[0.06] text-white/90'
                   }`}
                 >
                   {/* Left: Thumbnail & Song Info */}
@@ -484,16 +686,10 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
           </div>
         )}
 
-        {/* Modal Footer */}
-        <div className="flex items-center justify-between border-t border-white/10 px-4 py-2 text-[0.68rem] text-white/40 shrink-0">
-          <div className="hidden sm:flex items-center gap-2">
-            <span>Navigation:</span>
-            <kbd className="rounded bg-white/10 px-1.5 py-0.5 font-mono">↑</kbd>
-            <kbd className="rounded bg-white/10 px-1.5 py-0.5 font-mono">↓</kbd>
-            <span>Play:</span>
-            <kbd className="rounded bg-white/10 px-1.5 py-0.5 font-mono">Enter</kbd>
-          </div>
-          <span className="ml-auto sm:ml-0">VybZ Real-Time Search &amp; Playback</span>
+        {/* Clean Desktop Footer (hidden on mobile to maximize space above keyboard) */}
+        <div className="hidden sm:flex items-center justify-between border-t border-white/10 px-5 py-2.5 text-[11px] text-white/40 shrink-0">
+          <span>Use ↑ ↓ and Enter to play quickly</span>
+          <span className="text-amber-400/80 font-medium">VybZ Ad-Free Search</span>
         </div>
       </div>
     </>

@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { X, Copy, Check, MessageCircle, Sparkles, Loader2, ArrowUpRight } from 'lucide-react';
+import { X, Copy, Check, MessageCircle, Sparkles, Loader2, ArrowUpRight, Heart } from 'lucide-react';
 import { shareStoryToInstagram } from '../utils/storyShare';
-import { parseTrackMetadata } from '../utils/mediaHelpers';
+import { parseTrackMetadata, encodeDedicatedVibe } from '../utils/mediaHelpers';
+import { usePlayerStore } from '../store/playerStore';
 import { trackEvent } from '../utils/analytics';
 
 export interface ShareModalProps {
@@ -31,8 +32,58 @@ export default function ShareModal({
 }: ShareModalProps) {
   const [isGeneratingStory, setIsGeneratingStory] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [isDedicateOpen, setIsDedicateOpen] = useState(false);
+  const [dedicateFrom, setDedicateFrom] = useState('');
+  const [dedicateNote, setDedicateNote] = useState('Raat ke 2 baje yeh sunna ☕✨');
+  const [dedicateCopied, setDedicateCopied] = useState(false);
 
   if (!isOpen) return null;
+
+  const PRESET_NOTES = [
+    'Raat ke 2 baje yeh sunna ☕✨',
+    'Yeh gaana sirf tere liye 💛',
+    'Chai break pe sunna 🌧️',
+  ];
+
+  const getDedicationUrl = (forWhatsApp = false) => {
+    const st = usePlayerStore.getState();
+    const origin = forWhatsApp
+      ? 'https://vybzmusic.online'
+      : typeof window !== 'undefined'
+        ? window.location.origin
+        : 'https://vybzmusic.online';
+    const encoded = encodeDedicatedVibe({
+      trackId: st.currentTrackId || undefined,
+      title: songTitle,
+      artist: artistName,
+      worldId: st.currentWorld?.id,
+      note: dedicateNote.trim() || 'Yeh vibe tere liye ✨',
+      from: dedicateFrom.trim() || undefined,
+    });
+    return `${origin}/?d=${encoded}`;
+  };
+
+  const handleDedicateWhatsApp = () => {
+    const url = getDedicationUrl(true);
+    trackEvent('share_vibe', { method: 'dedicate_whatsapp', title: songTitle, vibe: vibeName || '' });
+    const senderText = dedicateFrom.trim() ? `${dedicateFrom.trim()} ne` : 'Maine';
+    const msg = `💌 ${senderText} tumhare liye ek Vibe dedicate ki hai:\n"${dedicateNote.trim() || 'Yeh vibe tere liye ✨'}"\n\n🎧 ${songTitle}\n\n▶ Sunne ke liye link kholo:\n${url}`;
+    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    onClose();
+  };
+
+  const handleCopyDedication = async () => {
+    const url = getDedicationUrl(false);
+    try {
+      await navigator.clipboard?.writeText(url);
+      trackEvent('share_vibe', { method: 'dedicate_copy', title: songTitle, vibe: vibeName || '' });
+      setDedicateCopied(true);
+      onToast('Dedication link copied! 💌');
+      setTimeout(() => setDedicateCopied(false), 2000);
+    } catch {
+      onToast('Failed to copy link');
+    }
+  };
 
   const rawTitle = title || 'VybZ Music';
   const rawArtist = artist || 'Top Indian Music';
@@ -231,6 +282,88 @@ export default function ShareModal({
               {copied ? 'Done' : 'Copy'}
             </span>
           </button>
+
+          {/* OPTION 4: Dedicate With a Personal Note (Viral Card Link) */}
+          {!isAppShare && (
+            <div className="rounded-2xl border border-rose-400/30 bg-rose-950/15 p-3.5 space-y-3">
+              <button
+                type="button"
+                onClick={() => setIsDedicateOpen((prev) => !prev)}
+                className="flex w-full items-center justify-between gap-2 text-left cursor-pointer"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-rose-500/20 text-rose-300">
+                    <Heart size={18} className="fill-rose-400/40" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <p className="text-sm font-bold text-white">Dedicate With Note</p>
+                      <span className="rounded-full bg-rose-400/20 px-2 py-0.5 text-[10px] font-bold text-rose-200">
+                        New 💌
+                      </span>
+                    </div>
+                    <p className="text-xs text-white/60 truncate">
+                      Send a custom note card that plays this vibe
+                    </p>
+                  </div>
+                </div>
+                <span className="text-xs font-semibold text-rose-300 shrink-0">
+                  {isDedicateOpen ? 'Hide' : 'Write'}
+                </span>
+              </button>
+
+              {isDedicateOpen && (
+                <div className="space-y-2.5 pt-2 border-t border-white/10">
+                  <input
+                    type="text"
+                    maxLength={25}
+                    value={dedicateFrom}
+                    onChange={(e) => setDedicateFrom(e.target.value)}
+                    placeholder="Apna naam (e.g. Yash)"
+                    className="w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-xs text-white placeholder:text-white/40 focus:border-amber-400/60 focus:outline-none"
+                  />
+                  <input
+                    type="text"
+                    maxLength={100}
+                    value={dedicateNote}
+                    onChange={(e) => setDedicateNote(e.target.value)}
+                    placeholder="Write a 1-line note for your friend..."
+                    className="w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-xs text-white placeholder:text-white/40 focus:border-amber-400/60 focus:outline-none"
+                  />
+                  <div className="flex flex-wrap gap-1.5">
+                    {PRESET_NOTES.map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setDedicateNote(preset)}
+                        className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] text-white/75 hover:border-amber-400/40 hover:text-amber-300 cursor-pointer"
+                      >
+                        {preset}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={handleDedicateWhatsApp}
+                      className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 py-2 px-3 text-xs font-bold text-black shadow hover:brightness-110 active:scale-[0.98] cursor-pointer"
+                    >
+                      <MessageCircle size={14} />
+                      <span>Send on WhatsApp</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleCopyDedication}
+                      className="flex items-center justify-center gap-1 rounded-xl border border-white/15 bg-white/5 py-2 px-3 text-xs font-semibold text-white/85 hover:bg-white/10 active:scale-[0.98] cursor-pointer"
+                    >
+                      {dedicateCopied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
+                      <span>{dedicateCopied ? 'Copied' : 'Copy'}</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>

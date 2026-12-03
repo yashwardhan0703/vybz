@@ -18,10 +18,11 @@ import MobileBottomNav from './components/MobileBottomNav';
 import NowPlayingSheet from './components/NowPlayingSheet';
 import ShareModal from './components/ShareModal';
 import SharedPlaylistModal from './components/SharedPlaylistModal';
+import DedicatedVibeModal from './components/DedicatedVibeModal';
 import UpdateNotification from './components/UpdateNotification';
 import SmartApkPrompt from './components/SmartApkPrompt';
 import VersionManager from './components/VersionManager';
-import { decodeSharedPlaylist } from './utils/mediaHelpers';
+import { decodeSharedPlaylist, decodeDedicatedVibe, type DedicatedVibePayload } from './utils/mediaHelpers';
 import type { StoredTrack } from './utils/localStorageHelper';
 
 function AppLayout() {
@@ -40,6 +41,7 @@ function AppLayout() {
     name: string;
     tracks: StoredTrack[];
   } | null>(null);
+  const [dedicatedVibeData, setDedicatedVibeData] = useState<DedicatedVibePayload | null>(null);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -51,6 +53,15 @@ function AppLayout() {
     if (typeof window === 'undefined') return;
     try {
       const searchParams = new URLSearchParams(window.location.search);
+      const dedicateParam = searchParams.get('d') || searchParams.get('dedicate');
+      if (dedicateParam) {
+        const decodedDedicate = decodeDedicatedVibe(dedicateParam);
+        if (decodedDedicate) {
+          setDedicatedVibeData(decodedDedicate);
+        }
+        const cleanUrl = window.location.pathname + window.location.hash;
+        window.history.replaceState({}, '', cleanUrl || '/');
+      }
       const encoded = searchParams.get('playlist') || searchParams.get('sp') || searchParams.get('shared_playlist');
       if (encoded) {
         const decoded = decodeSharedPlaylist(encoded);
@@ -78,6 +89,41 @@ function AppLayout() {
     playSearchQuery,
     loadMoreQueueTracks,
   } = useYouTube(playerContainerRef);
+
+  // Global Sleep Timer engine (runs even when NowPlayingSheet is minimized)
+  const sleepTimerEndsAt = usePlayerStore((s) => s.sleepTimerEndsAt);
+  const sleepTimerEndOfSong = usePlayerStore((s) => s.sleepTimerEndOfSong);
+  const clearSleepTimer = usePlayerStore((s) => s.clearSleepTimer);
+
+  useEffect(() => {
+    if (!sleepTimerEndsAt) return;
+    const id = window.setInterval(() => {
+      if (Date.now() >= sleepTimerEndsAt) {
+        pause();
+        clearSleepTimer();
+      }
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [sleepTimerEndsAt, pause, clearSleepTimer]);
+
+  useEffect(() => {
+    if (!sleepTimerEndOfSong) return;
+    const armedTrackId = usePlayerStore.getState().currentTrackId;
+    const id = window.setInterval(() => {
+      const state = usePlayerStore.getState();
+      const finishedCurrent =
+        state.duration > 2 && state.currentTime >= state.duration - 0.8;
+      const advancedToNext =
+        Boolean(armedTrackId) &&
+        Boolean(state.currentTrackId) &&
+        state.currentTrackId !== armedTrackId;
+      if (finishedCurrent || advancedToNext) {
+        pause();
+        clearSleepTimer();
+      }
+    }, 500);
+    return () => window.clearInterval(id);
+  }, [sleepTimerEndOfSong, pause, clearSleepTimer]);
 
   // Auto-heal single-page app chunk mismatches across updates without user having to clear cache
   useEffect(() => {
@@ -265,6 +311,54 @@ function AppLayout() {
           usePlayerStore.getState().saveImportedPlaylist(sharedPlaylistData.name, sharedPlaylistData.tracks);
           showToast(`Saved "${sharedPlaylistData.name}" to My Playlists! 🎵`);
           setSharedPlaylistData(null);
+        }}
+      />
+      <DedicatedVibeModal
+        data={dedicatedVibeData}
+        onClose={() => setDedicatedVibeData(null)}
+        onPlayDedicated={(data) => {
+          const matchedWorld = data.worldId ? WORLDS.find((w) => w.id === data.worldId) : undefined;
+          if (matchedWorld) {
+            usePlayerStore.getState().syncWorldOnly(matchedWorld.id);
+          }
+          if (data.trackId) {
+            playCustomVideoId(
+              data.trackId,
+              data.title,
+              data.artist,
+              `https://img.youtube.com/vi/${data.trackId}/mqdefault.jpg`,
+              undefined,
+              0,
+              Boolean(matchedWorld)
+            );
+          } else if (matchedWorld?.tracks?.[0]) {
+            const first = matchedWorld.tracks[0];
+            playCustomVideoId(
+              first.id,
+              first.title,
+              first.artist || matchedWorld.name,
+              `https://img.youtube.com/vi/${first.id}/mqdefault.jpg`,
+              matchedWorld.tracks.map((t) => ({
+                id: t.id,
+                title: t.title,
+                artist: t.artist || matchedWorld.name,
+                thumbnail: `https://img.youtube.com/vi/${t.id}/mqdefault.jpg`,
+              })),
+              0,
+              true
+            );
+          }
+          setDedicatedVibeData(null);
+          showToast(`Playing dedicated vibe: "${data.title}" 💌`);
+        }}
+        onSendBack={(data) => {
+          setDedicatedVibeData(null);
+          usePlayerStore.getState().openShareModal({
+            title: data.title,
+            artist: data.artist,
+            artworkUrl: data.trackId ? `https://img.youtube.com/vi/${data.trackId}/mqdefault.jpg` : undefined,
+            vibeName: data.worldId,
+          });
         }}
       />
       <UpdateNotification />

@@ -213,11 +213,22 @@ body {
   border-radius: 999px;
 }
 
-/* ─── Focus visible ──────────────────────────────────────── */
-:focus-visible {
-  outline: 2px solid var(--world-primary);
-  outline-offset: 2px;
-  border-radius: 6px;
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ─── Focus visible (layered so Tailwind outline-none utilities win) ─── */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--world-primary);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
 }
 
 /* ─── Barber Pole Animation ──────────────────────────────── */

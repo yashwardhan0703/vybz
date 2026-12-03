@@ -16,6 +16,10 @@ import {
   Apple,
   Share2,
   Laptop,
+  ExternalLink,
+  Copy,
+  Check,
+  AlertTriangle,
 } from 'lucide-react';
 import { trackEvent } from '../utils/analytics';
 
@@ -47,6 +51,21 @@ export default function DownloadLandingPage({ onBackToPlayer }: DownloadLandingP
   const [downloadStarted, setDownloadStarted] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [pwaInstalled, setPwaInstalled] = useState(false);
+  const [copiedDownloadUrl, setCopiedDownloadUrl] = useState(false);
+
+  const inAppBrowserName = useMemo<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const ua = navigator.userAgent || '';
+    if (!/Android/i.test(ua)) return null;
+    if (/Instagram/i.test(ua)) return 'Instagram';
+    if (/FBAN|FBAV|FB_IAB/i.test(ua)) return 'Facebook';
+    if (/WhatsApp/i.test(ua)) return 'WhatsApp';
+    if (/Telegram/i.test(ua)) return 'Telegram';
+    if (/LinkedInApp/i.test(ua)) return 'LinkedIn';
+    if (/Snapchat/i.test(ua)) return 'Snapchat';
+    if (/\bwv\b/i.test(ua) && !/VybZApp/i.test(ua)) return 'In-App';
+    return null;
+  }, []);
 
   // Sync with detected device on mount
   useEffect(() => {
@@ -272,13 +291,51 @@ export default function DownloadLandingPage({ onBackToPlayer }: DownloadLandingP
               </p>
 
               <div className="pt-2 flex flex-col items-center justify-center gap-3">
+                {inAppBrowserName && (
+                  <div className="w-full max-w-md rounded-2xl border border-amber-400/45 bg-amber-500/10 p-4 text-left space-y-3 shadow-lg">
+                    <div className="flex items-start gap-2.5">
+                      <AlertTriangle size={18} className="text-amber-400 shrink-0 mt-0.5" />
+                      <div className="space-y-1">
+                        <p className="text-xs sm:text-sm font-bold text-amber-300">
+                          {inAppBrowserName} Browser Blocks APK Downloads
+                        </p>
+                        <p className="text-[11px] sm:text-xs text-white/75 leading-relaxed">
+                          Tap <strong className="text-white">⋮</strong> (top right) → <strong className="text-amber-300">&quot;Open in Chrome&quot;</strong> to download cleanly, or tap below:
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <a
+                        href="intent://vybzmusic.online/download#Intent;scheme=https;package=com.android.chrome;end"
+                        onClick={() => trackEvent('apk_open_in_chrome', { browser: inAppBrowserName })}
+                        className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-amber-400 py-2.5 px-3 text-xs font-black text-black shadow hover:brightness-110 active:scale-95 transition-all"
+                      >
+                        <ExternalLink size={14} />
+                        <span>Open in Chrome</span>
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText('https://vybzmusic.online/download').catch(() => {});
+                          setCopiedDownloadUrl(true);
+                          setTimeout(() => setCopiedDownloadUrl(false), 2000);
+                        }}
+                        className="flex items-center justify-center gap-1 rounded-xl border border-white/15 bg-white/5 py-2.5 px-3 text-xs font-semibold text-white/80 hover:bg-white/10 active:scale-95 transition-all"
+                      >
+                        {copiedDownloadUrl ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
+                        <span>{copiedDownloadUrl ? 'Copied' : 'Copy Link'}</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 <button
                   type="button"
                   onClick={triggerApkDownload}
                   className="group relative flex w-full max-w-xs sm:max-w-md items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 py-3.5 sm:py-4 px-6 text-sm sm:text-base font-black text-black shadow-[0_15px_35px_rgba(245,158,11,0.35)] transition-all hover:scale-[1.02] hover:brightness-110 active:scale-95"
                 >
                   <DownloadCloud size={20} className="group-hover:scale-110 transition-transform shrink-0" />
-                  <span className="truncate">Download APK (v3.5.2 • 10.2 MB)</span>
+                  <span className="truncate">Download APK (v3.5.2 • 11.0 MB)</span>
                 </button>
 
                 {downloadStarted && (

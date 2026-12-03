@@ -1,4 +1,4 @@
-import { useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   SkipBack,
   SkipForward,
@@ -13,6 +13,7 @@ import {
   Maximize2,
   ChevronUp,
   Share2,
+  Moon,
 } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import { usePlayerStore } from '../store/playerStore';
@@ -57,6 +58,11 @@ export default function BottomPlayer({
     toggleMute,
     toggleTrackList,
     setNowPlayingOpen,
+    sleepTimerEndsAt,
+    sleepTimerEndOfSong,
+    setSleepTimerMinutes,
+    setSleepTimerEndOfSong,
+    clearSleepTimer,
   } = usePlayerStore(
     useShallow((s) => ({
       isPlaying: s.isPlaying,
@@ -81,8 +87,55 @@ export default function BottomPlayer({
       toggleMute: s.toggleMute,
       toggleTrackList: s.toggleTrackList,
       setNowPlayingOpen: s.setNowPlayingOpen,
+      sleepTimerEndsAt: s.sleepTimerEndsAt,
+      sleepTimerEndOfSong: s.sleepTimerEndOfSong,
+      setSleepTimerMinutes: s.setSleepTimerMinutes,
+      setSleepTimerEndOfSong: s.setSleepTimerEndOfSong,
+      clearSleepTimer: s.clearSleepTimer,
     }))
   );
+
+  const [showSleepMenu, setShowSleepMenu] = useState(false);
+  const [sleepRemainingSec, setSleepRemainingSec] = useState<number | null>(null);
+  const sleepMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!sleepTimerEndsAt) {
+      setSleepRemainingSec(null);
+      return;
+    }
+    const update = () => {
+      setSleepRemainingSec(Math.max(0, Math.ceil((sleepTimerEndsAt - Date.now()) / 1000)));
+    };
+    update();
+    const id = window.setInterval(update, 1000);
+    return () => window.clearInterval(id);
+  }, [sleepTimerEndsAt]);
+
+  useEffect(() => {
+    if (!showSleepMenu) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (sleepMenuRef.current && !sleepMenuRef.current.contains(e.target as Node)) {
+        setShowSleepMenu(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowSleepMenu(false);
+    };
+    document.addEventListener('mousedown', onDocClick);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [showSleepMenu]);
+
+  const isSleepActive = Boolean(sleepTimerEndsAt || sleepTimerEndOfSong);
+  const sleepBadgeLabel = sleepTimerEndOfSong
+    ? 'End'
+    : sleepRemainingSec !== null
+      ? formatTime(sleepRemainingSec)
+      : null;
 
   const touchStartYRef = useRef<number | null>(null);
   const themeColor = viewMode === 'studio' ? '#f59e0b' : currentWorld.themeColor || '#fbbf24';
@@ -123,9 +176,12 @@ export default function BottomPlayer({
   );
 
   useEffect(() => {
+    if (!currentTrackId) return;
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleKeyDown]);
+  }, [handleKeyDown, currentTrackId]);
+
+  if (!currentTrackId) return null;
 
   const activeTrack = currentWorld.tracks?.[trackIndex] || currentWorld.tracks?.[0];
   const displayTitle =
@@ -216,15 +272,32 @@ export default function BottomPlayer({
             </div>
           </button>
 
-          {/* Right: Touch-friendly controls (Like, Prev, Play/Pause, Next, Expand) */}
+          {/* Right: Touch-friendly controls (Like, Sleep, Prev, Play/Pause, Next, Expand) */}
           <div className="flex items-center gap-0.5 shrink-0">
             <button
               type="button"
               onClick={handleToggleLike}
               aria-label={isLiked ? 'Unlike song' : 'Like song'}
-              className="grid size-9 place-items-center rounded-full text-white/60 hover:text-rose-500 active:scale-95 transition-all"
+              className="grid size-8 xs:size-9 place-items-center rounded-full text-white/60 hover:text-rose-500 active:scale-95 transition-all"
             >
-              <Heart size={16} className={isLiked ? 'fill-rose-500 text-rose-500' : ''} />
+              <Heart size={15} className={isLiked ? 'fill-rose-500 text-rose-500' : ''} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setNowPlayingOpen(true)}
+              aria-label="Sleep Timer"
+              title={sleepBadgeLabel ? `Sleep Timer: ${sleepBadgeLabel}` : 'Sleep Timer'}
+              className={`relative grid size-8 xs:size-9 place-items-center rounded-full active:scale-95 transition-all ${
+                isSleepActive ? 'text-amber-400 bg-amber-400/10' : 'text-white/55 hover:text-amber-400'
+              }`}
+            >
+              <Moon size={15} />
+              {sleepBadgeLabel && (
+                <span className="absolute -bottom-0.5 rounded-full bg-amber-400 px-1 text-[0.45rem] font-black leading-tight text-black">
+                  {sleepBadgeLabel}
+                </span>
+              )}
             </button>
 
             {/* Back / Previous Song (compact on small screens, expanded on xs+) */}
@@ -322,6 +395,80 @@ export default function BottomPlayer({
           >
             <Heart size={16} className={isLiked ? 'fill-rose-500 text-rose-500' : ''} />
           </button>
+
+          <div ref={sleepMenuRef} className="relative shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowSleepMenu((prev) => !prev)}
+              aria-label="Sleep Timer"
+              aria-expanded={showSleepMenu}
+              title={sleepBadgeLabel ? `Sleep Timer: ${sleepBadgeLabel}` : 'Sleep Timer'}
+              className={`flex items-center gap-1 rounded-full px-2 h-8 transition-colors cursor-pointer ${
+                isSleepActive
+                  ? 'bg-amber-400/15 text-amber-400 hover:bg-amber-400/25'
+                  : 'text-white/45 hover:bg-white/5 hover:text-amber-400'
+              }`}
+            >
+              <Moon size={15} />
+              {sleepBadgeLabel && (
+                <span className="font-mono text-[0.65rem] font-bold tabular-nums">
+                  {sleepBadgeLabel}
+                </span>
+              )}
+            </button>
+
+            {showSleepMenu && (
+              <div className="absolute bottom-full left-0 mb-2.5 w-56 rounded-2xl border border-white/15 bg-[#0e1420] p-3 shadow-[0_16px_40px_rgba(0,0,0,0.75)] z-50 space-y-2 animate-fade-in">
+                <div className="flex items-center justify-between">
+                  <p className="text-[0.68rem] font-semibold uppercase tracking-wider text-amber-400">
+                    Sleep Timer {sleepBadgeLabel ? `• ${sleepBadgeLabel}` : ''}
+                  </p>
+                  {isSleepActive && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        clearSleepTimer();
+                        setShowSleepMenu(false);
+                      }}
+                      className="text-[0.65rem] font-semibold text-rose-400 hover:text-rose-300"
+                    >
+                      Turn Off
+                    </button>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-1.5">
+                  {[15, 30, 45, 60].map((mins) => (
+                    <button
+                      key={`bp-sleep-${mins}`}
+                      type="button"
+                      onClick={() => {
+                        setSleepTimerMinutes(mins);
+                        setShowSleepMenu(false);
+                      }}
+                      className="rounded-xl border border-white/10 bg-white/5 py-1.5 text-xs font-semibold text-white/85 hover:border-amber-400/40 hover:bg-amber-400/15 hover:text-amber-300 transition-colors"
+                    >
+                      {mins} min
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSleepTimerEndOfSong(true);
+                      setShowSleepMenu(false);
+                    }}
+                    className={`col-span-2 rounded-xl border py-1.5 text-xs font-semibold transition-colors ${
+                      sleepTimerEndOfSong
+                        ? 'border-amber-400/60 bg-amber-400/20 text-amber-300'
+                        : 'border-white/10 bg-white/5 text-white/85 hover:border-amber-400/40 hover:bg-amber-400/15 hover:text-amber-300'
+                    }`}
+                  >
+                    End of Song
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Center Zone (40–50%): Playback Controls + Seekbar */}
@@ -385,7 +532,7 @@ export default function BottomPlayer({
           <TrackSeekBar themeColor={themeColor} onSeek={onSeek} variant="bar" />
         </div>
 
-        {/* Right Zone (25%): Queue, Volume, Expand */}
+        {/* Right Zone (25%): Share, Queue, Expand */}
         <div className="col-span-3 flex items-center justify-end gap-2 lg:gap-3">
           <button
             type="button"

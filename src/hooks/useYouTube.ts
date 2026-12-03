@@ -910,30 +910,10 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
                     persisted.currentTime
                   );
                 } else {
-                  const worldTracks = currentWorldRef.current?.tracks || [];
-                  const worldQueue: QueueTrack[] = worldTracks.map((t) => ({
-                    id: t.id,
-                    title: t.title,
-                    artist: t.artist || currentWorldRef.current.name,
-                    thumbnail: `https://img.youtube.com/vi/${t.id}/mqdefault.jpg`,
-                  }));
-                  queueRef.current = worldQueue;
+                  // Fresh session with no saved track: keep player idle with zero default song in BottomPlayer or Recent History
+                  queueRef.current = [];
                   queueIndexRef.current = 0;
-                  if (worldQueue.length > 0) {
-                    activeCustomTrackRef.current = {
-                      videoId: worldQueue[0].id,
-                      title: worldQueue[0].title,
-                      artist: worldQueue[0].artist,
-                      thumbnail: worldQueue[0].thumbnail,
-                    };
-                  }
-                  setPlaybackQueue(worldQueue, 0);
-
-                  // Cue entire station's playlist
-                  if (trackIds.length > 0) {
-                    e.target.cuePlaylist(trackIds, 0, 0);
-                  }
-                  setTimeout(updateTrackMeta, 400);
+                  activeCustomTrackRef.current = null;
                 }
 
                 if (userIntentPlayingRef.current) {
