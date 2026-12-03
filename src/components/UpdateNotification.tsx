@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
-import { Sparkles, Zap, X } from 'lucide-react';
+import { Sparkles, Zap, X, RefreshCw } from 'lucide-react';
+import { VYBZ_WEB_BUILD_ID } from '../generatedBuildInfo';
 
 function parseVersionNumbers(v: string): number[] {
   return (v || '').split('.').map((p) => parseInt(p, 10) || 0);
@@ -19,18 +20,23 @@ function isNewerVersion(current: string, target: string): boolean {
 
 export default function UpdateNotification() {
   const [hasApkUpdate, setHasApkUpdate] = useState(false);
+  const [hasOtaUpdate, setHasOtaUpdate] = useState(false);
+  const [otaTargetBuildId, setOtaTargetBuildId] = useState<string>('');
+  const [otaDismissed, setOtaDismissed] = useState(false);
+  const [isApplyingOta, setIsApplyingOta] = useState(false);
   const [apkTargetVersion, setApkTargetVersion] = useState('3.5.2');
   const [apkDownloadUrl, setApkDownloadUrl] = useState('https://vybzmusic.online/vybz.apk');
   const [isUpdating, setIsUpdating] = useState(false);
   const [dismissedSession, setDismissedSession] = useState(false);
   const [promptCount, setPromptCount] = useState(1);
 
-  // Android APK live version check (fetches live /api/apk-version bypassing ServiceWorker cache)
+  // Live version + Instant OTA Web-Sync check (runs on both APK and Web/PWA)
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    // Skip OTA check on localhost dev server
+    const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
     const ua = navigator.userAgent;
     const isVybZApp = /VybZApp/i.test(ua) || Boolean((window as unknown as { VybZNative?: unknown }).VybZNative);
-    if (!isVybZApp) return;
 
     // Detect installed version via native bridge first, fallback to UserAgent
     let installed = '3.5.2';
@@ -47,6 +53,7 @@ export default function UpdateNotification() {
     }
 
     const checkLiveVersion = async () => {
+      if (isLocalhost) return;
       try {
         let res = await fetch(`/api/apk-version?t=${Date.now()}`, {
           cache: 'no-store',
@@ -68,28 +75,41 @@ export default function UpdateNotification() {
 
         if (!res || !res.ok) return;
         const data = await res.json();
-        if (data && data.latestVersion) {
+
+        // 1. Check Native APK Version bump (only inside VybZ Android App)
+        if (isVybZApp && data?.latestVersion) {
           const target = data.latestVersion;
           setApkTargetVersion(target);
           if (data.apkUrl) setApkDownloadUrl(data.apkUrl);
 
           const needsUpdate = isNewerVersion(installed, target);
-          if (!needsUpdate) {
-            setHasApkUpdate(false);
+          if (needsUpdate) {
+            const countKey = `vybz_apk_prompt_count_v${target}`;
+            const currentCount = parseInt(localStorage.getItem(countKey) || '1', 10);
+            setPromptCount(currentCount);
+            const sessionDismissedKey = `vybz_apk_sess_dismissed_v${target}`;
+            const isSessionDismissed = sessionStorage.getItem(sessionDismissedKey) === 'true';
+            setDismissedSession(isSessionDismissed);
+            setHasApkUpdate(true);
             return;
+          } else {
+            setHasApkUpdate(false);
           }
+        }
 
-          // Retrieve Dynamic Count (1, 2, 3 or 4+)
-          const countKey = `vybz_apk_prompt_count_v${target}`;
-          const currentCount = parseInt(localStorage.getItem(countKey) || '1', 10);
-          setPromptCount(currentCount);
-
-          // Check if dismissed in this listening session
-          const sessionDismissedKey = `vybz_apk_sess_dismissed_v${target}`;
-          const isSessionDismissed = sessionStorage.getItem(sessionDismissedKey) === 'true';
-
-          setDismissedSession(isSessionDismissed);
-          setHasApkUpdate(true);
+        // 2. Instant OTA Web-Sync check (loads latest web/UI build inside APK or PWA without APK download)
+        const remoteBuildId = data?.webBuildId ? String(data.webBuildId) : '';
+        const alreadyAttempted =
+          sessionStorage.getItem('vybz_ota_reloaded_build') === remoteBuildId;
+        if (
+          remoteBuildId &&
+          remoteBuildId !== '0' &&
+          VYBZ_WEB_BUILD_ID !== '0' &&
+          remoteBuildId !== VYBZ_WEB_BUILD_ID &&
+          !alreadyAttempted
+        ) {
+          setOtaTargetBuildId(remoteBuildId);
+          setHasOtaUpdate(true);
         }
       } catch (err) {
         console.warn('[UpdateNotification] Live version check:', err);
@@ -105,6 +125,35 @@ export default function UpdateNotification() {
     document.addEventListener('visibilitychange', handleVis);
     return () => document.removeEventListener('visibilitychange', handleVis);
   }, []);
+
+  // 1-Click Instant OTA Refresh (clears stale ServiceWorker/CacheStorage and reloads latest build)
+  const handleApplyOtaUpdate = useCallback(async () => {
+    setIsApplyingOta(true);
+    try {
+      if (otaTargetBuildId) {
+        sessionStorage.setItem('vybz_ota_reloaded_build', otaTargetBuildId);
+      }
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(
+          regs.map(async (reg) => {
+            if (reg.waiting) {
+              reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+            }
+            await reg.update().catch(() => {});
+          })
+        );
+      }
+    } catch {}
+
+    const url = new URL(window.location.href);
+    url.searchParams.set('v', otaTargetBuildId || String(Date.now()));
+    window.location.replace(url.toString());
+  }, [otaTargetBuildId]);
 
   // Handle Dismiss (Increments the Dynamic Count for next app launch)
   const handleDismiss = useCallback(() => {
@@ -144,6 +193,50 @@ export default function UpdateNotification() {
       setIsUpdating(false);
     }, 2500);
   }, [apkDownloadUrl, apkTargetVersion]);
+
+  if (!hasApkUpdate && hasOtaUpdate && !otaDismissed) {
+    return (
+      <aside
+        aria-label="New web update available"
+        className="fixed top-3 left-1/2 -translate-x-1/2 z-[9999] w-[92vw] max-w-sm pointer-events-auto animate-fade-in"
+      >
+        <div className="flex items-center justify-between gap-2.5 rounded-2xl border border-amber-400/45 bg-[#0e1420]/95 px-3.5 py-2.5 text-white shadow-[0_14px_40px_rgba(0,0,0,0.85)] backdrop-blur-md">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-amber-400/15 text-amber-400 border border-amber-400/30">
+              <RefreshCw size={15} className={isApplyingOta ? 'animate-spin' : ''} />
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-white leading-tight truncate">
+                Nayi Vibe Ready Hai ⚡
+              </p>
+              <p className="text-[11px] text-white/60 leading-tight truncate mt-0.5">
+                Latest build 1 click me load karein
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={handleApplyOtaUpdate}
+              disabled={isApplyingOta}
+              className="rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-3 py-1.5 text-[11px] font-black text-black shadow hover:brightness-110 active:scale-95 transition-all cursor-pointer disabled:opacity-70"
+            >
+              {isApplyingOta ? 'Updating...' : 'Update'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setOtaDismissed(true)}
+              aria-label="Dismiss update banner"
+              className="grid size-7 place-items-center rounded-full text-white/45 hover:bg-white/10 hover:text-white transition-colors"
+            >
+              <X size={14} />
+            </button>
+          </div>
+        </div>
+      </aside>
+    );
+  }
 
   if (!hasApkUpdate) return null;
 

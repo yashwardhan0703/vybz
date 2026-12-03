@@ -727,6 +727,7 @@ export default {
       return new Response(JSON.stringify({
         latestVersion: '3.5.2',
         versionCode: 22,
+        webBuildId: '1796323699135',
         minVersion: '2.9.0',
         apkUrl: 'https://vybzmusic.online/vybz.apk',
         title: 'VybZ v3.5.2 Clean Master Release, Live Web Sync & Daily Vibes 🚀',

@@ -134,3 +134,21 @@ fs.writeFileSync(sitemapPath, xml);
 const totalUrls = (xml.match(/<loc>/g) || []).length;
 console.log(`[Sitemap Generator] Successfully generated ${sitemapPath} with ${totalUrls} URLs!`);
 
+// Sync unique webBuildId across Vite bundle and Cloudflare Worker for 1-click OTA refresh
+const webBuildId = String(Date.now());
+const buildInfoPath = path.join(rootDir, 'src/generatedBuildInfo.ts');
+fs.writeFileSync(
+  buildInfoPath,
+  `// Auto-generated on build by scripts/generate-sitemap.js\nexport const VYBZ_WEB_BUILD_ID: string = '${webBuildId}';\n`
+);
+
+const workerPath = path.join(rootDir, 'worker.js');
+if (fs.existsSync(workerPath)) {
+  const workerSrc = fs.readFileSync(workerPath, 'utf8');
+  const updatedWorker = workerSrc.replace(/webBuildId:\s*'[^']*'/, `webBuildId: '${webBuildId}'`);
+  if (updatedWorker !== workerSrc) {
+    fs.writeFileSync(workerPath, updatedWorker);
+  }
+}
+console.log(`[OTA Build ID] Synced webBuildId=${webBuildId}`);
+
