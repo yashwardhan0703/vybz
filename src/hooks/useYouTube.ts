@@ -1597,15 +1597,33 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
       queueIndexRef.current = nextIdx;
 
       // If in vibe radio mode and queue running low (< 4 tracks remaining), pre-fetch more tracks
-      if (isVibeRadioModeRef.current && nextIdx >= queue.length - 3) {
-        fetchRelatedVibeQueue(nextTrack.id, nextTrack.title, nextTrack.artist).then((more) => {
-          if (more && more.length > 0) {
-            const existingIds = new Set(queueRef.current.map((q) => q.id));
-            const fresh = more.filter((m) => !existingIds.has(m.id));
-            if (fresh.length > 0) {
-              queueRef.current = [...queueRef.current, ...fresh];
-              setPlaybackQueue([...queueRef.current], queueIndexRef.current);
+      if (isVibeRadioModeRef.current && nextIdx >= queue.length - 4) {
+        const seedTrack = queue[queue.length - 1] || nextTrack;
+        fetchRelatedVibeQueue(seedTrack.id, seedTrack.title, seedTrack.artist).then(async (more) => {
+          const existingIds = new Set(queueRef.current.map((q) => q.id));
+          let fresh = (more || []).filter(
+            (m) => !existingIds.has(m.id) && !queueRef.current.some((q) => isDuplicateSong(q.title, m.title))
+          );
+          if (fresh.length === 0) {
+            const relaxed = await fetchRelatedVibeQueue(seedTrack.id, seedTrack.title, seedTrack.artist, {
+              relaxCluster: true,
+            });
+            fresh = (relaxed || []).filter(
+              (m) => !existingIds.has(m.id) && !queueRef.current.some((q) => isDuplicateSong(q.title, m.title))
+            );
+          }
+          if (fresh.length > 0) {
+            const MAX_QUEUE_WINDOW = 250;
+            let merged = [...queueRef.current, ...fresh];
+            if (merged.length > MAX_QUEUE_WINDOW && queueIndexRef.current > 30) {
+              const trimCount = Math.min(merged.length - MAX_QUEUE_WINDOW, queueIndexRef.current - 20);
+              if (trimCount > 0) {
+                merged = merged.slice(trimCount);
+                queueIndexRef.current = Math.max(0, queueIndexRef.current - trimCount);
+              }
             }
+            queueRef.current = merged;
+            setPlaybackQueue([...queueRef.current], queueIndexRef.current);
           }
         });
       }
@@ -1623,7 +1641,86 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
       return;
     }
 
-    // 4. Wrap around queue (Continuous loop like Spotify / YouTube Music)
+    // 4. End of queue reached: in Infinite Vibe Radio mode (unless Repeat All is active),
+    // fetch fresh tracks from the last song before ever wrapping around to index 0.
+    if (queue.length > 0 && isVibeRadioModeRef.current && currentRepeat !== 'all') {
+      const seedTrack = queue[queue.length - 1];
+      if (seedTrack?.id && !loadMoreLockRef.current) {
+        loadMoreLockRef.current = true;
+        usePlayerStore.getState().setIsLoadingQueue(true);
+        (async () => {
+          try {
+            let candidates = await fetchRelatedVibeQueue(seedTrack.id, seedTrack.title, seedTrack.artist);
+            const existingIds = new Set(queueRef.current.map((q) => q.id));
+            let fresh = (candidates || []).filter(
+              (r) => !existingIds.has(r.id) && !queueRef.current.some((q) => isDuplicateSong(q.title, r.title))
+            );
+            if (fresh.length === 0) {
+              candidates = await fetchRelatedVibeQueue(seedTrack.id, seedTrack.title, seedTrack.artist, {
+                relaxCluster: true,
+              });
+              fresh = (candidates || []).filter(
+                (r) => !existingIds.has(r.id) && !queueRef.current.some((q) => isDuplicateSong(q.title, r.title))
+              );
+            }
+            if (fresh.length > 0) {
+              const prevLen = queueRef.current.length;
+              const merged = [...queueRef.current, ...fresh];
+              const targetTrack = merged[prevLen];
+              let nextQueueIdx = prevLen;
+              const MAX_QUEUE_WINDOW = 250;
+              let finalQueue = merged;
+              if (finalQueue.length > MAX_QUEUE_WINDOW && nextQueueIdx > 30) {
+                const trimCount = Math.min(finalQueue.length - MAX_QUEUE_WINDOW, nextQueueIdx - 20);
+                if (trimCount > 0) {
+                  finalQueue = finalQueue.slice(trimCount);
+                  nextQueueIdx = Math.max(0, nextQueueIdx - trimCount);
+                }
+              }
+              queueRef.current = finalQueue;
+              queueIndexRef.current = nextQueueIdx;
+              setPlaybackQueue([...finalQueue], nextQueueIdx);
+              playCustomVideoId(
+                targetTrack.id,
+                targetTrack.title,
+                targetTrack.artist,
+                targetTrack.thumbnail,
+                finalQueue,
+                nextQueueIdx,
+                true,
+                targetTrack.duration
+              );
+              return;
+            }
+          } catch {
+            // Fall through to wrap-around if offline/unavailable
+          } finally {
+            usePlayerStore.getState().setIsLoadingQueue(false);
+            loadMoreLockRef.current = false;
+          }
+
+          // Offline / zero-fresh fallback: wrap around so playback never dies silently
+          const fallbackIdx = 0;
+          const fallbackTrack = queueRef.current[fallbackIdx];
+          if (fallbackTrack) {
+            queueIndexRef.current = fallbackIdx;
+            playCustomVideoId(
+              fallbackTrack.id,
+              fallbackTrack.title,
+              fallbackTrack.artist,
+              fallbackTrack.thumbnail,
+              queueRef.current,
+              fallbackIdx,
+              isVibeRadioModeRef.current,
+              fallbackTrack.duration
+            );
+          }
+        })();
+        return;
+      }
+    }
+
+    // 5. Wrap around queue (Finite playlists / Repeat All / Offline fallback)
     if (queue.length > 0) {
       const wrappedIdx = nextIdx % queue.length;
       const nextTrack = queue[wrappedIdx];
@@ -1838,7 +1935,7 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
   const loadMoreQueueTracks = useCallback(async () => {
     if (!isVibeRadioModeRef.current) return;
     if (loadMoreLockRef.current) return;
-    if (queueRef.current.length === 0 || queueRef.current.length >= 60) return;
+    if (queueRef.current.length === 0) return;
 
     const lastTrack = queueRef.current[queueRef.current.length - 1];
     if (!lastTrack?.id) return;
@@ -1847,19 +1944,38 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
     usePlayerStore.getState().setIsLoadingQueue(true);
 
     try {
-      const more = await fetchRelatedVibeQueue(lastTrack.id, lastTrack.title, lastTrack.artist);
-      if (more && more.length > 0) {
-        const existingIds = new Set(queueRef.current.map((q) => q.id));
-        const fresh = more.filter(
+      let more = await fetchRelatedVibeQueue(lastTrack.id, lastTrack.title, lastTrack.artist);
+      const existingIds = new Set(queueRef.current.map((q) => q.id));
+      let fresh = (more || []).filter(
+        (r) =>
+          !existingIds.has(r.id) &&
+          !queueRef.current.some((q) => isDuplicateSong(q.title, r.title))
+      );
+
+      if (fresh.length === 0) {
+        more = await fetchRelatedVibeQueue(lastTrack.id, lastTrack.title, lastTrack.artist, {
+          relaxCluster: true,
+        });
+        fresh = (more || []).filter(
           (r) =>
             !existingIds.has(r.id) &&
             !queueRef.current.some((q) => isDuplicateSong(q.title, r.title))
         );
-        if (fresh.length > 0) {
-          queueRef.current = [...queueRef.current, ...fresh].slice(0, 60);
-          setPlaybackQueue([...queueRef.current], queueIndexRef.current);
-          persistState();
+      }
+
+      if (fresh.length > 0) {
+        const MAX_QUEUE_WINDOW = 250;
+        let merged = [...queueRef.current, ...fresh];
+        if (merged.length > MAX_QUEUE_WINDOW && queueIndexRef.current > 30) {
+          const trimCount = Math.min(merged.length - MAX_QUEUE_WINDOW, queueIndexRef.current - 20);
+          if (trimCount > 0) {
+            merged = merged.slice(trimCount);
+            queueIndexRef.current = Math.max(0, queueIndexRef.current - trimCount);
+          }
         }
+        queueRef.current = merged;
+        setPlaybackQueue([...merged], queueIndexRef.current);
+        persistState();
       }
     } catch {
       // Ignore network errors on scroll load
@@ -1867,7 +1983,7 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
       usePlayerStore.getState().setIsLoadingQueue(false);
       setTimeout(() => {
         loadMoreLockRef.current = false;
-      }, 1500);
+      }, 1000);
     }
   }, [setPlaybackQueue, persistState]);
 

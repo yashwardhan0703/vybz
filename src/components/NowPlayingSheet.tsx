@@ -713,7 +713,7 @@ export default function NowPlayingSheet({
                 )}
 
                 {/* Infinite Scroll Bottom Loader Sentinel */}
-                {isVibeRadioMode && queueItems.length > 0 && queueItems.length < 60 && (
+                {isVibeRadioMode && queueItems.length > 0 && (
                   <li ref={queueSentinelRef} className="pt-2 pb-3 text-center">
                     {isLoadingQueue ? (
                       <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/25 bg-amber-400/10 px-3.5 py-1.5 text-xs font-medium text-amber-300">

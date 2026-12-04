@@ -458,7 +458,8 @@ export function isCandidateMatchingCluster(
 export async function fetchRelatedVibeQueue(
   videoId: string,
   title: string,
-  artist: string
+  artist: string,
+  options?: { relaxCluster?: boolean }
 ): Promise<QueueTrack[]> {
   const cluster = detectVibeCluster(title, artist);
   try {
@@ -468,21 +469,31 @@ export async function fetchRelatedVibeQueue(
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data.results) && data.results.length > 0) {
-        const queue: QueueTrack[] = [];
-        for (const item of data.results) {
-          if (item.id === videoId || isDuplicateSong(item.title, title)) continue;
-          if (!isCandidateMatchingCluster(item.title, item.artist, cluster)) continue;
-          if (queue.some((q) => q.id === item.id || isDuplicateSong(q.title, item.title))) continue;
-          queue.push({
-            id: item.id,
-            title: item.title,
-            artist: item.artist,
-            duration: item.duration,
-            thumbnail: item.thumbnail || `https://img.youtube.com/vi/${item.id}/mqdefault.jpg`,
-          });
+        const collectCandidates = (enforceCluster: boolean): QueueTrack[] => {
+          const queue: QueueTrack[] = [];
+          for (const item of data.results) {
+            if (item.id === videoId || isDuplicateSong(item.title, title)) continue;
+            if (enforceCluster && !isCandidateMatchingCluster(item.title, item.artist, cluster)) continue;
+            if (queue.some((q) => q.id === item.id || isDuplicateSong(q.title, item.title))) continue;
+            queue.push({
+              id: item.id,
+              title: item.title,
+              artist: item.artist,
+              duration: item.duration,
+              thumbnail: item.thumbnail || `https://img.youtube.com/vi/${item.id}/mqdefault.jpg`,
+            });
+          }
+          return queue;
+        };
+
+        const strictQueue = options?.relaxCluster ? [] : collectCandidates(true);
+        if (strictQueue.length > 0) {
+          return strictQueue.slice(0, 20);
         }
-        if (queue.length > 0) {
-          return queue.slice(0, 20);
+
+        const relaxedQueue = collectCandidates(false);
+        if (relaxedQueue.length > 0) {
+          return relaxedQueue.slice(0, 20);
         }
       }
     }
