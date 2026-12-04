@@ -374,7 +374,8 @@ export default function UniqueIndianPlayer({
   const [broken90sIds, setBroken90sIds] = useState<Set<string>>(() => new Set());
   const [brokenBhaktiIds, setBrokenBhaktiIds] = useState<Set<string>>(() => new Set());
 
-  // Snapshot suggestions once per session so playing/changing songs never jumps or reshuffles the carousel
+  // Snapshot Recent Songs & Suggestions once per session so playing/changing songs never jumps or reshuffles cards
+  const [recentSnapshot] = useState(() => recentHistory.slice(0, 10));
   const [personalizedSuggestions] = useState(() =>
     getPersonalizedSuggestions({
       recentHistory,
@@ -2077,7 +2078,7 @@ export default function UniqueIndianPlayer({
                 {/* ========================================================
                     RECENTLY PLAYED CAROUSEL (Jump Back In — up to 10 recent)
                    ======================================================== */}
-                {activeCategory === 'all' && recentHistory.length > 0 && (
+                {activeCategory === 'all' && recentSnapshot.length > 0 && (
                   <section className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className="min-w-0">
@@ -2116,7 +2117,7 @@ export default function UniqueIndianPlayer({
                       ref={recentScrollRef}
                       className="no-scrollbar flex gap-2.5 sm:gap-4 overflow-x-auto [touch-action:pan-x_pan-y] snap-x snap-proximity py-0.5"
                     >
-                      {recentHistory.slice(0, 10).map((track, idx) => {
+                      {recentSnapshot.map((track, idx) => {
                         const isCur = currentTrackId === track.id;
                         const { displayTitle, displaySubtitle } = parseTrackMetadata(
                           track.title,
@@ -2126,7 +2127,7 @@ export default function UniqueIndianPlayer({
                           <button
                             key={`recent-${track.id}-${idx}`}
                             type="button"
-                            onClick={() => handleTogglePlayStored(track, idx, recentHistory)}
+                            onClick={() => handleTogglePlayStored(track, idx, recentSnapshot)}
                             className={`group w-[136px] xs:w-[148px] sm:w-[168px] lg:w-[174px] shrink-0 snap-start rounded-2xl border p-2 sm:p-2.5 text-left transition-all cursor-pointer ${
                               isCur
                                 ? 'border-amber-400/50 bg-[#151d2e] shadow-lg shadow-amber-500/10'
