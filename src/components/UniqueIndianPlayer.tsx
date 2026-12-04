@@ -560,23 +560,6 @@ export default function UniqueIndianPlayer({
   const [artistTracksMap, setArtistTracksMap] = useState<Record<string, ArtistSong[]>>({});
   const [isSearchingArtist, setIsSearchingArtist] = useState<boolean>(false);
 
-  // Progressive 2-stage Discover Home mount: renders top 2 sections immediately with a round
-  // spinner below, then mounts lower carousels once initial frame/thumbnails settle (~260ms).
-  const [showLowerSections, setShowLowerSections] = useState<boolean>(false);
-  useEffect(() => {
-    let rafId = 0;
-    let timerId = 0;
-    rafId = window.requestAnimationFrame(() => {
-      timerId = window.setTimeout(() => {
-        setShowLowerSections(true);
-      }, 260);
-    });
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      if (timerId) window.clearTimeout(timerId);
-    };
-  }, []);
-
   // Progressive YouTube-style auto-scroll rendering for Popular Artists (infinite scroll with zero blank frames)
   const [artistDisplayLimit, setArtistDisplayLimit] = useState<number>(24);
   const artistSentinelRef = useRef<HTMLDivElement | null>(null);
@@ -1409,7 +1392,7 @@ export default function UniqueIndianPlayer({
         </header>
 
         {/* NATIVE WINDOW SCROLL DISCOVERY CONTENT (Zero-blank fling scrolling on Android WebView & Mobile) */}
-        <main ref={mainScrollRef} className="relative z-10 flex-1 min-w-0 overflow-x-clip px-3 sm:px-6 lg:px-8 pt-3 sm:pt-5 pb-36 md:pb-28">
+        <main ref={mainScrollRef} className="relative z-10 flex-1 min-w-0 overflow-x-hidden px-3 sm:px-6 lg:px-8 pt-3 sm:pt-5 pb-36 md:pb-28">
           <div className="mx-auto w-full min-w-0 max-w-[1440px] space-y-6 sm:space-y-8 pb-6">
             {/* ========================================================
                 ARTIST DETAIL VIEW
@@ -2288,7 +2271,7 @@ export default function UniqueIndianPlayer({
                                 handlePlayVibeStation(world, false);
                               }
                             }}
-                            className={`group relative overflow-hidden rounded-2xl sm:rounded-3xl border p-2.5 sm:p-4 flex flex-col justify-between transition-colors cursor-pointer active:scale-[0.99] ${
+                            className={`group relative transform-gpu overflow-hidden rounded-2xl sm:rounded-3xl border p-2.5 sm:p-4 flex flex-col justify-between transition-colors cursor-pointer active:scale-[0.99] ${
                               isCurrentWorld
                                 ? 'border-amber-400/60 bg-[#141b2a] shadow-xl shadow-amber-500/15 ring-1 ring-amber-400/30'
                                 : 'border-white/10 bg-[#0f1522] hover:border-amber-400/40 hover:bg-[#131b2a] shadow-md'
@@ -2402,23 +2385,10 @@ export default function UniqueIndianPlayer({
                   </section>
                 )}
 
-                {activeCategory === 'all' && !showLowerSections && (
-                  <div
-                    role="status"
-                    aria-label="Loading more music sections"
-                    className="flex flex-col items-center justify-center gap-2.5 py-10"
-                  >
-                    <div className="size-8 rounded-full border-[3px] border-amber-400/20 border-t-amber-400 animate-spin" />
-                    <span className="text-[11px] font-medium tracking-wide text-white/45">
-                      Loading more vibes...
-                    </span>
-                  </div>
-                )}
-
                 {/* ========================================================
                     RECENTLY PLAYED CAROUSEL (Recent Songs — up to 10 recent)
                    ======================================================== */}
-                {activeCategory === 'all' && showLowerSections && recentSnapshot.length > 0 && (
+                {activeCategory === 'all' && recentSnapshot.length > 0 && (
                   <section className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className="min-w-0">
@@ -2523,7 +2493,7 @@ export default function UniqueIndianPlayer({
                 {/* ========================================================
                     SECTION 1: TOP 25 TRENDING INDIAN SONGS
                    ======================================================== */}
-                {((activeCategory === 'all' && showLowerSections) || activeCategory === 'trending') && (
+                {(activeCategory === 'all' || activeCategory === 'trending') && (
                   <section className="space-y-4">
                     {/* Billboard Banner (Dedicated Top 25 Hits Tab) */}
                     {activeCategory === 'trending' && (
@@ -2716,7 +2686,7 @@ export default function UniqueIndianPlayer({
                                   <img
                                     src={song.thumbnail}
                                     alt={song.title}
-                                    loading="lazy"
+                                    loading={activeCategory === 'all' ? 'eager' : 'lazy'}
                                     decoding="async"
                                     onError={handleArtworkError}
                                     className="size-full object-cover"
@@ -2849,7 +2819,7 @@ export default function UniqueIndianPlayer({
                 {/* ========================================================
                     BEST OF 90s — PURE 1990–1999 NOSTALGIA CAROUSEL
                    ======================================================== */}
-                {activeCategory === 'all' && showLowerSections && visibleBest90s.length > 0 && (
+                {activeCategory === 'all' && visibleBest90s.length > 0 && (
                   <section className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className="min-w-0">
@@ -2985,7 +2955,7 @@ export default function UniqueIndianPlayer({
                 {/* ========================================================
                     BHAKTI & BHAJAN — STRICT DEVOTIONAL CAROUSEL & RADIO
                    ======================================================== */}
-                {activeCategory === 'all' && showLowerSections && visibleBhakti.length > 0 && (
+                {activeCategory === 'all' && visibleBhakti.length > 0 && (
                   <section className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className="min-w-0">
@@ -3121,7 +3091,7 @@ export default function UniqueIndianPlayer({
                 {/* ========================================================
                     SECTION 3: POPULAR ARTISTS
                    ======================================================== */}
-                {((activeCategory === 'all' && showLowerSections) || activeCategory === 'artists') && (
+                {(activeCategory === 'all' || activeCategory === 'artists') && (
                   <section className="space-y-4">
                     {activeCategory === 'artists' ? (
                       <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-amber-400/30 bg-gradient-to-r from-amber-500/15 via-[#0d131f] to-orange-500/10 p-4 sm:p-7 shadow-xl">
