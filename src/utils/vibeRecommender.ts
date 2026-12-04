@@ -537,7 +537,7 @@ export function getPersonalizedSuggestions(params: {
         matchedPrimarySeed = seed;
       }
       matches.forEach(pushUnique);
-      if (collected.length >= 24) break;
+      if (collected.length >= 32) break;
     }
 
     if (collected.length > 0 && matchedPrimarySeed) {
@@ -554,8 +554,8 @@ export function getPersonalizedSuggestions(params: {
     const chartIds = new Set(chartSource.map((t) => t.id));
     const stride = 7; // spread across Bollywood, Retro, Indie, Punjabi, Sufi, Lo-Fi
     const maxRounds = 3;
-    for (let round = 0; round < maxRounds && collected.length < 24; round++) {
-      for (let i = 0; i < ARTISTS_CATALOG.length && collected.length < 24; i++) {
+    for (let round = 0; round < maxRounds && collected.length < 32; round++) {
+      for (let i = 0; i < ARTISTS_CATALOG.length && collected.length < 32; i++) {
         const idx = (i * stride + offset * 3) % ARTISTS_CATALOG.length;
         const art = ARTISTS_CATALOG[idx];
         const track = art.topTracks?.[round % (art.topTracks?.length || 1)];
@@ -572,7 +572,7 @@ export function getPersonalizedSuggestions(params: {
   }
 
   // Supplement from Artists Catalog (if returning user needs more) then Top 25 as final fallback
-  if (collected.length < 24 && ARTISTS_CATALOG.length > 0) {
+  if (collected.length < 32 && ARTISTS_CATALOG.length > 0) {
     const aStart = (offset * 3) % ARTISTS_CATALOG.length;
     for (let i = 0; i < ARTISTS_CATALOG.length; i++) {
       const art = ARTISTS_CATALOG[(aStart + i) % ARTISTS_CATALOG.length];
@@ -586,11 +586,11 @@ export function getPersonalizedSuggestions(params: {
           duration: track.duration,
         });
       }
-      if (collected.length >= 24) break;
+      if (collected.length >= 32) break;
     }
   }
 
-  if (collected.length < 24 && chartSource.length > 0) {
+  if (collected.length < 32 && chartSource.length > 0) {
     const start = (offset * 5) % chartSource.length;
     for (let i = 0; i < chartSource.length; i++) {
       const t = chartSource[(start + i) % chartSource.length];
@@ -601,13 +601,13 @@ export function getPersonalizedSuggestions(params: {
         thumbnail: t.thumbnail || `https://img.youtube.com/vi/${t.id}/mqdefault.jpg`,
         duration: t.duration,
       });
-      if (collected.length >= 24) break;
+      if (collected.length >= 32) break;
     }
   }
 
   return {
     subtitle,
-    tracks: collected.slice(0, 24),
+    tracks: collected.slice(0, 32),
   };
 }
 
@@ -634,6 +634,15 @@ export const BEST_OF_90S_TRACKS: QueueTrack[] = [
   { id: 'WBzG-Mcn4Ko', title: 'Tumhari Nazron Mein Humne Dekha', artist: 'Kumar Sanu, Asha Bhosle', duration: '5:02', thumbnail: 'https://img.youtube.com/vi/WBzG-Mcn4Ko/mqdefault.jpg' },
   { id: 'sc4-3M_NVdA', title: 'Gori Teri Aankhen', artist: 'Lucky Ali, Kavita Krishnamurthy', duration: '4:45', thumbnail: 'https://img.youtube.com/vi/sc4-3M_NVdA/mqdefault.jpg' },
   { id: 'dbVYiSB58uo', title: 'Jab Haal E Dil Tumse Kehne Ko', artist: 'Alka Yagnik', duration: '6:16', thumbnail: 'https://img.youtube.com/vi/dbVYiSB58uo/mqdefault.jpg' },
+  { id: 'yl8_Iryb00w', title: 'Jab Koi Baat Bigad Jaye', artist: 'Kumar Sanu, Sadhana Sargam', thumbnail: 'https://img.youtube.com/vi/yl8_Iryb00w/mqdefault.jpg' },
+  { id: 'KC-DuX51NY0', title: 'Yeh Kaali Kaali Aankhen', artist: 'Kumar Sanu, Anu Malik', thumbnail: 'https://img.youtube.com/vi/KC-DuX51NY0/mqdefault.jpg' },
+  { id: 'fT4vP4PnLxg', title: 'Tu Cheez Badi Hai Mast Mast', artist: 'Udit Narayan, Kavita Krishnamurthy', thumbnail: 'https://img.youtube.com/vi/fT4vP4PnLxg/mqdefault.jpg' },
+  { id: 'OsBqRHx2JAA', title: 'Chhupana Bhi Nahi Aata', artist: 'Vinod Rathod', thumbnail: 'https://img.youtube.com/vi/OsBqRHx2JAA/mqdefault.jpg' },
+  { id: 'dWcvMmY6QDU', title: 'Aisi Deewangi Dekhi Nahi Kahi', artist: 'Alka Yagnik, Vinod Rathod', thumbnail: 'https://img.youtube.com/vi/dWcvMmY6QDU/mqdefault.jpg' },
+  { id: 'G_9i_8sx1EM', title: 'Kuchh Na Kaho', artist: 'Kumar Sanu', thumbnail: 'https://img.youtube.com/vi/G_9i_8sx1EM/mqdefault.jpg' },
+  { id: '4pNCnlN0fo4', title: 'Tu Mile Dil Khile', artist: 'Kumar Sanu, Alka Yagnik', thumbnail: 'https://img.youtube.com/vi/4pNCnlN0fo4/mqdefault.jpg' },
+  { id: 'Iw5xbunjgSg', title: 'Roja Jaaneman', artist: 'Hariharan, S.P. Balasubrahmanyam', thumbnail: 'https://img.youtube.com/vi/Iw5xbunjgSg/mqdefault.jpg' },
+  { id: 'PUO7_Gi6ipg', title: 'Baazigar O Baazigar', artist: 'Kumar Sanu, Alka Yagnik', thumbnail: 'https://img.youtube.com/vi/PUO7_Gi6ipg/mqdefault.jpg' },
 ];
 
 /**
