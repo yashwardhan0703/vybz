@@ -20,6 +20,7 @@ import ShareModal from './components/ShareModal';
 import SharedPlaylistModal from './components/SharedPlaylistModal';
 import DedicatedVibeModal from './components/DedicatedVibeModal';
 import UpdateNotification from './components/UpdateNotification';
+import InstagramBrowserBanner from './components/InstagramBrowserBanner';
 import SmartApkPrompt from './components/SmartApkPrompt';
 import VersionManager from './components/VersionManager';
 import { decodeSharedPlaylist, decodeDedicatedVibe, type DedicatedVibePayload } from './utils/mediaHelpers';
@@ -210,6 +211,7 @@ function AppLayout() {
       {/* ========================================================
           PRIMARY CONTENT AREA (Never overlapped by player)
          ======================================================== */}
+      <InstagramBrowserBanner />
       <div
         className={
           isStudio
@@ -379,7 +381,7 @@ function AppLayout() {
       {/* Persistent YouTube mount placed in active viewport layer for continuous background auto-play */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed bottom-0 right-0 z-0 h-[200px] w-[200px] opacity-[0.01] overflow-hidden"
+        className="pointer-events-none fixed bottom-0 right-0 z-0 h-[200px] w-[200px] opacity-[0.05] overflow-hidden"
       >
         <div ref={playerContainerRef} className="size-full" />
       </div>
