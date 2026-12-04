@@ -231,6 +231,10 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
 
   const ensureSilentAudio = useCallback(() => {
     if (typeof window === 'undefined') return;
+    // Instagram / Facebook in-app WebViews enforce single active audio focus; playing /silent.wav
+    // steals focus from the YouTube iframe and causes immediate PAUSED loops.
+    const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
+    if (/Instagram|FBAN|FBAV/i.test(ua) && !ua.includes('VybZApp')) return;
     try {
       if (!silentAudioRef.current) {
         const existing = document.getElementById('vybz-ios-audio-anchor') as HTMLAudioElement | null;

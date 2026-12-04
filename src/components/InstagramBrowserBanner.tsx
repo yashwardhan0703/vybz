@@ -50,11 +50,11 @@ export default function InstagramBrowserBanner() {
     >
       <div className="min-w-0 flex-1">
         {isIOS ? (
-          <p className="truncate text-[11px] font-medium text-amber-200">
+          <p className="text-[11px] leading-snug font-medium text-amber-200">
             🎧 Smooth playback ke liye: <span className="font-bold text-white">⋯ → Open in Safari</span>
           </p>
         ) : (
-          <p className="truncate text-[11px] font-medium text-amber-200">
+          <p className="text-[11px] leading-snug font-medium text-amber-200">
             🎧 Smooth playback &amp; App ke liye <span className="font-bold text-white">Chrome</span> me kholein{' '}
             <span className="text-white/55">(⋮ → Open in Browser)</span>
           </p>
