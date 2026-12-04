@@ -121,34 +121,7 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
   const verifiedTrackIdsRef = useRef<Set<string>>(new Set());
   const autoAdvancedTrackRef = useRef<string>('');
   const loadingWatchdogRef = useRef<number | null>(null);
-  const igUnlockTimerRef = useRef<number | null>(null);
   const wasPlayingBeforeHideRef = useRef<boolean>(false);
-
-  const scheduleLoadingWatchdog = useCallback(() => {
-    if (loadingWatchdogRef.current) window.clearTimeout(loadingWatchdogRef.current);
-    if (igUnlockTimerRef.current) window.clearTimeout(igUnlockTimerRef.current);
-
-    loadingWatchdogRef.current = window.setTimeout(() => {
-      usePlayerStore.getState().setIsLoading(false);
-    }, 8000);
-
-    // Only inside Instagram / Facebook in-app browsers: if playback is stuck in UNSTARTED (-1)
-    // or CUED (5) after 2s (not actively buffering), clear the spinner so 1 tap plays instantly.
-    const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
-    const isMetaInApp = /Instagram|FBAN|FBAV/i.test(ua) && !ua.includes('VybZApp');
-    if (isMetaInApp) {
-      igUnlockTimerRef.current = window.setTimeout(() => {
-        try {
-          const st = playerRef.current?.getPlayerState?.();
-          if (st === undefined || st === -1 || st === 5) {
-            usePlayerStore.getState().setIsLoading(false);
-          }
-        } catch {
-          usePlayerStore.getState().setIsLoading(false);
-        }
-      }, 2000);
-    }
-  }, []);
   const currentWorldRef = useRef(usePlayerStore.getState().currentWorld);
   const repeatModeRef = useRef(usePlayerStore.getState().repeatMode);
   const isShuffleRef = useRef(usePlayerStore.getState().isShuffle);
@@ -231,10 +204,6 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
 
   const ensureSilentAudio = useCallback(() => {
     if (typeof window === 'undefined') return;
-    // Instagram / Facebook in-app WebViews enforce single active audio focus; playing /silent.wav
-    // steals focus from the YouTube iframe and causes immediate PAUSED loops.
-    const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
-    if (/Instagram|FBAN|FBAV/i.test(ua) && !ua.includes('VybZApp')) return;
     try {
       if (!silentAudioRef.current) {
         const existing = document.getElementById('vybz-ios-audio-anchor') as HTMLAudioElement | null;
@@ -960,10 +929,6 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
                 window.clearTimeout(loadingWatchdogRef.current);
                 loadingWatchdogRef.current = null;
               }
-              if (igUnlockTimerRef.current) {
-                window.clearTimeout(igUnlockTimerRef.current);
-                igUnlockTimerRef.current = null;
-              }
               setIsPlaying(true);
               setIsLoading(false);
               userIntentPlayingRef.current = true;
@@ -1268,7 +1233,10 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
     wasPlayingBeforeHideRef.current = true;
     ensureSilentAudio();
     setIsLoading(true);
-    scheduleLoadingWatchdog();
+    if (loadingWatchdogRef.current) window.clearTimeout(loadingWatchdogRef.current);
+    loadingWatchdogRef.current = window.setTimeout(() => {
+      setIsLoading(false);
+    }, 8000);
     const p = playerRef.current;
     if (!p) return;
 
@@ -1354,7 +1322,10 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
         world_id: currentWorldRef.current?.id || '',
       });
 
-      scheduleLoadingWatchdog();
+      if (loadingWatchdogRef.current) window.clearTimeout(loadingWatchdogRef.current);
+      loadingWatchdogRef.current = window.setTimeout(() => {
+        setIsLoading(false);
+      }, 8000);
 
       if (!p) {
         setIsLoading(true);
