@@ -137,7 +137,6 @@ export default function BottomPlayer({
       ? formatTime(sleepRemainingSec)
       : null;
 
-  const touchStartYRef = useRef<number | null>(null);
   const themeColor = viewMode === 'studio' ? '#f59e0b' : currentWorld.themeColor || '#fbbf24';
 
   // Global desktop keyboard shortcuts
@@ -226,21 +225,10 @@ export default function BottomPlayer({
       className="relative z-40 shrink-0 border-t border-white/10 bg-[#090d14] select-none"
     >
       {/* ========================================================
-          MOBILE COMPACT MINI-PLAYER (< 768px) — Tap or swipe up to expand
+          MOBILE COMPACT MINI-PLAYER (< 768px) — Tap artwork/title or ^ to expand
          ======================================================== */}
       <div
         className={`md:hidden relative ${viewMode === 'vibe' ? 'pb-[max(0.75rem,env(safe-area-inset-bottom))]' : ''}`}
-        onTouchStart={(e) => {
-          touchStartYRef.current = e.touches[0].clientY;
-        }}
-        onTouchEnd={(e) => {
-          if (touchStartYRef.current === null) return;
-          const dy = e.changedTouches[0].clientY - touchStartYRef.current;
-          touchStartYRef.current = null;
-          if (dy < -40) {
-            setNowPlayingOpen(true);
-          }
-        }}
       >
         {/* Top thin progress track */}
         <MiniProgressStrip themeColor={themeColor} />
