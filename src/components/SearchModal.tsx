@@ -380,10 +380,10 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
       <div
         role="dialog"
         aria-label="VybZ Music & Lyrics Search"
-        className="fixed inset-0 sm:inset-auto sm:top-16 sm:left-1/2 sm:-translate-x-1/2 z-50 w-full sm:w-[94vw] max-w-2xl flex flex-col h-[100dvh] sm:h-auto sm:max-h-[78dvh] overflow-hidden rounded-none sm:rounded-3xl border-0 sm:border sm:border-white/15 bg-[#090d16] shadow-[0_30px_90px_rgba(0,0,0,0.98)]"
+        className="fixed inset-0 sm:inset-auto sm:top-16 sm:left-1/2 sm:-translate-x-1/2 z-50 w-full max-w-full sm:w-[94vw] sm:max-w-2xl flex flex-col h-[100dvh] sm:h-auto sm:max-h-[78dvh] overflow-hidden rounded-none sm:rounded-3xl border-0 sm:border sm:border-white/15 bg-[#090d16] shadow-[0_30px_90px_rgba(0,0,0,0.98)]"
       >
         {/* Top Search Input Header */}
-        <div className="flex items-center gap-2 border-b border-white/10 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2.5 sm:px-5 sm:py-3.5 shrink-0">
+        <div className="flex w-full min-w-0 items-center gap-2 border-b border-white/10 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2.5 sm:px-5 sm:py-3.5 shrink-0">
           <button
             type="button"
             onClick={closeSearch}
@@ -393,11 +393,12 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
             <ArrowLeft size={19} />
           </button>
 
-          <div className="flex flex-1 items-center gap-2.5 rounded-full border border-white/10 bg-[#101624] px-3.5 py-2 focus-within:border-amber-400/55 focus-within:bg-[#131b2c] transition-colors">
+          <div className="flex flex-1 min-w-0 items-center gap-2 rounded-full border border-white/10 bg-[#101624] px-3 py-2 sm:px-3.5 focus-within:border-amber-400/55 focus-within:bg-[#131b2c] transition-colors">
             <Search size={16} className="shrink-0 text-amber-400" />
             <input
               ref={inputRef}
               type="text"
+              size={1}
               inputMode="search"
               enterKeyHint="search"
               autoComplete="off"
@@ -406,8 +407,8 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
               value={query}
               onChange={handleInputChange}
               onKeyDown={handleKeyDown}
-              placeholder="Search songs, artists, or 90s hits..."
-              className="flex-1 min-w-0 bg-transparent font-sans text-[16px] sm:text-sm text-white placeholder-white/40 outline-none focus:outline-none focus-visible:outline-none"
+              placeholder="Search songs, artists, 90s..."
+              className="w-full flex-1 min-w-0 bg-transparent font-sans text-[16px] sm:text-sm text-white placeholder-white/40 outline-none focus:outline-none focus-visible:outline-none"
             />
             {isLoading && (
               <Loader2 size={15} className="shrink-0 animate-spin text-amber-400" />
@@ -440,7 +441,7 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
 
         {/* Recent Search History + Trending + Quick Moods (shown when query is empty) */}
         {!query && (
-          <div className="flex-1 min-h-0 p-4 sm:p-5 overflow-y-auto space-y-5">
+          <div className="flex-1 min-h-0 min-w-0 p-3.5 sm:p-5 overflow-y-auto overflow-x-hidden space-y-5">
             {searchHistory.length > 0 && (
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2.5">
@@ -591,7 +592,7 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
 
         {/* Search Results List */}
         {query && (
-          <div className="flex-1 min-h-0 overflow-y-auto p-1.5 sm:p-3 divide-y divide-white/5">
+          <div className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden p-1.5 sm:p-3 divide-y divide-white/5">
             {apiOffline && (
               <div className="mb-2 rounded-xl border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-[0.7rem] text-amber-200/90">
                 Live search unreachable — showing cached library &amp; Top 25 matches.
