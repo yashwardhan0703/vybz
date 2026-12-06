@@ -301,6 +301,7 @@ export default function UniqueIndianPlayer({
     setWorld,
     syncWorldOnly,
     top25Tracks,
+    dailyTop25Tracks,
     isTop25Refreshing,
     refreshLiveTop25,
   } = usePlayerStore(
@@ -325,6 +326,7 @@ export default function UniqueIndianPlayer({
       setWorld: s.setWorld,
       syncWorldOnly: s.syncWorldOnly,
       top25Tracks: s.top25Tracks,
+      dailyTop25Tracks: s.dailyTop25Tracks,
       isTop25Refreshing: s.isTop25Refreshing,
       refreshLiveTop25: s.refreshLiveTop25,
     }))
@@ -367,6 +369,7 @@ export default function UniqueIndianPlayer({
 
   const mainScrollRef = useRef<HTMLElement | null>(null);
   const recentScrollRef = useRef<HTMLDivElement | null>(null);
+  const dailyScrollRef = useRef<HTMLDivElement | null>(null);
   const suggestionsScrollRef = useRef<HTMLDivElement | null>(null);
   const best90sScrollRef = useRef<HTMLDivElement | null>(null);
   const bhaktiScrollRef = useRef<HTMLDivElement | null>(null);
@@ -912,14 +915,18 @@ export default function UniqueIndianPlayer({
   };
 
   // Toggle Play / Pause trending song (with continuous Top 25 queue)
-  const handleTogglePlayTrending = (track: TrendingTrack, index?: number) => {
+  const handleTogglePlayTrending = (
+    track: TrendingTrack,
+    index?: number,
+    sourceList: TrendingTrack[] = top25Tracks
+  ) => {
     if (!track) return;
     if (currentTrackId === track.id) {
       if (isPlaying) onPause();
       else onPlay();
       return;
     }
-    const trendingQueue: QueueTrack[] = top25Tracks.map((t) => ({
+    const trendingQueue: QueueTrack[] = sourceList.map((t) => ({
       id: t.id,
       title: `${t.title} (${t.movie})`,
       artist: t.singers,
@@ -927,7 +934,7 @@ export default function UniqueIndianPlayer({
       duration: t.duration,
     }));
     const trackIdx =
-      index !== undefined ? index : top25Tracks.findIndex((t) => t.id === track.id);
+      index !== undefined ? index : sourceList.findIndex((t) => t.id === track.id);
     onPlayCustomVideoId(
       track.id,
       `${track.title} (${track.movie})`,
@@ -2212,6 +2219,116 @@ export default function UniqueIndianPlayer({
                 )}
 
                 {/* ========================================================
+                    TODAY'S TOP HITS — DAILY INDIA VIRAL HORIZONTAL CAROUSEL
+                   ======================================================== */}
+                {activeCategory === 'all' && dailyTop25Tracks.length > 0 && (
+                  <section className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <TrendingUp size={15} className="text-amber-400 shrink-0" />
+                          <h2 className="text-base sm:text-xl font-bold text-white truncate">
+                            Today&apos;s Top Hits
+                          </h2>
+                        </div>
+                        <p className="text-[0.68rem] sm:text-xs text-white/50 truncate mt-0.5">
+                          Updated daily • Aaj ke sabse fast-rising Indian songs
+                        </p>
+                      </div>
+
+                      <div className="hidden sm:flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => scrollCarousel(dailyScrollRef.current, 'left')}
+                          aria-label="Scroll Today's Top Hits left"
+                          className="grid size-8 place-items-center rounded-full border border-white/10 bg-[#0e1420] text-white/70 hover:border-amber-400/40 hover:text-amber-300 active:scale-95 transition-all cursor-pointer"
+                        >
+                          <ChevronLeft size={16} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => scrollCarousel(dailyScrollRef.current, 'right')}
+                          aria-label="Scroll Today's Top Hits right"
+                          className="grid size-8 place-items-center rounded-full border border-white/10 bg-[#0e1420] text-white/70 hover:border-amber-400/40 hover:text-amber-300 active:scale-95 transition-all cursor-pointer"
+                        >
+                          <ChevronRight size={16} />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div
+                      ref={dailyScrollRef}
+                      className="no-scrollbar flex gap-2.5 sm:gap-4 overflow-x-auto [touch-action:pan-x_pan-y] snap-x snap-proximity py-0.5"
+                    >
+                      {dailyTop25Tracks.map((song, idx) => {
+                        const isCur = currentTrackId === song.id;
+                        return (
+                          <button
+                            key={`daily-hit-${song.id}-${idx}`}
+                            type="button"
+                            onClick={() => handleTogglePlayTrending(song, idx, dailyTop25Tracks)}
+                            className={`group w-[136px] xs:w-[148px] sm:w-[168px] lg:w-[174px] shrink-0 snap-start rounded-2xl border p-2 sm:p-2.5 text-left transition-all cursor-pointer ${
+                              isCur
+                                ? 'border-amber-400/50 bg-[#151d2e] shadow-lg shadow-amber-500/10'
+                                : 'border-white/[0.07] bg-[#0c111c]/90 hover:border-amber-400/35 hover:bg-[#121929]'
+                            }`}
+                          >
+                            <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-black/50 shadow-md">
+                              <img
+                                src={song.thumbnail}
+                                alt={song.title}
+                                loading={idx < 4 ? 'eager' : 'lazy'}
+                                decoding="async"
+                                onError={handleArtworkError}
+                                className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+                              />
+                              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
+                              <span
+                                className={`absolute top-2 left-2 rounded-md px-1.5 py-0.5 font-mono text-[10px] font-extrabold shadow ${
+                                  idx < 3
+                                    ? 'bg-amber-400 text-black'
+                                    : 'bg-black/70 text-amber-300 border border-white/10'
+                                }`}
+                              >
+                                #{idx + 1}
+                              </span>
+                              <span
+                                className={`absolute bottom-2 right-2 grid size-9 place-items-center rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-black shadow-lg transition-all duration-200 ${
+                                  isCur
+                                    ? 'opacity-100 translate-y-0'
+                                    : 'opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0'
+                                }`}
+                              >
+                                {isCur && isPlaying ? (
+                                  <Pause size={15} fill="black" />
+                                ) : (
+                                  <Play size={15} fill="black" className="ml-0.5" />
+                                )}
+                              </span>
+                            </div>
+
+                            <p
+                              translate="no"
+                              className={`notranslate mt-2.5 truncate text-xs sm:text-[13px] font-bold leading-snug ${
+                                isCur ? 'text-amber-300' : 'text-white group-hover:text-amber-200'
+                              }`}
+                            >
+                              {song.title}
+                            </p>
+                            <p
+                              translate="no"
+                              className="notranslate mt-0.5 truncate text-[11px] text-white/55"
+                            >
+                              {song.singers}
+                            </p>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
+                )}
+
+                {/* ========================================================
                     MOOD & VIBE STATIONS (Signature VybZ Soundscapes)
                    ======================================================== */}
                 {(activeCategory === 'all' || activeCategory === 'vibes') && (
@@ -2382,111 +2499,6 @@ export default function UniqueIndianPlayer({
                         </button>
                       </div>
                     )}
-                  </section>
-                )}
-
-                {/* ========================================================
-                    RECENTLY PLAYED CAROUSEL (Recent Songs — up to 10 recent)
-                   ======================================================== */}
-                {activeCategory === 'all' && recentSnapshot.length > 0 && (
-                  <section className="space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <Clock size={15} className="text-amber-400 shrink-0" />
-                          <h2 className="text-base sm:text-xl font-bold text-white truncate">
-                            Recent Songs
-                          </h2>
-                        </div>
-                        <p className="text-[0.68rem] sm:text-xs text-white/50 truncate mt-0.5">
-                          Recently played tracks • Tap to resume
-                        </p>
-                      </div>
-
-                      <div className="hidden sm:flex items-center gap-1.5 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => scrollCarousel(recentScrollRef.current, 'left')}
-                          aria-label="Scroll recent tracks left"
-                          className="grid size-8 place-items-center rounded-full border border-white/10 bg-[#0e1420] text-white/70 hover:border-amber-400/40 hover:text-amber-300 active:scale-95 transition-all cursor-pointer"
-                        >
-                          <ChevronLeft size={16} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => scrollCarousel(recentScrollRef.current, 'right')}
-                          aria-label="Scroll recent tracks right"
-                          className="grid size-8 place-items-center rounded-full border border-white/10 bg-[#0e1420] text-white/70 hover:border-amber-400/40 hover:text-amber-300 active:scale-95 transition-all cursor-pointer"
-                        >
-                          <ChevronRight size={16} />
-                        </button>
-                      </div>
-                    </div>
-
-                    <div
-                      ref={recentScrollRef}
-                      className="no-scrollbar flex gap-2.5 sm:gap-4 overflow-x-auto [touch-action:pan-x_pan-y] snap-x snap-proximity py-0.5"
-                    >
-                      {recentSnapshot.map((track, idx) => {
-                        const isCur = currentTrackId === track.id;
-                        const { displayTitle, displaySubtitle } = parseTrackMetadata(
-                          track.title,
-                          track.artist
-                        );
-                        return (
-                          <button
-                            key={`recent-${track.id}-${idx}`}
-                            type="button"
-                            onClick={() => handleTogglePlayStored(track, idx, recentSnapshot)}
-                            className={`group w-[136px] xs:w-[148px] sm:w-[168px] lg:w-[174px] shrink-0 snap-start rounded-2xl border p-2 sm:p-2.5 text-left transition-all cursor-pointer ${
-                              isCur
-                                ? 'border-amber-400/50 bg-[#151d2e] shadow-lg shadow-amber-500/10'
-                                : 'border-white/[0.07] bg-[#0c111c]/90 hover:border-amber-400/35 hover:bg-[#121929]'
-                            }`}
-                          >
-                            <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-black/50 shadow-md">
-                              <img
-                                src={track.thumbnail}
-                                alt={displayTitle}
-                                loading={idx < 4 ? 'eager' : 'lazy'}
-                                decoding="async"
-                                onError={handleArtworkError}
-                                className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
-                              />
-                              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
-                              <span
-                                className={`absolute bottom-2 right-2 grid size-9 place-items-center rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-black shadow-lg transition-all duration-200 ${
-                                  isCur
-                                    ? 'opacity-100 translate-y-0'
-                                    : 'opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0'
-                                }`}
-                              >
-                                {isCur && isPlaying ? (
-                                  <Pause size={15} fill="black" />
-                                ) : (
-                                  <Play size={15} fill="black" className="ml-0.5" />
-                                )}
-                              </span>
-                            </div>
-
-                            <p
-                              translate="no"
-                              className={`notranslate mt-2.5 truncate text-xs sm:text-[13px] font-bold leading-snug ${
-                                isCur ? 'text-amber-300' : 'text-white group-hover:text-amber-200'
-                              }`}
-                            >
-                              {displayTitle}
-                            </p>
-                            <p
-                              translate="no"
-                              className="notranslate mt-0.5 truncate text-[11px] text-white/55"
-                            >
-                              {displaySubtitle}
-                            </p>
-                          </button>
-                        );
-                      })}
-                    </div>
                   </section>
                 )}
 
@@ -2816,6 +2828,111 @@ export default function UniqueIndianPlayer({
                 {/* ========================================================
                     SECTION 2: POPULAR INDIAN ARTISTS
                    ======================================================== */}
+                {/* ========================================================
+                    RECENTLY PLAYED CAROUSEL (Recent Songs — up to 20 recent)
+                   ======================================================== */}
+                {activeCategory === 'all' && recentSnapshot.length > 0 && (
+                  <section className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <Clock size={15} className="text-amber-400 shrink-0" />
+                          <h2 className="text-base sm:text-xl font-bold text-white truncate">
+                            Recent Songs
+                          </h2>
+                        </div>
+                        <p className="text-[0.68rem] sm:text-xs text-white/50 truncate mt-0.5">
+                          Recently played tracks • Tap to resume
+                        </p>
+                      </div>
+
+                      <div className="hidden sm:flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => scrollCarousel(recentScrollRef.current, 'left')}
+                          aria-label="Scroll recent tracks left"
+                          className="grid size-8 place-items-center rounded-full border border-white/10 bg-[#0e1420] text-white/70 hover:border-amber-400/40 hover:text-amber-300 active:scale-95 transition-all cursor-pointer"
+                        >
+                          <ChevronLeft size={16} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => scrollCarousel(recentScrollRef.current, 'right')}
+                          aria-label="Scroll recent tracks right"
+                          className="grid size-8 place-items-center rounded-full border border-white/10 bg-[#0e1420] text-white/70 hover:border-amber-400/40 hover:text-amber-300 active:scale-95 transition-all cursor-pointer"
+                        >
+                          <ChevronRight size={16} />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div
+                      ref={recentScrollRef}
+                      className="no-scrollbar flex gap-2.5 sm:gap-4 overflow-x-auto [touch-action:pan-x_pan-y] snap-x snap-proximity py-0.5"
+                    >
+                      {recentSnapshot.map((track, idx) => {
+                        const isCur = currentTrackId === track.id;
+                        const { displayTitle, displaySubtitle } = parseTrackMetadata(
+                          track.title,
+                          track.artist
+                        );
+                        return (
+                          <button
+                            key={`recent-${track.id}-${idx}`}
+                            type="button"
+                            onClick={() => handleTogglePlayStored(track, idx, recentSnapshot)}
+                            className={`group w-[136px] xs:w-[148px] sm:w-[168px] lg:w-[174px] shrink-0 snap-start rounded-2xl border p-2 sm:p-2.5 text-left transition-all cursor-pointer ${
+                              isCur
+                                ? 'border-amber-400/50 bg-[#151d2e] shadow-lg shadow-amber-500/10'
+                                : 'border-white/[0.07] bg-[#0c111c]/90 hover:border-amber-400/35 hover:bg-[#121929]'
+                            }`}
+                          >
+                            <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-black/50 shadow-md">
+                              <img
+                                src={track.thumbnail}
+                                alt={displayTitle}
+                                loading={idx < 4 ? 'eager' : 'lazy'}
+                                decoding="async"
+                                onError={handleArtworkError}
+                                className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+                              />
+                              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
+                              <span
+                                className={`absolute bottom-2 right-2 grid size-9 place-items-center rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-black shadow-lg transition-all duration-200 ${
+                                  isCur
+                                    ? 'opacity-100 translate-y-0'
+                                    : 'opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0'
+                                }`}
+                              >
+                                {isCur && isPlaying ? (
+                                  <Pause size={15} fill="black" />
+                                ) : (
+                                  <Play size={15} fill="black" className="ml-0.5" />
+                                )}
+                              </span>
+                            </div>
+
+                            <p
+                              translate="no"
+                              className={`notranslate mt-2.5 truncate text-xs sm:text-[13px] font-bold leading-snug ${
+                                isCur ? 'text-amber-300' : 'text-white group-hover:text-amber-200'
+                              }`}
+                            >
+                              {displayTitle}
+                            </p>
+                            <p
+                              translate="no"
+                              className="notranslate mt-0.5 truncate text-[11px] text-white/55"
+                            >
+                              {displaySubtitle}
+                            </p>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
+                )}
+
                 {/* ========================================================
                     BEST OF 90s — PURE 1990–1999 NOSTALGIA CAROUSEL
                    ======================================================== */}

@@ -35,8 +35,9 @@ interface PlayerState {
   isLoadingQueue: boolean;
   isVibeRadioMode: boolean;
 
-  // Live Top 25 India Chart
+  // Live Top 25 India Charts (Weekly + Daily)
   top25Tracks: TrendingTrack[];
+  dailyTop25Tracks: TrendingTrack[];
   top25LastUpdated: number | null;
   isTop25Refreshing: boolean;
   refreshLiveTop25: (force?: boolean) => Promise<void>;
@@ -148,14 +149,15 @@ interface PlayerState {
 }
 
 const TOP25_CACHE_KEY = 'vybz_live_top25_v1';
+const DAILY_TOP25_CACHE_KEY = 'vybz_live_daily_top25_v1';
 const TOP25_TTL_MS = 30 * 60 * 1000;
 
-function getCachedTop25(): { tracks: TrendingTrack[]; updatedAt: number | null } {
+function getCachedChart(key: string): { tracks: TrendingTrack[]; updatedAt: number | null } {
   if (typeof window === 'undefined') {
     return { tracks: TOP_25_TRENDING_INDIAN, updatedAt: null };
   }
   try {
-    const raw = localStorage.getItem(TOP25_CACHE_KEY);
+    const raw = localStorage.getItem(key);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed?.results) && parsed.results.length >= 10) {
@@ -166,7 +168,8 @@ function getCachedTop25(): { tracks: TrendingTrack[]; updatedAt: number | null }
   return { tracks: TOP_25_TRENDING_INDIAN, updatedAt: null };
 }
 
-const initialTop25 = getCachedTop25();
+const initialTop25 = getCachedChart(TOP25_CACHE_KEY);
+const initialDailyTop25 = getCachedChart(DAILY_TOP25_CACHE_KEY);
 
 const persistedState = typeof window !== 'undefined' ? getStoredPlaybackState() : null;
 const initialWorld =
@@ -204,6 +207,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   isVibeRadioMode: false,
 
   top25Tracks: initialTop25.tracks,
+  dailyTop25Tracks: initialDailyTop25.tracks,
   top25LastUpdated: initialTop25.updatedAt,
   isTop25Refreshing: false,
 
@@ -226,8 +230,8 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       }
       if (res.ok) {
         const data = await res.json();
+        const updatedAt = data.updatedAt || Date.now();
         if (Array.isArray(data?.results) && data.results.length >= 10) {
-          const updatedAt = data.updatedAt || Date.now();
           set({
             top25Tracks: data.results,
             top25LastUpdated: updatedAt,
@@ -236,6 +240,15 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
             localStorage.setItem(
               TOP25_CACHE_KEY,
               JSON.stringify({ results: data.results, updatedAt })
+            );
+          } catch {}
+        }
+        if (Array.isArray(data?.dailyResults) && data.dailyResults.length >= 10) {
+          set({ dailyTop25Tracks: data.dailyResults });
+          try {
+            localStorage.setItem(
+              DAILY_TOP25_CACHE_KEY,
+              JSON.stringify({ results: data.dailyResults, updatedAt })
             );
           } catch {}
         }
