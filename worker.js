@@ -727,7 +727,7 @@ export default {
       return new Response(JSON.stringify({
         latestVersion: '3.5.2',
         versionCode: 22,
-        webBuildId: '1796579207019',
+        webBuildId: '1796666485075',
         minVersion: '2.9.0',
         apkUrl: 'https://vybzmusic.online/vybz.apk',
         title: 'VybZ v3.5.2 Clean Master Release, Live Web Sync & Daily Vibes 🚀',
@@ -746,9 +746,16 @@ export default {
       });
     }
 
-    // 0. Live YouTube Music India Top 25 Chart Endpoint
+    // 0. Live YouTube Music India Top 25 Chart Endpoint (Edge-cached for 1 hour)
     if (url.pathname === '/api/top25') {
       try {
+        const cache = typeof caches !== 'undefined' ? caches.default : null;
+        const cacheKey = new Request('https://vybzmusic.online/api/top25?v=2');
+        if (cache) {
+          const cachedRes = await cache.match(cacheKey);
+          if (cachedRes) return cachedRes;
+        }
+
         const chart = await fetchLiveIndiaTop25();
         if (!chart) {
           return new Response(JSON.stringify({ error: 'Unable to fetch live India chart' }), {
@@ -759,13 +766,17 @@ export default {
             },
           });
         }
-        return new Response(JSON.stringify(chart), {
+        const response = new Response(JSON.stringify(chart), {
           headers: {
             'Content-Type': 'application/json',
             'Access-Control-Allow-Origin': '*',
-            'Cache-Control': 'public, max-age=1800',
+            'Cache-Control': 'public, max-age=3600',
           },
         });
+        if (cache && ctx?.waitUntil) {
+          ctx.waitUntil(cache.put(cacheKey, response.clone()));
+        }
+        return response;
       } catch (err) {
         return new Response(JSON.stringify({ error: String(err) }), {
           status: 500,

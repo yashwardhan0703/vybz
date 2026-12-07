@@ -1,5 +1,6 @@
 const WEEKLY_INDIA_CHART_ID = 'VLPL4fGSI1pDJn40WjZ6utkIuj2rNg-7iGsq'; // Top 100 Music Videos India (Weekly)
 const DAILY_INDIA_CHART_ID = 'VLPL4fGSI1pDJn5oibdgJt8Hy0-dr2B7kSs2'; // Daily Top Music Videos - India
+const WEEKLY_HINDI_CHART_ID = 'VLPL4fGSI1pDJn5RgLW0Sb_zECecWdH_4zOX'; // Top Weekly Videos Hindi
 
 function extractMovieAndTitle(rawTitle) {
   let title = rawTitle.trim();
@@ -21,7 +22,16 @@ function assignRankTag(rank) {
   return '🎵 Trending India';
 }
 
-async function fetchChartPlaylist(browseId) {
+function normalizeTitleKey(title) {
+  return (title || '')
+    .toLowerCase()
+    .replace(/\s*[([].*?[)\]]\s*/g, ' ')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+async function fetchChartPlaylist(browseId, maxCandidates = 50) {
   try {
     const res = await fetch('https://music.youtube.com/youtubei/v1/browse', {
       method: 'POST',
@@ -59,7 +69,7 @@ async function fetchChartPlaylist(browseId) {
     const seenTitles = new Set();
 
     for (const item of items) {
-      if (results.length >= 25) break;
+      if (results.length >= maxCandidates) break;
       const r = item?.musicResponsiveListItemRenderer;
       if (!r) continue;
 
@@ -94,19 +104,16 @@ async function fetchChartPlaylist(browseId) {
       }
 
       const { title, movie } = extractMovieAndTitle(rawTitle);
-      const norm = title.toLowerCase().replace(/\s*\(.*?\)\s*/g, '').trim();
+      const norm = normalizeTitleKey(title);
       if (!norm || seenTitles.has(norm)) continue;
       seenTitles.add(norm);
 
-      const rank = results.length + 1;
       results.push({
-        rank,
         id,
         title,
         movie,
         singers,
         duration,
-        tag: assignRankTag(rank),
         thumbnail: `https://img.youtube.com/vi/${id}/mqdefault.jpg`,
       });
     }
@@ -118,23 +125,106 @@ async function fetchChartPlaylist(browseId) {
 }
 
 /**
- * Fetches live Weekly Top 25 & Daily Top 25 Indian songs from YouTube Music's official India charts.
+ * Verifies via YouTube oEmbed that a track is public, embeddable (not copyright/Error-101/150 blocked),
+ * and has a valid thumbnail URL.
+ */
+async function isEmbeddableWithArtwork(videoId) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3500);
+  try {
+    const res = await fetch(
+      `https://www.youtube.com/oembed?url=${encodeURIComponent(
+        `https://www.youtube.com/watch?v=${videoId}`
+      )}&format=json`,
+      { signal: controller.signal }
+    );
+    if (!res.ok) return false;
+    const data = await res.json();
+    return Boolean(data && data.html && data.thumbnail_url);
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function filterPlayableTracks(candidates, limit = 25) {
+  if (!Array.isArray(candidates) || candidates.length === 0) return [];
+  const batch = candidates.slice(0, Math.min(candidates.length, 42));
+  const checks = await Promise.allSettled(
+    batch.map((track) => isEmbeddableWithArtwork(track.id))
+  );
+  const verified = [];
+  for (let i = 0; i < batch.length; i++) {
+    const ok = checks[i]?.status === 'fulfilled' && checks[i].value === true;
+    if (ok) {
+      verified.push(batch[i]);
+      if (verified.length >= limit) break;
+    }
+  }
+  return verified.map((t, idx) => ({
+    ...t,
+    rank: idx + 1,
+    tag: assignRankTag(idx + 1),
+  }));
+}
+
+/**
+ * Fetches live Daily Top 25 ("Today's Top Hits") and non-overlapping Weekly Top 25 ("Top 25 Trending Hits"),
+ * filtering out copyright/embed-blocked tracks via YouTube oEmbed.
  */
 export async function fetchLiveIndiaTop25() {
-  const [weeklySettled, dailySettled] = await Promise.allSettled([
-    fetchChartPlaylist(WEEKLY_INDIA_CHART_ID),
-    fetchChartPlaylist(DAILY_INDIA_CHART_ID),
+  const [dailySettled, weeklySettled, hindiSettled] = await Promise.allSettled([
+    fetchChartPlaylist(DAILY_INDIA_CHART_ID, 40),
+    fetchChartPlaylist(WEEKLY_INDIA_CHART_ID, 70),
+    fetchChartPlaylist(WEEKLY_HINDI_CHART_ID, 40),
   ]);
 
-  const weekly = weeklySettled.status === 'fulfilled' ? weeklySettled.value : null;
-  const daily = dailySettled.status === 'fulfilled' ? dailySettled.value : null;
+  const dailyRaw = dailySettled.status === 'fulfilled' ? dailySettled.value : null;
+  const weeklyRaw = weeklySettled.status === 'fulfilled' ? weeklySettled.value : null;
+  const hindiRaw = hindiSettled.status === 'fulfilled' ? hindiSettled.value : null;
 
-  if (!weekly && !daily) return null;
+  if (!dailyRaw && !weeklyRaw && !hindiRaw) return null;
+
+  // 1. Verify Daily Top 25 ("Today's Top Hits")
+  const dailySource = dailyRaw || weeklyRaw || hindiRaw;
+  const dailyResults = await filterPlayableTracks(dailySource, 25);
+
+  const dailyIds = new Set(dailyResults.map((t) => t.id));
+  const dailyNormTitles = new Set(dailyResults.map((t) => normalizeTitleKey(t.title)));
+
+  // 2. Build non-overlapping Weekly/Hindi candidates for "Top 25 Trending Hits" (0% overlap)
+  const weeklyPool = [...(weeklyRaw || []), ...(hindiRaw || [])];
+  const seenPoolIds = new Set();
+  const seenPoolTitles = new Set();
+  const uniqueWeeklyCandidates = [];
+
+  for (const item of weeklyPool) {
+    const norm = normalizeTitleKey(item.title);
+    if (
+      dailyIds.has(item.id) ||
+      dailyNormTitles.has(norm) ||
+      seenPoolIds.has(item.id) ||
+      seenPoolTitles.has(norm)
+    ) {
+      continue;
+    }
+    seenPoolIds.add(item.id);
+    seenPoolTitles.add(norm);
+    uniqueWeeklyCandidates.push(item);
+  }
+
+  let weeklyResults = await filterPlayableTracks(uniqueWeeklyCandidates, 25);
+  if (weeklyResults.length < 10 && weeklyRaw) {
+    weeklyResults = await filterPlayableTracks(weeklyRaw, 25);
+  }
+
+  if (dailyResults.length < 10 && weeklyResults.length < 10) return null;
 
   return {
-    results: weekly || daily,
-    dailyResults: daily || weekly,
-    source: 'VybZ India Charts',
+    results: weeklyResults.length >= 10 ? weeklyResults : dailyResults,
+    dailyResults: dailyResults.length >= 10 ? dailyResults : weeklyResults,
+    source: 'VybZ India Charts (Embed Verified)',
     updatedAt: Date.now(),
   };
 }

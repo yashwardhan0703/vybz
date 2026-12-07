@@ -1,12 +1,17 @@
 import type React from 'react';
 
-/** Offline-safe inline SVG fallback artwork that never triggers network retries. */
+/** Offline-safe inline SVG music artwork fallback that never triggers network retries. */
 export const SAFE_ARTWORK_FALLBACK =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%23111827'/%3E%3Ccircle cx='60' cy='46' r='22' fill='%23f59e0b' opacity='0.85'/%3E%3Cpath d='M24 106 A36 36 0 0 1 96 106 Z' fill='%23f59e0b' opacity='0.55'/%3E%3C/svg%3E";
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='16' fill='%23111827'/%3E%3Ccircle cx='60' cy='60' r='36' fill='%23f59e0b' opacity='0.14'/%3E%3Cpath d='M74 34v36.5a11.5 11.5 0 1 1-7-10.6V45l-20 5.5v25a11.5 11.5 0 1 1-7-10.6V43l34-9Z' fill='%23fbbf24'/%3E%3C/svg%3E";
 
-/** Safe image error handler preventing infinite fallback loops. */
+/** Safe image error handler: retries hqdefault once for YouTube thumbs, then uses clean SVG artwork. */
 export function handleArtworkError(e: React.SyntheticEvent<HTMLImageElement>) {
   const el = e.currentTarget;
+  if (el.src.includes('mqdefault.jpg') && !el.dataset.hqTried) {
+    el.dataset.hqTried = '1';
+    el.src = el.src.replace('mqdefault.jpg', 'hqdefault.jpg');
+    return;
+  }
   el.onerror = null;
   el.src = SAFE_ARTWORK_FALLBACK;
 }

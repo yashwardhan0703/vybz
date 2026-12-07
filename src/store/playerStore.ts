@@ -148,8 +148,8 @@ interface PlayerState {
   closeAll: () => void;
 }
 
-const TOP25_CACHE_KEY = 'vybz_live_top25_v1';
-const DAILY_TOP25_CACHE_KEY = 'vybz_live_daily_top25_v1';
+const TOP25_CACHE_KEY = 'vybz_live_top25_v2';
+const DAILY_TOP25_CACHE_KEY = 'vybz_live_daily_top25_v2';
 const TOP25_TTL_MS = 30 * 60 * 1000;
 
 function getCachedChart(key: string): { tracks: TrendingTrack[]; updatedAt: number | null } {
