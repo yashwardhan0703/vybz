@@ -682,7 +682,7 @@ function extractDurationFromLockup(vm) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     // -1. Dedicated APK Download Endpoint (Supports https://vybzmusic.online/vybz.apk, /vybz-v2.9.3.apk, etc.)
@@ -727,7 +727,7 @@ export default {
       return new Response(JSON.stringify({
         latestVersion: '3.5.2',
         versionCode: 22,
-        webBuildId: '1796666485075',
+        webBuildId: '1796667308978',
         minVersion: '2.9.0',
         apkUrl: 'https://vybzmusic.online/vybz.apk',
         title: 'VybZ v3.5.2 Clean Master Release, Live Web Sync & Daily Vibes 🚀',
@@ -746,17 +746,19 @@ export default {
       });
     }
 
-    // 0. Live YouTube Music India Top 25 Chart Endpoint (Edge-cached for 1 hour)
+    // 0. Live YouTube Music India Top 25 Chart Endpoint (Edge-cached for 1 hour per mode)
     if (url.pathname === '/api/top25') {
       try {
+        const rawMode = url.searchParams.get('mode') || 'all';
+        const mode = rawMode === 'daily' || rawMode === 'weekly' ? rawMode : 'all';
         const cache = typeof caches !== 'undefined' ? caches.default : null;
-        const cacheKey = new Request('https://vybzmusic.online/api/top25?v=2');
+        const cacheKey = new Request(`https://vybzmusic.online/api/top25?v=3&mode=${mode}`);
         if (cache) {
           const cachedRes = await cache.match(cacheKey);
           if (cachedRes) return cachedRes;
         }
 
-        const chart = await fetchLiveIndiaTop25();
+        const chart = await fetchLiveIndiaTop25(mode);
         if (!chart) {
           return new Response(JSON.stringify({ error: 'Unable to fetch live India chart' }), {
             status: 502,

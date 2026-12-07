@@ -223,35 +223,50 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     }
 
     set({ isTop25Refreshing: true });
-    try {
-      let res = await fetch('/api/top25');
+    const fetchChartMode = async (mode: 'daily' | 'weekly') => {
+      let res = await fetch(`/api/top25?mode=${mode}`);
       if (!res.ok) {
-        res = await fetch('https://vybzmusic.online/api/top25');
+        res = await fetch(`https://vybzmusic.online/api/top25?mode=${mode}`);
       }
-      if (res.ok) {
-        const data = await res.json();
-        const updatedAt = data.updatedAt || Date.now();
-        if (Array.isArray(data?.results) && data.results.length >= 10) {
-          set({
-            top25Tracks: data.results,
-            top25LastUpdated: updatedAt,
-          });
-          try {
-            localStorage.setItem(
-              TOP25_CACHE_KEY,
-              JSON.stringify({ results: data.results, updatedAt })
-            );
-          } catch {}
-        }
-        if (Array.isArray(data?.dailyResults) && data.dailyResults.length >= 10) {
-          set({ dailyTop25Tracks: data.dailyResults });
-          try {
-            localStorage.setItem(
-              DAILY_TOP25_CACHE_KEY,
-              JSON.stringify({ results: data.dailyResults, updatedAt })
-            );
-          } catch {}
-        }
+      if (!res.ok) return null;
+      return res.json();
+    };
+
+    try {
+      const [weeklySettled, dailySettled] = await Promise.allSettled([
+        fetchChartMode('weekly'),
+        fetchChartMode('daily'),
+      ]);
+
+      const weeklyData = weeklySettled.status === 'fulfilled' ? weeklySettled.value : null;
+      const dailyData = dailySettled.status === 'fulfilled' ? dailySettled.value : null;
+      const now = Date.now();
+
+      if (Array.isArray(weeklyData?.results) && weeklyData.results.length >= 10) {
+        const updatedAt = weeklyData.updatedAt || now;
+        set({
+          top25Tracks: weeklyData.results,
+          top25LastUpdated: updatedAt,
+        });
+        try {
+          localStorage.setItem(
+            TOP25_CACHE_KEY,
+            JSON.stringify({ results: weeklyData.results, updatedAt })
+          );
+        } catch {}
+      }
+      if (Array.isArray(dailyData?.dailyResults) && dailyData.dailyResults.length >= 10) {
+        const updatedAt = dailyData.updatedAt || now;
+        set({
+          dailyTop25Tracks: dailyData.dailyResults,
+          top25LastUpdated: updatedAt,
+        });
+        try {
+          localStorage.setItem(
+            DAILY_TOP25_CACHE_KEY,
+            JSON.stringify({ results: dailyData.dailyResults, updatedAt })
+          );
+        } catch {}
       }
     } catch {
       // Keep fallback or cached chart cleanly when offline

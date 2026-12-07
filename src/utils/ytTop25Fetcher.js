@@ -148,9 +148,9 @@ async function isEmbeddableWithArtwork(videoId) {
   }
 }
 
-async function filterPlayableTracks(candidates, limit = 25) {
+async function filterPlayableTracks(candidates, limit = 25, maxBatch = 32) {
   if (!Array.isArray(candidates) || candidates.length === 0) return [];
-  const batch = candidates.slice(0, Math.min(candidates.length, 42));
+  const batch = candidates.slice(0, Math.min(candidates.length, maxBatch));
   const checks = await Promise.allSettled(
     batch.map((track) => isEmbeddableWithArtwork(track.id))
   );
@@ -169,31 +169,12 @@ async function filterPlayableTracks(candidates, limit = 25) {
   }));
 }
 
-/**
- * Fetches live Daily Top 25 ("Today's Top Hits") and non-overlapping Weekly Top 25 ("Top 25 Trending Hits"),
- * filtering out copyright/embed-blocked tracks via YouTube oEmbed.
- */
-export async function fetchLiveIndiaTop25() {
-  const [dailySettled, weeklySettled, hindiSettled] = await Promise.allSettled([
-    fetchChartPlaylist(DAILY_INDIA_CHART_ID, 40),
-    fetchChartPlaylist(WEEKLY_INDIA_CHART_ID, 70),
-    fetchChartPlaylist(WEEKLY_HINDI_CHART_ID, 40),
-  ]);
+function buildNonOverlappingWeeklyPool(dailyRaw, weeklyRaw, hindiRaw) {
+  const dailyIds = new Set((dailyRaw || []).slice(0, 30).map((t) => t.id));
+  const dailyNormTitles = new Set(
+    (dailyRaw || []).slice(0, 30).map((t) => normalizeTitleKey(t.title))
+  );
 
-  const dailyRaw = dailySettled.status === 'fulfilled' ? dailySettled.value : null;
-  const weeklyRaw = weeklySettled.status === 'fulfilled' ? weeklySettled.value : null;
-  const hindiRaw = hindiSettled.status === 'fulfilled' ? hindiSettled.value : null;
-
-  if (!dailyRaw && !weeklyRaw && !hindiRaw) return null;
-
-  // 1. Verify Daily Top 25 ("Today's Top Hits")
-  const dailySource = dailyRaw || weeklyRaw || hindiRaw;
-  const dailyResults = await filterPlayableTracks(dailySource, 25);
-
-  const dailyIds = new Set(dailyResults.map((t) => t.id));
-  const dailyNormTitles = new Set(dailyResults.map((t) => normalizeTitleKey(t.title)));
-
-  // 2. Build non-overlapping Weekly/Hindi candidates for "Top 25 Trending Hits" (0% overlap)
   const weeklyPool = [...(weeklyRaw || []), ...(hindiRaw || [])];
   const seenPoolIds = new Set();
   const seenPoolTitles = new Set();
@@ -213,17 +194,75 @@ export async function fetchLiveIndiaTop25() {
     seenPoolTitles.add(norm);
     uniqueWeeklyCandidates.push(item);
   }
+  return uniqueWeeklyCandidates;
+}
 
-  let weeklyResults = await filterPlayableTracks(uniqueWeeklyCandidates, 25);
-  if (weeklyResults.length < 10 && weeklyRaw) {
-    weeklyResults = await filterPlayableTracks(weeklyRaw, 25);
+/**
+ * Fetches live Daily Top 25 ("Today's Top Hits") and non-overlapping Weekly Top 25 ("Top 25 Trending Hits"),
+ * staying safely under Cloudflare's 50-subrequest limit per Worker invocation.
+ */
+export async function fetchLiveIndiaTop25(mode = 'all') {
+  if (mode === 'daily') {
+    const dailyRaw =
+      (await fetchChartPlaylist(DAILY_INDIA_CHART_ID, 35)) ||
+      (await fetchChartPlaylist(WEEKLY_INDIA_CHART_ID, 35));
+    if (!dailyRaw) return null;
+    const dailyResults = await filterPlayableTracks(dailyRaw, 25, 32);
+    if (dailyResults.length < 10) return null;
+    return {
+      dailyResults,
+      source: 'VybZ Daily India Chart (Embed Verified)',
+      updatedAt: Date.now(),
+    };
   }
 
-  if (dailyResults.length < 10 && weeklyResults.length < 10) return null;
+  if (mode === 'weekly') {
+    const [dailySettled, weeklySettled, hindiSettled] = await Promise.allSettled([
+      fetchChartPlaylist(DAILY_INDIA_CHART_ID, 30),
+      fetchChartPlaylist(WEEKLY_INDIA_CHART_ID, 60),
+      fetchChartPlaylist(WEEKLY_HINDI_CHART_ID, 35),
+    ]);
+
+    const dailyRaw = dailySettled.status === 'fulfilled' ? dailySettled.value : null;
+    const weeklyRaw = weeklySettled.status === 'fulfilled' ? weeklySettled.value : null;
+    const hindiRaw = hindiSettled.status === 'fulfilled' ? hindiSettled.value : null;
+    if (!weeklyRaw && !hindiRaw) return null;
+
+    const uniqueCandidates = buildNonOverlappingWeeklyPool(dailyRaw, weeklyRaw, hindiRaw);
+    let results = await filterPlayableTracks(uniqueCandidates, 25, 32);
+    if (results.length < 10 && weeklyRaw) {
+      results = await filterPlayableTracks(weeklyRaw, 25, 32);
+    }
+    if (results.length < 10) return null;
+
+    return {
+      results,
+      source: 'VybZ Weekly India Chart (Embed Verified)',
+      updatedAt: Date.now(),
+    };
+  }
+
+  // Backward-compatible 'all' mode (keeps total subrequests <= 44 for older APK clients)
+  const [dailySettled, weeklySettled] = await Promise.allSettled([
+    fetchChartPlaylist(DAILY_INDIA_CHART_ID, 25),
+    fetchChartPlaylist(WEEKLY_INDIA_CHART_ID, 50),
+  ]);
+  const dailyRaw = dailySettled.status === 'fulfilled' ? dailySettled.value : null;
+  const weeklyRaw = weeklySettled.status === 'fulfilled' ? weeklySettled.value : null;
+  if (!dailyRaw && !weeklyRaw) return null;
+
+  const dailyResults = await filterPlayableTracks(dailyRaw || weeklyRaw, 20, 21);
+  const uniqueCandidates = buildNonOverlappingWeeklyPool(dailyResults, weeklyRaw, null);
+  let results = await filterPlayableTracks(uniqueCandidates, 20, 21);
+  if (results.length < 10 && weeklyRaw) {
+    results = await filterPlayableTracks(weeklyRaw, 20, 21);
+  }
+
+  if (dailyResults.length < 10 && results.length < 10) return null;
 
   return {
-    results: weeklyResults.length >= 10 ? weeklyResults : dailyResults,
-    dailyResults: dailyResults.length >= 10 ? dailyResults : weeklyResults,
+    results: results.length >= 10 ? results : dailyResults,
+    dailyResults: dailyResults.length >= 10 ? dailyResults : results,
     source: 'VybZ India Charts (Embed Verified)',
     updatedAt: Date.now(),
   };
