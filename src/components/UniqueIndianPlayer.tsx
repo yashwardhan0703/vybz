@@ -61,6 +61,7 @@ import {
   navigateTo,
   parseRoute,
   WORLD_ID_TO_SLUG,
+  MOOD_ID_TO_SLUG,
   findWorldBySlug,
 } from '../utils/navigation';
 import AmbientMixer from './AmbientMixer';
@@ -291,6 +292,7 @@ export default function UniqueIndianPlayer({
     toggleLike,
     userPlaylists,
     createPlaylist,
+    importLibraryBackup,
     deletePlaylist,
     addToPlaylist,
     removeFromPlaylist,
@@ -317,6 +319,7 @@ export default function UniqueIndianPlayer({
       toggleLike: s.toggleLike,
       userPlaylists: s.userPlaylists,
       createPlaylist: s.createPlaylist,
+      importLibraryBackup: s.importLibraryBackup,
       deletePlaylist: s.deletePlaylist,
       addToPlaylist: s.addToPlaylist,
       removeFromPlaylist: s.removeFromPlaylist,
@@ -395,6 +398,66 @@ export default function UniqueIndianPlayer({
   );
 
   const [selectedMoodPill, setSelectedMoodPill] = useState<HomeMoodPillId>('all');
+  const moodTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const backupInputRef = useRef<HTMLInputElement | null>(null);
+  const [backupStatusMsg, setBackupStatusMsg] = useState<string | null>(null);
+
+  const selectMoodAndSyncUrl = (moodId: HomeMoodPillId) => {
+    setSelectedMoodPill(moodId);
+    suggestionsScrollRef.current?.scrollTo({ left: 0, behavior: 'smooth' });
+    if (moodId === 'all') {
+      navigateTo('/');
+    } else {
+      const slug = MOOD_ID_TO_SLUG[moodId];
+      if (slug) navigateTo(`/moods/${slug}`);
+    }
+  };
+
+  const handleExportLibraryBackup = () => {
+    try {
+      const payload = {
+        app: 'VybZ Music',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        likedSongs,
+        userPlaylists,
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `vybz-library-backup-${dateStr}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setBackupStatusMsg(`Backup saved (${likedSongs.length} liked, ${userPlaylists.length} playlists)`);
+      setTimeout(() => setBackupStatusMsg(null), 4000);
+    } catch {
+      setBackupStatusMsg('Unable to export backup');
+      setTimeout(() => setBackupStatusMsg(null), 3500);
+    }
+  };
+
+  const handleImportLibraryBackup = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || '{}'));
+        const { addedLikes, addedPlaylists } = importLibraryBackup(parsed);
+        setBackupStatusMsg(`Imported ${addedLikes} liked songs & ${addedPlaylists} playlists`);
+        setTimeout(() => setBackupStatusMsg(null), 4500);
+      } catch {
+        setBackupStatusMsg('Invalid backup JSON file');
+        setTimeout(() => setBackupStatusMsg(null), 3500);
+      }
+    };
+    reader.readAsText(file);
+  };
   const activeMoodMeta = useMemo(
     () => HOME_MOOD_PILLS.find((m) => m.id === selectedMoodPill) || HOME_MOOD_PILLS[0],
     [selectedMoodPill]
@@ -729,6 +792,9 @@ export default function UniqueIndianPlayer({
         setSelectedVibeWorld(targetWorld);
       }
     }
+    if (route.moodId) {
+      setSelectedMoodPill(route.moodId as HomeMoodPillId);
+    }
     if (route.artistId) {
       const targetArtist = ARTISTS_CATALOG.find((a) => a.id === route.artistId) || null;
       if (targetArtist) {
@@ -753,7 +819,10 @@ export default function UniqueIndianPlayer({
         setLegalModalTab(null);
       }
       const route = parseRoute();
-      if (route.artistId) {
+      if (route.moodId) {
+      setSelectedMoodPill(route.moodId as HomeMoodPillId);
+    }
+    if (route.artistId) {
         const nextArtist = ARTISTS_CATALOG.find((a) => a.id === route.artistId) || null;
         setSelectedArtist((prev) => (prev?.id === nextArtist?.id ? prev : nextArtist));
         setArtistPage(1);
@@ -763,6 +832,11 @@ export default function UniqueIndianPlayer({
       }
       if (route.category && route.category !== 'download') {
         setActiveCategory(route.category);
+      }
+      if (route.moodId) {
+        setSelectedMoodPill(route.moodId as HomeMoodPillId);
+      } else if (route.category === 'all') {
+        setSelectedMoodPill('all');
       }
       if (route.vibeSlug) {
         const targetWorld = findWorldBySlug(route.vibeSlug) || (route.worldId ? WORLDS.find((w) => w.id === route.worldId) : null) || null;
@@ -2104,21 +2178,38 @@ export default function UniqueIndianPlayer({
                   <div
                     role="tablist"
                     aria-label="Mood & Vibe Filters"
+                    onKeyDown={(e) => {
+                      const idx = HOME_MOOD_PILLS.findIndex((p) => p.id === selectedMoodPill);
+                      if (idx === -1) return;
+                      let nextIdx = -1;
+                      if (e.key === 'ArrowRight') nextIdx = (idx + 1) % HOME_MOOD_PILLS.length;
+                      else if (e.key === 'ArrowLeft')
+                        nextIdx = (idx - 1 + HOME_MOOD_PILLS.length) % HOME_MOOD_PILLS.length;
+                      else if (e.key === 'Home') nextIdx = 0;
+                      else if (e.key === 'End') nextIdx = HOME_MOOD_PILLS.length - 1;
+                      if (nextIdx !== -1) {
+                        e.preventDefault();
+                        const nextPill = HOME_MOOD_PILLS[nextIdx];
+                        selectMoodAndSyncUrl(nextPill.id);
+                        moodTabRefs.current[nextIdx]?.focus();
+                      }
+                    }}
                     className="no-scrollbar flex items-center gap-2.5 overflow-x-auto [touch-action:pan-x_pan-y] pb-1.5"
                   >
-                    {HOME_MOOD_PILLS.map((pill) => {
+                    {HOME_MOOD_PILLS.map((pill, pillIdx) => {
                       const isActive = selectedMoodPill === pill.id;
                       return (
                         <button
                           key={pill.id}
+                          ref={(el) => {
+                            moodTabRefs.current[pillIdx] = el;
+                          }}
                           type="button"
                           role="tab"
                           aria-selected={isActive}
-                          onClick={() => {
-                            setSelectedMoodPill(pill.id);
-                            suggestionsScrollRef.current?.scrollTo({ left: 0, behavior: 'smooth' });
-                          }}
-                          className={`inline-flex shrink-0 items-center justify-center rounded-full border px-4 py-2 sm:px-5 sm:py-2.5 text-[13px] sm:text-sm font-semibold tracking-wide transition-all cursor-pointer active:scale-95 ${
+                          tabIndex={isActive ? 0 : -1}
+                          onClick={() => selectMoodAndSyncUrl(pill.id)}
+                          className={`inline-flex shrink-0 items-center justify-center rounded-full border px-4 py-2 sm:px-5 sm:py-2.5 text-[13px] sm:text-sm font-semibold tracking-wide transition-all cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                             isActive
                               ? 'border-amber-400 bg-amber-400 text-black shadow-md shadow-amber-500/20'
                               : 'border-white/12 bg-[#111826] text-white/85 hover:border-amber-400/45 hover:bg-[#172133] hover:text-white'
@@ -3455,17 +3546,50 @@ export default function UniqueIndianPlayer({
                       <div>
                         <h2 className="text-xl sm:text-2xl font-bold text-white">My Playlists</h2>
                         <p className="text-xs text-white/50 mt-0.5">
-                          Saved locally in your browser cache
+                          Saved locally on this device • Export JSON anytime so you never lose your library
                         </p>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => setIsCreatingNewPl(true)}
-                        className="self-start xs:self-auto flex items-center gap-1.5 rounded-full bg-amber-400 px-4 py-2 text-xs font-bold text-black shadow hover:scale-105 active:scale-95 transition-transform"
-                      >
-                        <Plus size={15} /> Create Playlist
-                      </button>
+                      <div className="flex flex-wrap items-center gap-2 self-start xs:self-auto">
+                        <input
+                          ref={backupInputRef}
+                          type="file"
+                          accept="application/json,.json"
+                          onChange={handleImportLibraryBackup}
+                          className="hidden"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleExportLibraryBackup}
+                          title="Download Playlists & Liked Songs as JSON backup"
+                          className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white/85 hover:border-amber-400/40 hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
+                        >
+                          <Download size={14} className="text-amber-400" />
+                          <span>Export Backup</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => backupInputRef.current?.click()}
+                          title="Restore Playlists & Liked Songs from JSON backup"
+                          className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white/85 hover:border-amber-400/40 hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
+                        >
+                          <Plus size={14} className="text-amber-400" />
+                          <span>Import Backup</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setIsCreatingNewPl(true)}
+                          className="flex items-center gap-1.5 rounded-full bg-amber-400 px-4 py-2 text-xs font-bold text-black shadow hover:scale-105 active:scale-95 transition-transform cursor-pointer"
+                        >
+                          <Plus size={15} /> Create Playlist
+                        </button>
+                      </div>
                     </div>
+
+                    {backupStatusMsg && (
+                      <div className="rounded-xl border border-amber-400/30 bg-amber-400/10 px-3.5 py-2 text-xs font-medium text-amber-300">
+                        {backupStatusMsg}
+                      </div>
+                    )}
 
                     {isCreatingNewPl && (
                       <form

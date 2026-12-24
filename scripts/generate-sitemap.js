@@ -104,8 +104,20 @@ let xml = `<?xml version="1.0" encoding="UTF-8"?>
     <priority>0.7</priority>
   </url>
 
-  <!-- Curated Mood & Vibe Stations (Auto-synced from worlds.ts) -->
+  <!-- Dedicated Mood Filter Pages -->
 `;
+
+const MOOD_SLUGS = ['romance', 'heartbreak', 'lofi', 'long-drive', 'ghazal', 'party', 'attitude', '90s', 'sufi', 'bhakti'];
+for (const slug of MOOD_SLUGS) {
+  xml += `  <url>
+    <loc>https://vybzmusic.online/moods/${slug}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>\n`;
+}
+
+xml += `\n  <!-- Curated Mood & Vibe Stations (Auto-synced from worlds.ts) -->\n`;
 
 for (const w of worlds) {
   xml += `  <url>

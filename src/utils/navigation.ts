@@ -8,10 +8,77 @@ export interface RouteMeta {
   artistId?: string;
   vibeSlug?: string;
   worldId?: string;
+  moodId?: string;
   playlistId?: string;
   title: string;
   description: string;
 }
+
+export const MOOD_SLUG_TO_ID: Record<string, { id: string; title: string; desc: string }> = {
+  romance: {
+    id: 'romance',
+    title: 'Romantic Bollywood Songs – Ad-Free Love Mix | VybZ Music',
+    desc: 'Stream curated romantic Hindi & Bollywood love songs online free without ads or login on VybZ Music.',
+  },
+  heartbreak: {
+    id: 'heartbreak',
+    title: 'Heartbreak & Sad Hindi Songs – Emotional Mix | VybZ Music',
+    desc: 'Listen to soulful Bollywood heartbreak and sad Hindi songs without ads or party interruptions on VybZ Music.',
+  },
+  lofi: {
+    id: 'lofi',
+    title: 'Hindi Lo-Fi & Chill – Late Night Acoustic Mix | VybZ Music',
+    desc: 'Relax with Indian indie, acoustic sukoon & Hindi Lo-Fi chill tracks online free without login.',
+  },
+  'long-drive': {
+    id: 'long_drive',
+    title: 'Long Drive & Safar Hindi Songs – Road Trip Mix | VybZ Music',
+    desc: 'Best Bollywood highway, road trip & safar songs for your long drive — 100% ad-free on VybZ Music.',
+  },
+  ghazal: {
+    id: 'ghazal',
+    title: 'Ghazal & Mehfil – Jagjit Singh & Timeless Ghazals | VybZ Music',
+    desc: 'Stream classic Jagjit Singh, Pankaj Udhas & soulful timeless ghazals online free without ads.',
+  },
+  party: {
+    id: 'party',
+    title: 'Bollywood Party & Desi Dance Beats | VybZ Music',
+    desc: 'High-energy Bollywood party anthems, club hits & Punjabi dance bangers — zero ads on VybZ Music.',
+  },
+  attitude: {
+    id: 'attitude',
+    title: 'Punjabi Swag, Attitude & Workout Mix | VybZ Music',
+    desc: 'Sidhu Moose Wala, Karan Aujla, Shubh & high-energy attitude/gym tracks ad-free on VybZ Music.',
+  },
+  '90s': {
+    id: 'retro_90s',
+    title: 'Best of 90s Bollywood Songs – Kumar Sanu & Udit Narayan | VybZ Music',
+    desc: 'Nostalgic 90s Hindi evergreen classics by Kumar Sanu, Udit Narayan & Alka Yagnik free without ads.',
+  },
+  sufi: {
+    id: 'sufi',
+    title: 'Sufi & Roohani Soul – Qawwali & A.R. Rahman Hits | VybZ Music',
+    desc: 'Spiritual Sufi, Nusrat Fateh Ali Khan, Rahat & A.R. Rahman masterpieces ad-free on VybZ Music.',
+  },
+  bhakti: {
+    id: 'bhakti',
+    title: 'Bhakti & Bhajan – Hanuman Chalisa, Aarti & Mantras | VybZ Music',
+    desc: 'Pure devotional Hindi bhajans, Hanuman Chalisa, Shiv Tandav & morning aartis ad-free without login.',
+  },
+};
+
+export const MOOD_ID_TO_SLUG: Record<string, string> = {
+  romance: 'romance',
+  heartbreak: 'heartbreak',
+  lofi: 'lofi',
+  long_drive: 'long-drive',
+  ghazal: 'ghazal',
+  party: 'party',
+  attitude: 'attitude',
+  retro_90s: '90s',
+  sufi: 'sufi',
+  bhakti: 'bhakti',
+};
 
 /**
  * Known curated station metadata overrides (for rich description text)
@@ -204,6 +271,20 @@ export function parseRoute(pathname = window.location.pathname, hash = window.lo
       title: `${formatted} Radio – Curated Indian Vibe Station | VybZ Music`,
       description: `Listen to ${formatted} vibe radio station on VybZ Music. 100% ad-free with zero buffer.`,
     };
+  }
+
+  // 3b. Dedicated Mood Filter route (/moods/:slug)
+  if (cleanPath.startsWith('/moods/')) {
+    const slug = (cleanPath.split('/')[2] || '').toLowerCase();
+    const moodMeta = MOOD_SLUG_TO_ID[slug];
+    if (moodMeta) {
+      return {
+        category: 'all',
+        moodId: moodMeta.id,
+        title: moodMeta.title,
+        description: moodMeta.desc,
+      };
+    }
   }
 
   // 4. Artists index

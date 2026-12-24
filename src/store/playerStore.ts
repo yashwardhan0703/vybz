@@ -119,6 +119,10 @@ interface PlayerState {
   toggleLike: (track: StoredTrack) => void;
   createPlaylist: (name: string, description?: string) => void;
   saveImportedPlaylist: (name: string, tracks: StoredTrack[]) => UserPlaylist;
+  importLibraryBackup: (data: {
+    likedSongs?: StoredTrack[];
+    userPlaylists?: UserPlaylist[];
+  }) => { addedLikes: number; addedPlaylists: number };
   deletePlaylist: (playlistId: string) => void;
   addToPlaylist: (playlistId: string, track: StoredTrack) => void;
   removeFromPlaylist: (playlistId: string, trackId: string) => void;
@@ -417,6 +421,43 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     saveStoredUserPlaylists(updated);
     set({ userPlaylists: updated });
     return newPlaylist;
+  },
+
+  importLibraryBackup: (data) => {
+    const existingLikes = get().likedSongs;
+    const likeIds = new Set(existingLikes.map((s) => s.id));
+    const incomingLikes = Array.isArray(data?.likedSongs)
+      ? data.likedSongs.filter((s) => s && typeof s.id === 'string' && s.id.length > 0 && !likeIds.has(s.id))
+      : [];
+    const mergedLikes = [...incomingLikes, ...existingLikes];
+    if (incomingLikes.length > 0) {
+      saveStoredLikedSongs(mergedLikes);
+    }
+
+    const existingPlaylists = get().userPlaylists;
+    const existingPlNames = new Set(existingPlaylists.map((p) => p.name.toLowerCase().trim()));
+    const incomingPlaylists = Array.isArray(data?.userPlaylists)
+      ? data.userPlaylists.filter(
+          (p) =>
+            p &&
+            typeof p.name === 'string' &&
+            Array.isArray(p.tracks) &&
+            !existingPlNames.has(p.name.toLowerCase().trim())
+        ).map((p, idx) => ({
+          id: p.id || `pl-${Date.now()}-${idx}`,
+          name: p.name.trim(),
+          description: p.description || '',
+          createdAt: p.createdAt || Date.now(),
+          tracks: p.tracks.filter((t) => t && typeof t.id === 'string' && t.id.length > 0),
+        }))
+      : [];
+    const mergedPlaylists = [...incomingPlaylists, ...existingPlaylists];
+    if (incomingPlaylists.length > 0) {
+      saveStoredUserPlaylists(mergedPlaylists);
+    }
+
+    set({ likedSongs: mergedLikes, userPlaylists: mergedPlaylists });
+    return { addedLikes: incomingLikes.length, addedPlaylists: incomingPlaylists.length };
   },
 
   deletePlaylist: (playlistId) => {
