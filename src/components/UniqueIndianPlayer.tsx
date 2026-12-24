@@ -1500,7 +1500,12 @@ export default function UniqueIndianPlayer({
         </header>
 
         {/* NATIVE WINDOW SCROLL DISCOVERY CONTENT (Zero-blank fling scrolling on Android WebView & Mobile) */}
-        <main ref={mainScrollRef} className="relative z-10 flex-1 min-w-0 overflow-x-hidden px-3 sm:px-6 lg:px-8 pt-3 sm:pt-5 pb-2 md:pb-3">
+        <main
+          ref={mainScrollRef}
+          className={`relative z-10 flex-1 min-w-0 overflow-x-hidden px-3 sm:px-6 lg:px-8 pt-3 sm:pt-5 ${
+            currentTrackId ? 'pb-36 md:pb-24' : 'pb-20 md:pb-4'
+          }`}
+        >
           <div className="mx-auto w-full min-w-0 max-w-[1440px] space-y-6 sm:space-y-8">
             {/* ========================================================
                 ARTIST DETAIL VIEW
