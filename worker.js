@@ -763,7 +763,7 @@ export default {
       return new Response(JSON.stringify({
         latestVersion: '3.5.2',
         versionCode: 22,
-        webBuildId: '1798102917748',
+        webBuildId: '1798104472997',
         minVersion: '2.9.0',
         apkUrl: 'https://vybzmusic.online/vybz.apk',
         title: 'VybZ v3.5.2 Clean Master Release, Live Web Sync & Daily Vibes 🚀',
@@ -993,7 +993,7 @@ export default {
       try {
         const cache = typeof caches !== 'undefined' ? caches.default : null;
         const searchCacheKey = new Request(
-          `https://vybzmusic.online/api/search?v=2&q=${encodeURIComponent(query.toLowerCase().trim())}`
+          `https://vybzmusic.online/api/search?v=3&q=${encodeURIComponent(query.toLowerCase().trim())}`
         );
         if (cache) {
           const cachedSearch = await cache.match(searchCacheKey);
@@ -1002,58 +1002,135 @@ export default {
 
         const videos = [];
 
-        // 1. Primary: High-speed YouTube InnerTube JSON API (~80ms, never blocked on Cloudflare Edge)
+        // 1. Primary: High-speed YouTube Music (WEB_REMIX) Songs Search (~2x faster + pure music)
         try {
-          const innerTubeRes = await fetch('https://www.youtube.com/youtubei/v1/search', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'User-Agent':
-                'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-            },
-            body: JSON.stringify({
-              context: {
-                client: {
-                  clientName: 'WEB',
-                  clientVersion: '2.20240101.01.00',
-                  hl: 'en',
-                  gl: 'IN',
-                },
+          const ytmCtrl = new AbortController();
+          const ytmTimer = setTimeout(() => ytmCtrl.abort(), 2500);
+          try {
+            const ytmRes = await fetch('https://music.youtube.com/youtubei/v1/search', {
+              method: 'POST',
+              signal: ytmCtrl.signal,
+              headers: {
+                'Content-Type': 'application/json',
+                'User-Agent':
+                  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+                'Accept-Language': 'en-IN,en;q=0.9',
               },
-              query,
-            }),
-          });
+              body: JSON.stringify({
+                context: {
+                  client: {
+                    clientName: 'WEB_REMIX',
+                    clientVersion: '1.20241101.01.00',
+                    hl: 'en',
+                    gl: 'IN',
+                  },
+                },
+                query,
+                params: 'EgWKAQIIAWoMEAMQBBAJEAoQBRAV',
+              }),
+            });
 
-          if (innerTubeRes.ok) {
-            const itData = await innerTubeRes.json();
-            const itContents =
-              itData.contents?.twoColumnSearchResultsRenderer?.primaryContents
-                ?.sectionListRenderer?.contents?.[0]?.itemSectionRenderer
-                ?.contents || [];
-
-            for (const item of itContents) {
-              const vr = item.videoRenderer;
-              if (vr && vr.videoId) {
-                const title = vr.title?.runs?.[0]?.text || '';
-                const artist = vr.ownerText?.runs?.[0]?.text || 'YouTube';
-                const duration = vr.lengthText?.simpleText || '';
+            if (ytmRes.ok) {
+              const ytmData = await ytmRes.json();
+              const tabs =
+                ytmData?.contents?.tabbedSearchResultsRenderer?.tabs?.[0]?.tabRenderer?.content
+                  ?.sectionListRenderer?.contents || [];
+              const shelf = tabs.find((c) => c.musicShelfRenderer)?.musicShelfRenderer?.contents || [];
+              for (const item of shelf) {
+                const r = item.musicResponsiveListItemRenderer;
+                const id = r?.playlistItemData?.videoId;
+                if (!id || id.length !== 11) continue;
+                const cols = (r.flexColumns || []).map((c) =>
+                  (c?.musicResponsiveListItemFlexColumnRenderer?.text?.runs || [])
+                    .map((t) => t.text)
+                    .join('')
+                );
+                const title = (cols[0] || '').trim();
+                const metaRaw = (cols[1] || '').trim();
+                const metaParts = metaRaw.split('•').map((s) => s.trim()).filter(Boolean);
+                const lastPart = metaParts[metaParts.length - 1] || '';
+                const hasDur = /^\d{1,2}:\d{2}(?::\d{2})?$/.test(lastPart);
+                const duration = hasDur ? lastPart : '';
+                const artist =
+                  (hasDur ? metaParts.slice(0, -1) : metaParts).join(' • ') || 'YouTube Music';
                 if (!title || isNonMusic(title, duration)) continue;
-                const thumbnail =
-                  vr.thumbnail?.thumbnails?.slice(-1)[0]?.url ||
-                  `https://img.youtube.com/vi/${vr.videoId}/mqdefault.jpg`;
-
                 videos.push({
-                  id: vr.videoId,
+                  id,
                   title,
                   artist,
                   duration,
-                  thumbnail,
+                  thumbnail: `https://img.youtube.com/vi/${id}/mqdefault.jpg`,
                 });
               }
             }
+          } finally {
+            clearTimeout(ytmTimer);
           }
         } catch {
-          // InnerTube failed, proceed to HTML fallback
+          // Fall back to standard YouTube InnerTube if YouTube Music fails/times out
+        }
+
+        // 2. Fallback: YouTube InnerTube WEB Search (with strict 2500ms timeout)
+        if (videos.length === 0) {
+          try {
+            const itCtrl = new AbortController();
+            const itTimer = setTimeout(() => itCtrl.abort(), 2500);
+            try {
+              const innerTubeRes = await fetch('https://www.youtube.com/youtubei/v1/search', {
+                method: 'POST',
+                signal: itCtrl.signal,
+                headers: {
+                  'Content-Type': 'application/json',
+                  'User-Agent':
+                    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+                },
+                body: JSON.stringify({
+                  context: {
+                    client: {
+                      clientName: 'WEB',
+                      clientVersion: '2.20240101.01.00',
+                      hl: 'en',
+                      gl: 'IN',
+                    },
+                  },
+                  query,
+                }),
+              });
+
+              if (innerTubeRes.ok) {
+                const itData = await innerTubeRes.json();
+                const itContents =
+                  itData.contents?.twoColumnSearchResultsRenderer?.primaryContents
+                    ?.sectionListRenderer?.contents?.[0]?.itemSectionRenderer
+                    ?.contents || [];
+
+                for (const item of itContents) {
+                  const vr = item.videoRenderer;
+                  if (vr && vr.videoId) {
+                    const title = vr.title?.runs?.[0]?.text || '';
+                    const artist = vr.ownerText?.runs?.[0]?.text || 'YouTube';
+                    const duration = vr.lengthText?.simpleText || '';
+                    if (!title || isNonMusic(title, duration)) continue;
+                    const thumbnail =
+                      vr.thumbnail?.thumbnails?.slice(-1)[0]?.url ||
+                      `https://img.youtube.com/vi/${vr.videoId}/mqdefault.jpg`;
+
+                    videos.push({
+                      id: vr.videoId,
+                      title,
+                      artist,
+                      duration,
+                      thumbnail,
+                    });
+                  }
+                }
+              }
+            } finally {
+              clearTimeout(itTimer);
+            }
+          } catch {
+            // InnerTube failed, proceed to HTML fallback
+          }
         }
 
         // 2. Fallback: Direct YouTube HTML Search
@@ -1106,7 +1183,7 @@ export default {
           }
         }
 
-        const verifiedVideos = await filterEmbeddableVideos(videos, 15, 14, 750);
+        const verifiedVideos = await filterEmbeddableVideos(videos, 15, 6, 450);
         const searchResponse = new Response(JSON.stringify({ results: verifiedVideos }), {
           headers: {
             'Content-Type': 'application/json',
