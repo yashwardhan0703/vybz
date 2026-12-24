@@ -1563,7 +1563,7 @@ export default function UniqueIndianPlayer({
                               setIsArtistExpandAll(false);
                               setArtistPage(page);
                             }}
-                            className={`rounded-lg sm:rounded-xl px-2 sm:px-2.5 py-1 text-[0.65rem] sm:text-xs font-mono font-bold transition-colors shrink-0 ${
+                            className={`rounded-lg sm:rounded-xl px-3 py-1.5 text-xs font-mono font-bold transition-colors shrink-0 ${
                               isActive
                                 ? 'bg-amber-400 text-black shadow'
                                 : 'border border-white/10 bg-white/5 text-white/60 hover:text-white hover:bg-white/10'
@@ -1576,7 +1576,7 @@ export default function UniqueIndianPlayer({
                       <button
                         type="button"
                         onClick={() => setIsArtistExpandAll((prev) => !prev)}
-                        className={`rounded-lg sm:rounded-xl px-2 sm:px-2.5 py-1 text-[0.65rem] sm:text-xs font-mono font-bold transition-colors shrink-0 ${
+                        className={`rounded-lg sm:rounded-xl px-3 py-1.5 text-xs font-mono font-bold transition-colors shrink-0 ${
                           isArtistExpandAll
                             ? 'bg-amber-400 text-black shadow'
                             : 'border border-white/10 bg-white/5 text-white/60 hover:text-white hover:bg-white/10'
@@ -2092,13 +2092,13 @@ export default function UniqueIndianPlayer({
                 )}
 
                 {/* ========================================================
-                    COMPACT TOP MOOD PILLS (YouTube Music Style)
+                    CLEAN TOP MOOD PILLS (YouTube Music Style, Text-Only)
                    ======================================================== */}
                 {activeCategory === 'all' && (
                   <div
                     role="tablist"
                     aria-label="Mood & Vibe Filters"
-                    className="no-scrollbar flex items-center gap-2 overflow-x-auto [touch-action:pan-x_pan-y] pb-0.5"
+                    className="no-scrollbar flex items-center gap-2.5 overflow-x-auto [touch-action:pan-x_pan-y] pb-1.5"
                   >
                     {HOME_MOOD_PILLS.map((pill) => {
                       const isActive = selectedMoodPill === pill.id;
@@ -2112,13 +2112,12 @@ export default function UniqueIndianPlayer({
                             setSelectedMoodPill(pill.id);
                             suggestionsScrollRef.current?.scrollTo({ left: 0, behavior: 'smooth' });
                           }}
-                          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer active:scale-95 ${
+                          className={`inline-flex shrink-0 items-center justify-center rounded-full border px-4 py-2 sm:px-5 sm:py-2.5 text-[13px] sm:text-sm font-semibold tracking-wide transition-all cursor-pointer active:scale-95 ${
                             isActive
                               ? 'border-amber-400 bg-amber-400 text-black shadow-md shadow-amber-500/20'
-                              : 'border-white/10 bg-[#0e1420] text-white/80 hover:border-amber-400/40 hover:bg-[#141c2b] hover:text-white'
+                              : 'border-white/12 bg-[#111826] text-white/85 hover:border-amber-400/45 hover:bg-[#172133] hover:text-white'
                           }`}
                         >
-                          <span aria-hidden="true">{pill.emoji}</span>
                           <span>{pill.label}</span>
                         </button>
                       );
@@ -2136,7 +2135,7 @@ export default function UniqueIndianPlayer({
                         <div className="flex items-center gap-2">
                           <Sparkles size={15} className="text-amber-400 shrink-0" />
                           <h2 className="text-base sm:text-xl font-bold text-white truncate">
-                            {selectedMoodPill === 'all' ? 'Suggested For You' : `${activeMoodMeta.emoji} ${activeMoodMeta.mixTitle}`}
+                            {selectedMoodPill === 'all' ? 'Suggested For You' : activeMoodMeta.mixTitle}
                           </h2>
                           {selectedMoodPill !== 'all' && visibleSuggestions[0] && (
                             <button
@@ -2154,9 +2153,9 @@ export default function UniqueIndianPlayer({
                                   first.duration
                                 );
                               }}
-                              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-bold text-black hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+                              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-amber-400 px-3.5 py-1.5 text-xs font-bold text-black hover:brightness-110 active:scale-95 transition-all cursor-pointer"
                             >
-                              <Play size={10} fill="black" />
+                              <Play size={11} fill="black" />
                               <span>Play Mix</span>
                             </button>
                           )}
@@ -2275,7 +2274,7 @@ export default function UniqueIndianPlayer({
                             </p>
                             <p
                               translate="no"
-                              className="notranslate mt-0.5 truncate text-[11px] text-white/55"
+                              className="notranslate mt-0.5 truncate text-xs text-white/60"
                             >
                               {displaySubtitle}
                             </p>
@@ -2385,7 +2384,7 @@ export default function UniqueIndianPlayer({
                             </p>
                             <p
                               translate="no"
-                              className="notranslate mt-0.5 truncate text-[11px] text-white/55"
+                              className="notranslate mt-0.5 truncate text-xs text-white/60"
                             >
                               {song.singers}
                             </p>
@@ -2641,8 +2640,9 @@ export default function UniqueIndianPlayer({
 
                         {/* Live Trending SEO Pill Badges */}
                         <div className="mt-4 pt-3.5 border-t border-white/10 flex items-center gap-1.5 flex-wrap">
-                          <span className="text-[0.62rem] uppercase font-mono font-bold tracking-wider text-amber-300 mr-1">
-                            🔥 Hot Today:
+                          <span className="inline-flex items-center gap-1 text-[0.65rem] uppercase font-mono font-bold tracking-wider text-amber-300 mr-1">
+                            <Flame size={11} className="shrink-0" />
+                            <span>Hot Today:</span>
                           </span>
                           {top25Tracks.slice(0, 5).map((song) => (
                             <span
@@ -2990,7 +2990,7 @@ export default function UniqueIndianPlayer({
                             </p>
                             <p
                               translate="no"
-                              className="notranslate mt-0.5 truncate text-[11px] text-white/55"
+                              className="notranslate mt-0.5 truncate text-xs text-white/60"
                             >
                               {displaySubtitle}
                             </p>
@@ -3126,7 +3126,7 @@ export default function UniqueIndianPlayer({
                             </p>
                             <p
                               translate="no"
-                              className="notranslate mt-0.5 truncate text-[11px] text-white/55"
+                              className="notranslate mt-0.5 truncate text-xs text-white/60"
                             >
                               {displaySubtitle}
                             </p>
@@ -3262,7 +3262,7 @@ export default function UniqueIndianPlayer({
                             </p>
                             <p
                               translate="no"
-                              className="notranslate mt-0.5 truncate text-[11px] text-white/55"
+                              className="notranslate mt-0.5 truncate text-xs text-white/60"
                             >
                               {displaySubtitle}
                             </p>
@@ -3858,12 +3858,12 @@ export default function UniqueIndianPlayer({
                     <p className="text-[0.72rem] text-white/50 leading-relaxed">
                       India's nostalgic free music app without ads. Garam Chai Tapri retro classics, Deluxe 90s Salon cassette hits, Hostel Ki Raat 2 AM jams, Train Ki Khidki safar songs, Daily Top 25 hits & 50+ artists — online without login.
                     </p>
-                    <div className="flex items-center gap-2 text-[0.68rem] text-amber-400/90 font-medium">
-                      <span>⚡ 100% Ad-Free</span>
+                    <div className="flex items-center gap-2 text-xs text-amber-400/90 font-medium">
+                      <span>100% Ad-Free</span>
                       <span>•</span>
-                      <span>🎧 0ms Buffer</span>
+                      <span>Zero Buffer</span>
                       <span>•</span>
-                      <span>📱 PWA & APK</span>
+                      <span>PWA &amp; APK</span>
                     </div>
                   </div>
 

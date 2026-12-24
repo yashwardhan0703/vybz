@@ -758,24 +758,23 @@ export type HomeMoodPillId =
 
 export interface HomeMoodPill {
   id: HomeMoodPillId;
-  emoji: string;
   label: string;
   mixTitle: string;
   subtitle: string;
 }
 
 export const HOME_MOOD_PILLS: HomeMoodPill[] = [
-  { id: 'all', emoji: '✨', label: 'All', mixTitle: 'Suggested For You', subtitle: '' },
-  { id: 'romance', emoji: '❤️', label: 'Romance', mixTitle: 'Romance & Deep Love Mix', subtitle: 'Melodic Bollywood love hits • Tap any song for mood radio' },
-  { id: 'heartbreak', emoji: '💔', label: 'Heartbreak', mixTitle: 'Heartbreak & Sad Mix', subtitle: 'Emotional & dard bhare gaane • Zero party interruptions' },
-  { id: 'lofi', emoji: '🎧', label: 'Lo-Fi & Chill', mixTitle: 'Lo-Fi, Chill & Late Night', subtitle: 'Soft acoustic, rainy & cozy late-night vibes' },
-  { id: 'long_drive', emoji: '🚗', label: 'Long Drive', mixTitle: 'Long Drive & Safar Mix', subtitle: 'Highway road trip & feel-good safar tracks' },
-  { id: 'ghazal', emoji: '🥀', label: 'Ghazal', mixTitle: 'Ghazal & Mehfil Mix', subtitle: 'Jagjit Singh, Pankaj Udhas & soulful timeless ghazals' },
-  { id: 'party', emoji: '🎉', label: 'Party', mixTitle: 'Party & Desi Beats', subtitle: 'High-energy dance, club & celebration bangers' },
-  { id: 'attitude', emoji: '👑', label: 'Attitude', mixTitle: 'Attitude & Workout Mix', subtitle: 'Punjabi swag, gym energy & beast-mode tracks' },
-  { id: 'retro_90s', emoji: '📼', label: '90s', mixTitle: '90s Magic & Retro', subtitle: 'Kumar Sanu, Udit, Alka & golden cassette classics' },
-  { id: 'sufi', emoji: '🕊️', label: 'Sufi', mixTitle: 'Sufi & Roohani Soul', subtitle: 'Nusrat, Rahat, A.R. Rahman & spiritual sukoon' },
-  { id: 'bhakti', emoji: '🙏', label: 'Bhakti', mixTitle: 'Bhakti & Bhajan', subtitle: 'Aarti, Hanuman Chalisa, mantras & morning peace' },
+  { id: 'all', label: 'All', mixTitle: 'Suggested For You', subtitle: '' },
+  { id: 'romance', label: 'Romance', mixTitle: 'Romance & Deep Love Mix', subtitle: 'Melodic Bollywood love hits • Tap any song for mood radio' },
+  { id: 'heartbreak', label: 'Heartbreak', mixTitle: 'Heartbreak & Sad Mix', subtitle: 'Emotional & dard bhare gaane • Zero party interruptions' },
+  { id: 'lofi', label: 'Lo-Fi & Chill', mixTitle: 'Lo-Fi, Chill & Late Night', subtitle: 'Soft acoustic, rainy & cozy late-night vibes' },
+  { id: 'long_drive', label: 'Long Drive', mixTitle: 'Long Drive & Safar Mix', subtitle: 'Highway road trip & feel-good safar tracks' },
+  { id: 'ghazal', label: 'Ghazal', mixTitle: 'Ghazal & Mehfil Mix', subtitle: 'Jagjit Singh, Pankaj Udhas & soulful timeless ghazals' },
+  { id: 'party', label: 'Party', mixTitle: 'Party & Desi Beats', subtitle: 'High-energy dance, club & celebration bangers' },
+  { id: 'attitude', label: 'Attitude', mixTitle: 'Attitude & Workout Mix', subtitle: 'Punjabi swag, gym energy & beast-mode tracks' },
+  { id: 'retro_90s', label: '90s', mixTitle: '90s Magic & Retro', subtitle: 'Kumar Sanu, Udit, Alka & golden cassette classics' },
+  { id: 'sufi', label: 'Sufi', mixTitle: 'Sufi & Roohani Soul', subtitle: 'Nusrat, Rahat, A.R. Rahman & spiritual sukoon' },
+  { id: 'bhakti', label: 'Bhakti', mixTitle: 'Bhakti & Bhajan', subtitle: 'Aarti, Hanuman Chalisa, mantras & morning peace' },
 ];
 
 const MOOD_PILL_ARTISTS: Record<Exclude<HomeMoodPillId, 'all'>, string[]> = {
