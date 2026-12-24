@@ -401,6 +401,15 @@ export default function UniqueIndianPlayer({
   const moodTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const backupInputRef = useRef<HTMLInputElement | null>(null);
   const [backupStatusMsg, setBackupStatusMsg] = useState<string | null>(null);
+  const [supportModalMode, setSupportModalMode] = useState<'contact' | 'report' | null>(null);
+  const [supportIssueType, setSupportIssueType] = useState<string>('Song not playing');
+  const [supportMessage, setSupportMessage] = useState<string>('');
+  const [supportEmailCopied, setSupportEmailCopied] = useState<boolean>(false);
+
+  const openSupportModal = (mode: 'contact' | 'report') => {
+    setSupportModalMode(mode);
+    setSupportEmailCopied(false);
+  };
 
   const selectMoodAndSyncUrl = (moodId: HomeMoodPillId) => {
     setSelectedMoodPill(moodId);
@@ -3975,10 +3984,160 @@ export default function UniqueIndianPlayer({
             )}
 
             {/* ========================================================
-                CLEAN 4-COLUMN FOOTER (Zero Duplication, Web + APK Responsive)
+                3-TIER RESPONSIVE FOOTER (APK Compact / Mobile 2-Col / Desktop 4-Col)
                ======================================================== */}
-            <footer className="mt-8 sm:mt-10 border-t border-white/10 pt-7 sm:pt-9 pb-4 text-white/60 space-y-7">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7 text-xs">
+            {isNativeApp ? (
+              <footer className="mt-6 border-t border-white/10 pt-5 pb-4 text-center text-white/60 space-y-3.5">
+                <div>
+                  <p className="text-sm font-black tracking-tight text-white">
+                    vybz <span className="text-amber-400">music</span>
+                  </p>
+                  <p className="text-xs text-white/50 mt-0.5">Your Mood. Your Music.</p>
+                </div>
+
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => handleShareTrack()}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-white/90 hover:border-amber-400/40 active:scale-95 transition-all"
+                  >
+                    <Share2 size={13} className="text-amber-400" />
+                    <span>Share VybZ App</span>
+                  </button>
+                </div>
+
+                <div className="space-y-1.5 text-xs text-white/55">
+                  <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+                    <a href="/about" onClick={(e) => { e.preventDefault(); openLegalModal('about'); }} className="hover:text-amber-300">About Us</a>
+                    <span className="text-white/25">·</span>
+                    <button type="button" onClick={() => openSupportModal('contact')} className="hover:text-amber-300">Contact Us</button>
+                    <span className="text-white/25">·</span>
+                    <a href="/faq" onClick={(e) => { e.preventDefault(); openLegalModal('faq'); }} className="hover:text-amber-300">FAQ</a>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+                    <a href="/privacy" onClick={(e) => { e.preventDefault(); openLegalModal('privacy'); }} className="hover:text-amber-300">Privacy Policy</a>
+                    <span className="text-white/25">·</span>
+                    <a href="/terms" onClick={(e) => { e.preventDefault(); openLegalModal('terms'); }} className="hover:text-amber-300">Terms</a>
+                    <span className="text-white/25">·</span>
+                    <a href="/dmca" onClick={(e) => { e.preventDefault(); openLegalModal('disclaimer'); }} className="hover:text-amber-300">DMCA</a>
+                  </div>
+                  <div>
+                    <button type="button" onClick={() => openSupportModal('report')} className="text-amber-300/90 hover:text-amber-300 font-medium">
+                      Report a Problem
+                    </button>
+                  </div>
+                </div>
+
+                <div className="border-t border-white/10 pt-3 text-[11px] text-white/45 space-y-1">
+                  <p className="inline-flex items-center justify-center gap-1">
+                    <span>Made with</span>
+                    <Heart size={11} className="text-rose-500 fill-rose-500" />
+                    <span>in India</span>
+                  </p>
+                  <p>© 2026 VybZ Music · v{APP_VERSION}</p>
+                </div>
+              </footer>
+            ) : (
+            <footer className="mt-8 sm:mt-10 border-t border-white/10 pt-7 sm:pt-9 pb-4 text-white/60 space-y-6">
+              {/* Mobile Web Layout (< md): Brand + 2-Col Discover/Vibes + Inline Support */}
+              <div className="md:hidden space-y-5 text-xs">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-black text-white tracking-tight">
+                      vybz <span className="text-amber-400">music</span>
+                    </p>
+                    <p className="text-[11px] text-white/50">Free, ad-free music for every mood.</p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <a
+                      href="/download"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setIsDownloadPage(true);
+                        navigateTo('/download');
+                      }}
+                      className="inline-flex items-center gap-1 rounded-lg border border-amber-400/35 bg-amber-400/15 px-2.5 py-1.5 text-[11px] font-semibold text-amber-300"
+                    >
+                      <Download size={12} />
+                      <span>APK</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={handleInstallClick}
+                      className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-[11px] font-semibold text-white/85"
+                    >
+                      <span>Install</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <h3 className="font-mono text-[11px] uppercase tracking-wider text-white font-bold">Discover</h3>
+                    <ul className="space-y-1 text-xs text-white/60">
+                      {[
+                        { label: 'Top 25 Hits', path: '/top-25', onClick: () => handleSelectCategory('trending') },
+                        { label: 'Popular Artists', path: '/artists', onClick: () => handleSelectCategory('artists') },
+                        { label: 'Romantic Songs', path: '/moods/romance', onClick: () => { handleSelectCategory('all'); selectMoodAndSyncUrl('romance'); } },
+                        { label: 'Heartbreak', path: '/moods/heartbreak', onClick: () => { handleSelectCategory('all'); selectMoodAndSyncUrl('heartbreak'); } },
+                        { label: 'Lo-Fi & Chill', path: '/moods/lofi', onClick: () => { handleSelectCategory('all'); selectMoodAndSyncUrl('lofi'); } },
+                        { label: '90s Classics', path: '/moods/90s', onClick: () => { handleSelectCategory('all'); selectMoodAndSyncUrl('retro_90s'); } },
+                      ].map((item) => (
+                        <li key={`m-${item.label}`}>
+                          <a href={item.path} onClick={(e) => { e.preventDefault(); item.onClick(); }} className="inline-block py-0.5 hover:text-amber-300">
+                            {item.label}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="space-y-1.5">
+                    <h3 className="font-mono text-[11px] uppercase tracking-wider text-white font-bold">Vibe Stations</h3>
+                    <ul className="space-y-1 text-xs text-white/60">
+                      {[
+                        { label: 'Chai Tapri', slug: 'chai-tapri' },
+                        { label: 'Hostel Ki Raat', slug: 'hostel-ki-raat' },
+                        { label: 'Train Ki Khidki', slug: 'train-ki-khidki' },
+                        { label: 'Monsoon Baarish', slug: 'monsoon-baarish' },
+                        { label: 'Deluxe Salon', slug: 'deluxe-salon' },
+                      ].map((v) => {
+                        const worldObj = findWorldBySlug(v.slug);
+                        return (
+                          <li key={`m-${v.slug}`}>
+                            <a href={`/vibes/${v.slug}`} onClick={(e) => { e.preventDefault(); if (worldObj) handlePlayVibeStation(worldObj, false); }} className="inline-block py-0.5 hover:text-amber-300">
+                              {v.label}
+                            </a>
+                          </li>
+                        );
+                      })}
+                      <li>
+                        <a href="/vibes" onClick={(e) => { e.preventDefault(); handleSelectCategory('vibes'); }} className="inline-block py-0.5 font-semibold text-amber-300/90">
+                          All Vibes →
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="border-t border-white/10 pt-3 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[11px] text-white/55">
+                  <a href="/about" onClick={(e) => { e.preventDefault(); openLegalModal('about'); }} className="hover:text-amber-300">About Us</a>
+                  <span className="text-white/25">·</span>
+                  <button type="button" onClick={() => openSupportModal('contact')} className="hover:text-amber-300">Contact Us</button>
+                  <span className="text-white/25">·</span>
+                  <a href="/faq" onClick={(e) => { e.preventDefault(); openLegalModal('faq'); }} className="hover:text-amber-300">FAQ</a>
+                  <span className="text-white/25">·</span>
+                  <a href="/privacy" onClick={(e) => { e.preventDefault(); openLegalModal('privacy'); }} className="hover:text-amber-300">Privacy</a>
+                  <span className="text-white/25">·</span>
+                  <a href="/terms" onClick={(e) => { e.preventDefault(); openLegalModal('terms'); }} className="hover:text-amber-300">Terms</a>
+                  <span className="text-white/25">·</span>
+                  <a href="/dmca" onClick={(e) => { e.preventDefault(); openLegalModal('disclaimer'); }} className="hover:text-amber-300">DMCA</a>
+                  <span className="text-white/25">·</span>
+                  <button type="button" onClick={() => openSupportModal('report')} className="text-amber-300/90 hover:text-amber-300 font-medium">Report a Problem</button>
+                </div>
+              </div>
+
+              {/* Desktop Web Layout (md+): Full 4-Column Footer */}
+              <div className="hidden md:grid md:grid-cols-4 gap-7 text-xs">
                 {/* Column 1: VybZ Music */}
                 <div className="space-y-3">
                   <div className="flex items-center gap-2.5">
@@ -3998,27 +4157,25 @@ export default function UniqueIndianPlayer({
                     Free, ad-free music for every mood.
                   </p>
                   <div className="flex flex-wrap gap-2 pt-0.5">
-                    {!isNativeApp && (
-                      <a
-                        href="/download"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          setIsDownloadPage(true);
-                          navigateTo('/download');
-                        }}
-                        className="inline-block inline-flex items-center gap-1.5 rounded-lg border border-amber-400/35 bg-amber-400/15 px-3 py-1.5 text-xs font-semibold text-amber-300 hover:bg-amber-400/25 active:scale-95 transition-all"
-                      >
-                        <Download size={13} />
-                        <span>Android APK</span>
-                      </a>
-                    )}
+                    <a
+                      href="/download"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setIsDownloadPage(true);
+                        navigateTo('/download');
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/35 bg-amber-400/15 px-3 py-1.5 text-xs font-semibold text-amber-300 hover:bg-amber-400/25 active:scale-95 transition-all"
+                    >
+                      <Download size={13} />
+                      <span>Android APK</span>
+                    </a>
                     <button
                       type="button"
-                      onClick={isNativeApp ? () => handleShareTrack() : handleInstallClick}
+                      onClick={handleInstallClick}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/85 hover:border-amber-400/40 hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
                     >
-                      {isNativeApp ? <Share2 size={13} className="text-amber-400" /> : <Download size={13} className="text-amber-400" />}
-                      <span>{isNativeApp ? 'Share VybZ App' : 'Install Web App'}</span>
+                      <Download size={13} className="text-amber-400" />
+                      <span>Install Web App</span>
                     </button>
                   </div>
                 </div>
@@ -4110,9 +4267,9 @@ export default function UniqueIndianPlayer({
                       </a>
                     </li>
                     <li>
-                      <a href="mailto:vybzmusic7@gmail.com" className="inline-block py-0.5 hover:text-amber-300 transition-colors">
+                      <button type="button" onClick={() => openSupportModal('contact')} className="inline-block py-0.5 hover:text-amber-300 transition-colors cursor-pointer text-left">
                         Contact Us
-                      </a>
+                      </button>
                     </li>
                     <li>
                       <a href="/faq" onClick={(e) => { e.preventDefault(); openLegalModal('faq'); }} className="inline-block py-0.5 hover:text-amber-300 transition-colors">
@@ -4135,9 +4292,9 @@ export default function UniqueIndianPlayer({
                       </a>
                     </li>
                     <li>
-                      <a href="mailto:vybzmusic7@gmail.com?subject=Problem%20Report%20-%20VybZ%20Music" className="inline-block py-0.5 hover:text-amber-300 transition-colors">
+                      <button type="button" onClick={() => openSupportModal('report')} className="inline-block py-0.5 hover:text-amber-300 transition-colors cursor-pointer text-left">
                         Report a Problem
-                      </a>
+                      </button>
                     </li>
                   </ul>
                 </div>
@@ -4153,6 +4310,7 @@ export default function UniqueIndianPlayer({
                 <p>100% Free • Ad-Free • No Login Required</p>
               </div>
             </footer>
+            )}
           </div>
         </main>
       </div>
@@ -4435,6 +4593,129 @@ export default function UniqueIndianPlayer({
           </div>
         </div>
       )}
+      {/* Support & Bug Report Modal (Works on Desktop Web via Gmail, Mobile/APK via Mail App & Copy) */}
+      {supportModalMode && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+          onClick={() => setSupportModalMode(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={supportModalMode === 'report' ? 'Report a Problem' : 'Contact VybZ Music'}
+            className="w-full max-w-md rounded-2xl border border-white/15 bg-[#0e1422] p-5 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h3 className="text-base font-bold text-white">
+                  {supportModalMode === 'report' ? 'Report a Problem' : 'Contact Us'}
+                </h3>
+                <p className="text-xs text-white/55 mt-0.5">
+                  Reach us directly at <span className="text-amber-300 font-medium">vybzmusic7@gmail.com</span>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSupportModalMode(null)}
+                aria-label="Close"
+                className="grid size-8 place-items-center rounded-full bg-white/10 text-white/70 hover:text-white"
+              >
+                ✕
+              </button>
+            </div>
+
+            {supportModalMode === 'report' && (
+              <div className="space-y-1.5">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/60">
+                  Issue Type
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {['Song not playing', 'Wrong song title', 'Mood mismatch', 'UI / App bug', 'Other'].map((type) => (
+                    <button
+                      key={type}
+                      type="button"
+                      onClick={() => setSupportIssueType(type)}
+                      className={`rounded-full px-3 py-1 text-xs font-medium border transition-colors ${
+                        supportIssueType === type
+                          ? 'border-amber-400 bg-amber-400 text-black font-bold'
+                          : 'border-white/15 bg-white/5 text-white/75 hover:text-white'
+                      }`}
+                    >
+                      {type}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/60">
+                Message (Optional)
+              </label>
+              <textarea
+                rows={3}
+                value={supportMessage}
+                onChange={(e) => setSupportMessage(e.target.value)}
+                placeholder={supportModalMode === 'report' ? 'Tell us which song, page, or bug you saw...' : 'Share feedback, song requests, or partnership queries...'}
+                className="w-full rounded-xl border border-white/15 bg-[#090d16] p-3 text-xs text-white placeholder-white/40 outline-none focus:border-amber-400/50"
+              />
+            </div>
+
+            {(() => {
+              const subject =
+                supportModalMode === 'report'
+                  ? `Problem Report (${supportIssueType}) - VybZ Music v${APP_VERSION}`
+                  : `Contact - VybZ Music`;
+              const bodyText =
+                supportModalMode === 'report'
+                  ? `Issue: ${supportIssueType}\nPlatform: ${isNativeApp ? 'Android APK' : 'Website'} (v${APP_VERSION})\nPage: ${typeof window !== 'undefined' ? window.location.pathname : '/'}\n\nDetails:\n${supportMessage || '(please describe here)'}`
+                  : `${supportMessage || 'Hi VybZ Music team,'}`;
+              const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=vybzmusic7@gmail.com&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+              const mailtoUrl = `mailto:vybzmusic7@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+
+              return (
+                <div className="space-y-2">
+                  {!isNativeApp && (
+                    <a
+                      href={gmailUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 py-2.5 text-xs font-bold text-black shadow hover:brightness-110 active:scale-95 transition-all"
+                    >
+                      <span>Send via Gmail (Web)</span>
+                    </a>
+                  )}
+                  <div className="flex gap-2">
+                    <a
+                      href={mailtoUrl}
+                      className={`flex-1 rounded-xl py-2.5 text-center text-xs font-bold active:scale-95 transition-all ${
+                        isNativeApp
+                          ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-black'
+                          : 'border border-white/15 bg-white/5 text-white/85 hover:bg-white/10'
+                      }`}
+                    >
+                      Open Mail App
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText('vybzmusic7@gmail.com').catch(() => {});
+                        setSupportEmailCopied(true);
+                        setTimeout(() => setSupportEmailCopied(false), 2500);
+                      }}
+                      className="flex-1 rounded-xl border border-amber-400/30 bg-amber-400/10 py-2.5 text-xs font-semibold text-amber-300 hover:bg-amber-400/20 active:scale-95 transition-all"
+                    >
+                      {supportEmailCopied ? 'Email Copied!' : 'Copy Email'}
+                    </button>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+        </div>
+      )}
+
       {/* Legal & Info Transparency Modal */}
       {legalModalTab && (
         <Suspense fallback={null}>
