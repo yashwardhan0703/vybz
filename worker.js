@@ -821,7 +821,7 @@ export default {
       return new Response(JSON.stringify({
         latestVersion: '3.5.2',
         versionCode: 22,
-        webBuildId: '1798111039631',
+        webBuildId: '1798115107506',
         minVersion: '2.9.0',
         apkUrl: 'https://vybzmusic.online/vybz.apk',
         title: 'VybZ v3.5.2 Clean Master Release, Live Web Sync & Daily Vibes 🚀',
@@ -846,7 +846,7 @@ export default {
         const rawMode = url.searchParams.get('mode') || 'all';
         const mode = rawMode === 'daily' || rawMode === 'weekly' ? rawMode : 'all';
         const cache = typeof caches !== 'undefined' ? caches.default : null;
-        const cacheKey = new Request(`https://vybzmusic.online/api/top25?v=3&mode=${mode}`);
+        const cacheKey = new Request(`https://vybzmusic.online/api/top25?v=4&mode=${mode}`);
         if (cache) {
           const cachedRes = await cache.match(cacheKey);
           if (cachedRes) return cachedRes;

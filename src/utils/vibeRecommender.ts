@@ -99,13 +99,45 @@ export const VIBE_CLUSTERS: Record<string, VibeCluster> = {
   },
   sufi_soul: {
     id: 'sufi_soul',
-    name: 'Sufi & Devotional Soul',
+    name: 'Sufi & Spiritual Soul',
     keywords: [
       'ar rahman', 'a.r. rahman', 'rahman', 'nusrat', 'rahat fateh', 'kailash kher',
-      'kun faya', 'tajdar', 'chaiyya', 'jai ho', 'namo namo', 'iktara', 'sufi', 'maula',
-      'qawwali', 'khwaja', 'piya re'
+      'kun faya', 'tajdar', 'chaiyya', 'namo namo', 'iktara', 'sufi', 'maula',
+      'qawwali', 'khwaja', 'piya re', 'o re piya', 'afreen', 'arziyan'
     ],
-    peerArtistNames: ['A.R. Rahman', 'Rahat Fateh Ali Khan', 'Nusrat Fateh Ali Khan']
+    peerArtistNames: ['A.R. Rahman', 'Rahat Fateh Ali Khan', 'Nusrat Fateh Ali Khan', 'Javed Ali']
+  },
+  ghazal_soul: {
+    id: 'ghazal_soul',
+    name: 'Ghazal & Mehfil',
+    keywords: [
+      'jagjit singh', 'pankaj udhas', 'ghulam ali', 'mehdi hassan', 'talat aziz',
+      'ghazal', 'shayari', 'mehfil', 'chithi na koi', 'tum itna jo', 'hoshwalon ko',
+      'jhuki jhuki', 'aahista', 'chandi jaisa rang', 'kagaz ki kashti'
+    ],
+    peerArtistNames: ['Jagjit Singh', 'Rahat Fateh Ali Khan', 'Nusrat Fateh Ali Khan']
+  },
+  sad_heartbreak: {
+    id: 'sad_heartbreak',
+    name: 'Heartbreak & Sad Soul',
+    keywords: [
+      'b praak', 'sad', 'dard', 'judai', 'bewafa', 'tanhai', 'heartbreak', 'broken',
+      'mann bharya', 'filhall', 'agar tum saath ho', 'channa mereya', 'hamari adhuri',
+      'bekhayali', 'tadap', 'rona', 'dil toot', 'missing', 'alone', '3 am', 'khairiyat',
+      'phir bhi tumko', 'tujhe bhula diya', 'ae dil hai mushkil', 'humdard', 'laaree choote'
+    ],
+    peerArtistNames: ['B Praak', 'Arijit Singh', 'Atif Aslam', 'Darshan Raval', 'Jubin Nautiyal', 'Mithoon']
+  },
+  travel_safar: {
+    id: 'travel_safar',
+    name: 'Long Drive & Safar',
+    keywords: [
+      'safarnama', 'ilahi', 'phir se ud chala', 'khaabon ke parinday', 'musafir',
+      'dil chahta hai', 'patakha guddi', 'zindagi ek safar', 'matargashti', 'yun hi chala',
+      'hairat', 'road trip', 'long drive', 'night drive', 'highway', 'safar', 'suffer',
+      'love you zindagi', 'kabira', 'karwaan', 'o gujariya'
+    ],
+    peerArtistNames: ['Mohit Chauhan', 'Lucky Ali', 'Amit Trivedi', 'Shankar-Ehsaan-Loy', 'Pritam']
   },
   english_pop: {
     id: 'english_pop',
@@ -118,22 +150,25 @@ export const VIBE_CLUSTERS: Record<string, VibeCluster> = {
   },
   modern_romance: {
     id: 'modern_romance',
-    name: 'Modern Melodic Romance & Heartbreak',
+    name: 'Modern Melodic Romance',
     keywords: [
       'arijit', 'atif', 'kk', 'mohit chauhan', 'pritam', 'vishal mishra', 'sachet',
-      'parampara', 'jubin', 'mithoon', 'armaan malik', 'kesariya', 'tum hi ho', 'channa',
+      'parampara', 'jubin', 'mithoon', 'armaan malik', 'kesariya', 'tum hi ho', 'raabta',
       'jeena', 'pehle bhi main', 'zara sa', 'dil sambhal', 'shayad', 'hawayein', 'dua',
-      'tera chehra', 'bekhayali', 'love', 'pyaar', 'ishq', 'dil'
+      'tera chehra', 'love', 'pyaar', 'ishq', 'dil', 'tum se hi', 'raanjhanaa'
     ],
-    peerArtistNames: ['Arijit Singh', 'Atif Aslam', 'KK', 'Mohit Chauhan', 'Pritam', 'Sachet-Parampara', 'Jubin Nautiyal', 'Armaan Malik']
+    peerArtistNames: ['Arijit Singh', 'Atif Aslam', 'KK', 'Mohit Chauhan', 'Pritam', 'Sachet-Parampara', 'Jubin Nautiyal', 'Armaan Malik', 'Shreya Ghoshal']
   }
 };
 
-// Priority order: check specific regional/vintage/indie/party first before broad romance
+// Priority order: check specific moods/regional/vintage/indie/ghazal/sad/travel before broad romance
 const CLUSTER_PRIORITY: (keyof typeof VIBE_CLUSTERS)[] = [
   'haryanvi',
   'bhojpuri',
   'bhakti_devotional',
+  'ghazal_soul',
+  'sad_heartbreak',
+  'travel_safar',
   'golden_vintage',
   'indie_sukoon',
   'punjabi_swag',
@@ -406,11 +441,51 @@ export function isCandidateMatchingCluster(
   }
 
   if (cluster.id === 'bhakti_devotional') {
-    const secularPartyBlocklist = [
-      'party', 'club', 'drill', 'rap', 'hip hop', 'item song', 'sharab', 'peg', 'daaru'
+    const nonBhaktiBlocklist = [
+      'remix', 'dj ', 'party', 'club', 'drill', 'rap', 'hip hop', 'hip-hop', 'lofi', 'lo-fi',
+      'slowed', 'reverb', 'item song', 'sharab', 'peg', 'daaru', 'mashup', 'club mix', 'disco'
     ];
-    if (secularPartyBlocklist.some((b) => combined.includes(b))) return false;
+    if (nonBhaktiBlocklist.some((b) => combined.includes(b))) return false;
     return true;
+  }
+
+  if (cluster.id === 'ghazal_soul') {
+    const ghazalBlocklist = [
+      'party', 'disco', 'dj ', 'remix', 'rap', 'hip hop', 'hip-hop', 'rock', 'drill',
+      'club', 'edm', 'item song', 'honey singh', 'badshah', 'bhangra'
+    ];
+    return !ghazalBlocklist.some((m) => combined.includes(m));
+  }
+
+  if (cluster.id === 'sad_heartbreak') {
+    const sadBlocklist = [
+      'party', 'disco', 'dj ', 'club', 'item song', 'bhangra', 'dance number', 'badtameez',
+      'nachde', 'lungi dance', 'chaar botal'
+    ];
+    return !sadBlocklist.some((m) => combined.includes(m));
+  }
+
+  if (cluster.id === 'travel_safar') {
+    const travelBlocklist = [
+      'bhajan', 'aarti', 'chalisa', 'item song', 'dj remix', 'rona', 'sad mashup'
+    ];
+    return !travelBlocklist.some((m) => combined.includes(m));
+  }
+
+  if (cluster.id === 'sufi_soul') {
+    const sufiBlocklist = [
+      'party', 'disco', 'dj ', 'remix', 'rap', 'hip hop', 'hip-hop', 'item song',
+      'club', 'honey singh', 'badshah', 'rock'
+    ];
+    return !sufiBlocklist.some((m) => combined.includes(m));
+  }
+
+  if (cluster.id === 'modern_romance' || cluster.id === 'nostalgia_90s') {
+    const romanceBlocklist = [
+      'disco', 'hard rock', 'heavy metal', 'dj ', 'club mix', 'rap ', 'hip hop', 'hip-hop',
+      'drill', 'item song', 'edm', 'bhangra', 'honey singh', 'badshah', 'bhajan', 'aarti'
+    ];
+    return !romanceBlocklist.some((m) => combined.includes(m));
   }
 
   if (cluster.id === 'golden_vintage') {
@@ -435,20 +510,9 @@ export function isCandidateMatchingCluster(
   }
 
   if (cluster.id === 'indie_sukoon') {
-    const loudBlocklist = ['party', 'dj', 'remix', 'drill', 'hip hop', 'hip-hop', 'trap'];
+    const loudBlocklist = ['party', 'disco', 'dj ', 'remix', 'drill', 'hip hop', 'hip-hop', 'trap', 'item song'];
     if (loudBlocklist.some((m) => combined.includes(m))) return false;
     return true;
-  }
-
-  if (cluster.id === 'bhakti_devotional') {
-    const nonBhaktiBlocklist = [
-      'remix', 'dj ', 'party', 'rap', 'hip hop', 'hip-hop', 'lofi', 'lo-fi',
-      'slowed', 'reverb', 'bollywood', 'item song', 'love song', 'romantic',
-      'mashup', 'club mix', 'shivaay', 'ram leela', 'masroof', 'param sundari',
-      'punjabi', 'sad song',
-    ];
-    if (nonBhaktiBlocklist.some((m) => combined.includes(m))) return false;
-    return VIBE_CLUSTERS.bhakti_devotional.keywords.some((kw) => combined.includes(kw));
   }
 
   return true;
@@ -536,8 +600,9 @@ export function getPersonalizedSuggestions(params: {
     });
   };
 
-  let subtitle = 'Handpicked starter mix • Tap any song for unlimited radio';
+  let subtitle = 'Handpicked Bollywood & Melodic mix • Tap any song for radio';
   const chartSource = top25Tracks.length > 0 ? top25Tracks : TOP_25_TRENDING_INDIAN;
+  let primaryCluster: VibeCluster | null = null;
 
   if (seeds.length > 0) {
     let matchedPrimarySeed: (typeof seeds)[number] | null = null;
@@ -546,49 +611,45 @@ export function getPersonalizedSuggestions(params: {
       const matches = getLocalVibeTracks(seed.id, seed.title, seed.artist);
       if (matches.length > 0 && !matchedPrimarySeed) {
         matchedPrimarySeed = seed;
+        primaryCluster = detectVibeCluster(seed.title, seed.artist);
       }
-      matches.forEach(pushUnique);
+      // Only merge tracks from seeds that match the primary mood (no jarring mood jumps)
+      for (const m of matches) {
+        if (!primaryCluster || isCandidateMatchingCluster(m.title, m.artist, primaryCluster)) {
+          pushUnique(m);
+        }
+      }
       if (collected.length >= 32) break;
     }
 
     if (collected.length > 0 && matchedPrimarySeed) {
-      const cluster = detectVibeCluster(matchedPrimarySeed.title, matchedPrimarySeed.artist);
-      subtitle = cluster
-        ? `Based on your vibe • ${cluster.name}`
+      subtitle = primaryCluster
+        ? `Based on your vibe • ${primaryCluster.name}`
         : `Inspired by ${matchedPrimarySeed.artist || matchedPrimarySeed.title}`;
     }
   }
 
-  // Cold-start or unmatched regional seeds: curate a diverse multi-genre starter mix
-  // from ARTISTS_CATALOG without duplicating Top 25 Trending Hits shown right below.
-  if (collected.length === 0 && ARTISTS_CATALOG.length > 0) {
-    const chartIds = new Set(chartSource.map((t) => t.id));
-    const stride = 7; // spread across Bollywood, Retro, Indie, Punjabi, Sufi, Lo-Fi
-    const maxRounds = 3;
-    for (let round = 0; round < maxRounds && collected.length < 32; round++) {
-      for (let i = 0; i < ARTISTS_CATALOG.length && collected.length < 32; i++) {
-        const idx = (i * stride + offset * 3) % ARTISTS_CATALOG.length;
-        const art = ARTISTS_CATALOG[idx];
-        const track = art.topTracks?.[round % (art.topTracks?.length || 1)];
-        if (!track || chartIds.has(track.id)) continue;
-        pushUnique({
-          id: track.id,
-          title: track.title,
-          artist: art.name,
-          thumbnail: `https://img.youtube.com/vi/${track.id}/mqdefault.jpg`,
-          duration: track.duration,
-        });
-      }
-    }
-  }
+  // Cold-start or mood-cohesive artist fill (NEVER blindly mix Party/Disco/Rap into Romance/Sad/Ghazal)
+  const cohesiveStarterArtists = [
+    'Arijit Singh', 'Pritam', 'Atif Aslam', 'KK', 'Shreya Ghoshal', 'Mohit Chauhan',
+    'Kumar Sanu', 'Udit Narayan', 'A.R. Rahman', 'Lucky Ali', 'Anuv Jain', 'Jasleen Royal'
+  ];
+  const targetArtistNames =
+    primaryCluster && primaryCluster.peerArtistNames.length > 0
+      ? primaryCluster.peerArtistNames
+      : cohesiveStarterArtists;
 
-  // Supplement from Artists Catalog (if returning user needs more) then Top 25 as final fallback
   if (collected.length < 32 && ARTISTS_CATALOG.length > 0) {
-    const aStart = (offset * 3) % ARTISTS_CATALOG.length;
-    for (let i = 0; i < ARTISTS_CATALOG.length; i++) {
-      const art = ARTISTS_CATALOG[(aStart + i) % ARTISTS_CATALOG.length];
-      const track = art.topTracks?.[offset % (art.topTracks?.length || 1)];
-      if (track) {
+    const matchedArtists = ARTISTS_CATALOG.filter((a) =>
+      targetArtistNames.some((n) => a.name.toLowerCase() === n.toLowerCase())
+    );
+    const pool = matchedArtists.length > 0 ? matchedArtists : ARTISTS_CATALOG.slice(0, 10);
+    for (let round = 0; round < 5 && collected.length < 32; round++) {
+      for (let i = 0; i < pool.length && collected.length < 32; i++) {
+        const art = pool[(i + offset) % pool.length];
+        const track = art.topTracks?.[round % (art.topTracks?.length || 1)];
+        if (!track) continue;
+        if (primaryCluster && !isCandidateMatchingCluster(track.title, art.name, primaryCluster)) continue;
         pushUnique({
           id: track.id,
           title: track.title,
@@ -597,7 +658,6 @@ export function getPersonalizedSuggestions(params: {
           duration: track.duration,
         });
       }
-      if (collected.length >= 32) break;
     }
   }
 
@@ -605,6 +665,7 @@ export function getPersonalizedSuggestions(params: {
     const start = (offset * 5) % chartSource.length;
     for (let i = 0; i < chartSource.length; i++) {
       const t = chartSource[(start + i) % chartSource.length];
+      if (primaryCluster && !isCandidateMatchingCluster(t.title, t.singers, primaryCluster)) continue;
       pushUnique({
         id: t.id,
         title: t.title,
@@ -649,7 +710,7 @@ export const BEST_OF_90S_TRACKS: QueueTrack[] = [
   { id: 'KC-DuX51NY0', title: 'Yeh Kaali Kaali Aankhen', artist: 'Kumar Sanu, Anu Malik', thumbnail: 'https://img.youtube.com/vi/KC-DuX51NY0/mqdefault.jpg' },
   { id: 'fT4vP4PnLxg', title: 'Tu Cheez Badi Hai Mast Mast', artist: 'Udit Narayan, Kavita Krishnamurthy', thumbnail: 'https://img.youtube.com/vi/fT4vP4PnLxg/mqdefault.jpg' },
   { id: 'OsBqRHx2JAA', title: 'Chhupana Bhi Nahi Aata', artist: 'Vinod Rathod', thumbnail: 'https://img.youtube.com/vi/OsBqRHx2JAA/mqdefault.jpg' },
-  { id: 'qAdvxu736jg', title: 'Aisi Deewangi Dekhi Nahi Kahi', artist: 'Alka Yagnik, Vinod Rathod', thumbnail: 'https://img.youtube.com/vi/dWcvMmY6QDU/mqdefault.jpg' },
+  { id: 'qAdvxu736jg', title: 'Aisi Deewangi Dekhi Nahi Kahi', artist: 'Alka Yagnik, Vinod Rathod', thumbnail: 'https://img.youtube.com/vi/qAdvxu736jg/mqdefault.jpg' },
   { id: 'G_9i_8sx1EM', title: 'Kuchh Na Kaho', artist: 'Kumar Sanu', thumbnail: 'https://img.youtube.com/vi/G_9i_8sx1EM/mqdefault.jpg' },
   { id: '4pNCnlN0fo4', title: 'Tu Mile Dil Khile', artist: 'Kumar Sanu, Alka Yagnik', thumbnail: 'https://img.youtube.com/vi/4pNCnlN0fo4/mqdefault.jpg' },
   { id: 'Iw5xbunjgSg', title: 'Roja Jaaneman', artist: 'Hariharan, S.P. Balasubrahmanyam', thumbnail: 'https://img.youtube.com/vi/Iw5xbunjgSg/mqdefault.jpg' },
@@ -681,3 +742,128 @@ export const BHAKTI_BHAJAN_TRACKS: QueueTrack[] = [
   { id: '61EGpAy4Ids', title: 'Radhe Radhe Barsane Wali Radhe', artist: 'Vipul Music Bhakti', thumbnail: 'https://img.youtube.com/vi/61EGpAy4Ids/mqdefault.jpg' },
   { id: 'HH_a6aRO1TE', title: 'Sankat Mochan Hanuman Ashtak', artist: 'Hariharan', thumbnail: 'https://img.youtube.com/vi/HH_a6aRO1TE/mqdefault.jpg' },
 ];
+
+export type HomeMoodPillId =
+  | 'all'
+  | 'romance'
+  | 'heartbreak'
+  | 'lofi'
+  | 'long_drive'
+  | 'ghazal'
+  | 'party'
+  | 'attitude'
+  | 'retro_90s'
+  | 'sufi'
+  | 'bhakti';
+
+export interface HomeMoodPill {
+  id: HomeMoodPillId;
+  emoji: string;
+  label: string;
+  mixTitle: string;
+  subtitle: string;
+}
+
+export const HOME_MOOD_PILLS: HomeMoodPill[] = [
+  { id: 'all', emoji: '✨', label: 'All', mixTitle: 'Suggested For You', subtitle: '' },
+  { id: 'romance', emoji: '❤️', label: 'Romance', mixTitle: 'Romance & Deep Love Mix', subtitle: 'Melodic Bollywood love hits • Tap any song for mood radio' },
+  { id: 'heartbreak', emoji: '💔', label: 'Heartbreak', mixTitle: 'Heartbreak & Sad Mix', subtitle: 'Emotional & dard bhare gaane • Zero party interruptions' },
+  { id: 'lofi', emoji: '🎧', label: 'Lo-Fi & Chill', mixTitle: 'Lo-Fi, Chill & Late Night', subtitle: 'Soft acoustic, rainy & cozy late-night vibes' },
+  { id: 'long_drive', emoji: '🚗', label: 'Long Drive', mixTitle: 'Long Drive & Safar Mix', subtitle: 'Highway road trip & feel-good safar tracks' },
+  { id: 'ghazal', emoji: '🥀', label: 'Ghazal', mixTitle: 'Ghazal & Mehfil Mix', subtitle: 'Jagjit Singh, Pankaj Udhas & soulful timeless ghazals' },
+  { id: 'party', emoji: '🎉', label: 'Party', mixTitle: 'Party & Desi Beats', subtitle: 'High-energy dance, club & celebration bangers' },
+  { id: 'attitude', emoji: '👑', label: 'Attitude', mixTitle: 'Attitude & Workout Mix', subtitle: 'Punjabi swag, gym energy & beast-mode tracks' },
+  { id: 'retro_90s', emoji: '📼', label: '90s', mixTitle: '90s Magic & Retro', subtitle: 'Kumar Sanu, Udit, Alka & golden cassette classics' },
+  { id: 'sufi', emoji: '🕊️', label: 'Sufi', mixTitle: 'Sufi & Roohani Soul', subtitle: 'Nusrat, Rahat, A.R. Rahman & spiritual sukoon' },
+  { id: 'bhakti', emoji: '🙏', label: 'Bhakti', mixTitle: 'Bhakti & Bhajan', subtitle: 'Aarti, Hanuman Chalisa, mantras & morning peace' },
+];
+
+const MOOD_PILL_ARTISTS: Record<Exclude<HomeMoodPillId, 'all'>, string[]> = {
+  romance: ['Arijit Singh', 'Atif Aslam', 'KK', 'Shreya Ghoshal', 'Pritam', 'Armaan Malik', 'Jubin Nautiyal', 'Sachet-Parampara'],
+  heartbreak: ['B Praak', 'Arijit Singh', 'Atif Aslam', 'Darshan Raval', 'Mithoon', 'Jubin Nautiyal', 'KK'],
+  lofi: ['Anuv Jain', 'Prateek Kuhad', 'Jasleen Royal', 'Lucky Ali', 'Amit Trivedi', 'Mohit Chauhan'],
+  long_drive: ['Mohit Chauhan', 'Lucky Ali', 'Pritam', 'Shankar-Ehsaan-Loy', 'Amit Trivedi', 'Sanam'],
+  ghazal: ['Jagjit Singh', 'Rahat Fateh Ali Khan', 'Nusrat Fateh Ali Khan', 'Lata Mangeshkar'],
+  party: ['Yo Yo Honey Singh', 'Badshah', 'Mika Singh', 'Neha Kakkar', 'Diljit Dosanjh', 'Vishal-Shekhar'],
+  attitude: ['Sidhu Moose Wala', 'Diljit Dosanjh', 'Karan Aujla', 'AP Dhillon', 'Shubh', 'King', 'Badshah'],
+  retro_90s: ['Kumar Sanu', 'Udit Narayan', 'Alka Yagnik', 'Sonu Nigam', 'Lata Mangeshkar', 'Kishore Kumar'],
+  sufi: ['A.R. Rahman', 'Rahat Fateh Ali Khan', 'Nusrat Fateh Ali Khan', 'Javed Ali'],
+  bhakti: [],
+};
+
+export function getTracksForMoodPill(moodId: Exclude<HomeMoodPillId, 'all'>): QueueTrack[] {
+  if (moodId === 'bhakti') {
+    return BHAKTI_BHAJAN_TRACKS.slice(0, 25);
+  }
+  if (moodId === 'retro_90s') {
+    return BEST_OF_90S_TRACKS.slice(0, 25);
+  }
+
+  const clusterMap: Record<Exclude<HomeMoodPillId, 'all' | 'bhakti' | 'retro_90s'>, VibeCluster> = {
+    romance: VIBE_CLUSTERS.modern_romance,
+    heartbreak: VIBE_CLUSTERS.sad_heartbreak,
+    lofi: VIBE_CLUSTERS.indie_sukoon,
+    long_drive: VIBE_CLUSTERS.travel_safar,
+    ghazal: VIBE_CLUSTERS.ghazal_soul,
+    party: VIBE_CLUSTERS.party_hiphop,
+    attitude: VIBE_CLUSTERS.punjabi_swag,
+    sufi: VIBE_CLUSTERS.sufi_soul,
+  };
+
+  const cluster = clusterMap[moodId];
+  const preferredArtists = MOOD_PILL_ARTISTS[moodId] || [];
+  const collected: QueueTrack[] = [];
+  const seenIds = new Set<string>();
+
+  const pushIfValid = (item: QueueTrack) => {
+    if (!item.id || seenIds.has(item.id)) return;
+    if (collected.some((c) => isDuplicateSong(c.title, item.title))) return;
+    if (!isCandidateMatchingCluster(item.title, item.artist, cluster)) return;
+    seenIds.add(item.id);
+    collected.push({
+      ...item,
+      thumbnail: item.thumbnail || `https://img.youtube.com/vi/${item.id}/mqdefault.jpg`,
+    });
+  };
+
+  const matchedArtists = ARTISTS_CATALOG.filter((a) =>
+    preferredArtists.some((n) => a.name.toLowerCase() === n.toLowerCase())
+  );
+
+  // First pass: keyword-matched tracks for this exact mood across preferred artists
+  for (let round = 0; round < 6 && collected.length < 25; round++) {
+    for (const art of matchedArtists) {
+      const track = art.topTracks?.[round];
+      if (!track) continue;
+      const comb = `${track.title} ${art.name}`.toLowerCase();
+      if (cluster.keywords.some((kw) => comb.includes(kw))) {
+        pushIfValid({
+          id: track.id,
+          title: track.title,
+          artist: art.name,
+          thumbnail: `https://img.youtube.com/vi/${track.id}/mqdefault.jpg`,
+          duration: track.duration,
+        });
+      }
+      if (collected.length >= 25) break;
+    }
+  }
+
+  // Second pass: fill remaining up to 25 from preferred mood artists (cluster-guarded)
+  for (let round = 0; round < 6 && collected.length < 25; round++) {
+    for (const art of matchedArtists) {
+      const track = art.topTracks?.[round];
+      if (!track) continue;
+      pushIfValid({
+        id: track.id,
+        title: track.title,
+        artist: art.name,
+        thumbnail: `https://img.youtube.com/vi/${track.id}/mqdefault.jpg`,
+        duration: track.duration,
+      });
+      if (collected.length >= 25) break;
+    }
+  }
+
+  return collected.slice(0, 25);
+}

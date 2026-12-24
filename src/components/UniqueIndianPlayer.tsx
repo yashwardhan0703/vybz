@@ -51,7 +51,10 @@ import {
 import {
   BEST_OF_90S_TRACKS,
   BHAKTI_BHAJAN_TRACKS,
+  HOME_MOOD_PILLS,
   getPersonalizedSuggestions,
+  getTracksForMoodPill,
+  type HomeMoodPillId,
 } from '../utils/vibeRecommender';
 import {
   navigateTo,
@@ -388,13 +391,19 @@ export default function UniqueIndianPlayer({
     })
   );
 
-  const visibleSuggestions = useMemo(
-    () =>
-      personalizedSuggestions.tracks
-        .filter((t) => !brokenSuggestionIds.has(t.id))
-        .slice(0, 25),
-    [personalizedSuggestions.tracks, brokenSuggestionIds]
+  const [selectedMoodPill, setSelectedMoodPill] = useState<HomeMoodPillId>('all');
+  const activeMoodMeta = useMemo(
+    () => HOME_MOOD_PILLS.find((m) => m.id === selectedMoodPill) || HOME_MOOD_PILLS[0],
+    [selectedMoodPill]
   );
+
+  const visibleSuggestions = useMemo(() => {
+    const source =
+      selectedMoodPill === 'all'
+        ? personalizedSuggestions.tracks
+        : getTracksForMoodPill(selectedMoodPill);
+    return source.filter((t) => !brokenSuggestionIds.has(t.id)).slice(0, 25);
+  }, [selectedMoodPill, personalizedSuggestions.tracks, brokenSuggestionIds]);
 
   const visibleBest90s = useMemo(
     () => BEST_OF_90S_TRACKS.filter((t) => !broken90sIds.has(t.id)).slice(0, 25),
@@ -2083,6 +2092,41 @@ export default function UniqueIndianPlayer({
                 )}
 
                 {/* ========================================================
+                    COMPACT TOP MOOD PILLS (YouTube Music Style)
+                   ======================================================== */}
+                {activeCategory === 'all' && (
+                  <div
+                    role="tablist"
+                    aria-label="Mood & Vibe Filters"
+                    className="no-scrollbar flex items-center gap-2 overflow-x-auto [touch-action:pan-x_pan-y] pb-0.5"
+                  >
+                    {HOME_MOOD_PILLS.map((pill) => {
+                      const isActive = selectedMoodPill === pill.id;
+                      return (
+                        <button
+                          key={pill.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={isActive}
+                          onClick={() => {
+                            setSelectedMoodPill(pill.id);
+                            suggestionsScrollRef.current?.scrollTo({ left: 0, behavior: 'smooth' });
+                          }}
+                          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer active:scale-95 ${
+                            isActive
+                              ? 'border-amber-400 bg-amber-400 text-black shadow-md shadow-amber-500/20'
+                              : 'border-white/10 bg-[#0e1420] text-white/80 hover:border-amber-400/40 hover:bg-[#141c2b] hover:text-white'
+                          }`}
+                        >
+                          <span aria-hidden="true">{pill.emoji}</span>
+                          <span>{pill.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* ========================================================
                     SUGGESTED FOR YOU — VYBZ SIGNATURE HORIZONTAL CAROUSEL
                    ======================================================== */}
                 {activeCategory === 'all' && visibleSuggestions.length > 0 && (
@@ -2092,11 +2136,35 @@ export default function UniqueIndianPlayer({
                         <div className="flex items-center gap-2">
                           <Sparkles size={15} className="text-amber-400 shrink-0" />
                           <h2 className="text-base sm:text-xl font-bold text-white truncate">
-                            Suggested For You
+                            {selectedMoodPill === 'all' ? 'Suggested For You' : `${activeMoodMeta.emoji} ${activeMoodMeta.mixTitle}`}
                           </h2>
+                          {selectedMoodPill !== 'all' && visibleSuggestions[0] && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const first = visibleSuggestions[0];
+                                onPlayCustomVideoId(
+                                  first.id,
+                                  first.title,
+                                  first.artist,
+                                  first.thumbnail,
+                                  visibleSuggestions,
+                                  0,
+                                  true,
+                                  first.duration
+                                );
+                              }}
+                              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-bold text-black hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+                            >
+                              <Play size={10} fill="black" />
+                              <span>Play Mix</span>
+                            </button>
+                          )}
                         </div>
                         <p className="text-[0.68rem] sm:text-xs text-white/50 truncate mt-0.5">
-                          {personalizedSuggestions.subtitle}
+                          {selectedMoodPill === 'all'
+                            ? personalizedSuggestions.subtitle
+                            : activeMoodMeta.subtitle}
                         </p>
                       </div>
 
