@@ -68,25 +68,25 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "3:43"
       },
       {
-        "id": "VJCoDjStos0",
+        "id": "B9CGEsexO24",
         "title": "Badtameez Dil",
         "album": "Yeh Jawaani Hai Deewani",
         "duration": "4:12"
       },
       {
-        "id": "4coEYCvx-qk",
+        "id": "5Ak-7bMXLGo",
         "title": "Balam Pichkari",
         "album": "Yeh Jawaani Hai Deewani",
         "duration": "4:49"
       },
       {
-        "id": "R6g_k5xq1GM",
+        "id": "QYO6AlxiRE4",
         "title": "Subhanallah",
         "album": "Yeh Jawaani Hai Deewani",
         "duration": "4:09"
       },
       {
-        "id": "J_DWkWqANyU",
+        "id": "1cDoRqPnCXU",
         "title": "Dilliwaali Girlfriend",
         "album": "Yeh Jawaani Hai Deewani",
         "duration": "4:20"
@@ -110,19 +110,19 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "4:47"
       },
       {
-        "id": "P-V3n5_Qy5k",
+        "id": "EHCG8kno2Lg",
         "title": "Tu Jaane Na",
         "album": "Ajab Prem Ki Ghazab Kahani",
         "duration": "5:38"
       },
       {
-        "id": "Grr0Exhy-lQ",
+        "id": "5PoptCZnS6A",
         "title": "Kalank Title Track",
         "album": "Kalank",
         "duration": "5:11"
       },
       {
-        "id": "5uY3z5U_ayY",
+        "id": "1tsCjcq0G-U",
         "title": "O Maahi",
         "album": "Dunki",
         "duration": "3:53"
@@ -167,7 +167,7 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "6:54"
       },
       {
-        "id": "c-W01X6Zz6M",
+        "id": "xwwAVRyNmgQ",
         "title": "Jai Ho",
         "album": "Slumdog Millionaire",
         "duration": "5:19"
@@ -179,7 +179,7 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "5:41"
       },
       {
-        "id": "xNqU2zPkWL8",
+        "id": "jDn2bn7_YSM",
         "title": "Maa Tujhe Salaam",
         "album": "Vande Mataram",
         "duration": "6:12"
@@ -191,7 +191,7 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "5:18"
       },
       {
-        "id": "8rZ6a5B_UoI",
+        "id": "4dY7aUhLGnE",
         "title": "Dil Se Re",
         "album": "Dil Se",
         "duration": "6:44"
@@ -203,73 +203,73 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "5:09"
       },
       {
-        "id": "f6vUSs4pjDY",
+        "id": "mrdRHsIkK_c",
         "title": "Enna Sona",
         "album": "OK Jaanu",
         "duration": "3:33"
       },
       {
-        "id": "O-zfZ3Uf_c8",
+        "id": "YYq0zm67bH8",
         "title": "Jashn-E-Bahaara",
         "album": "Jodhaa Akbar",
         "duration": "5:15"
       },
       {
-        "id": "6vYn_kY-Z1Y",
+        "id": "V9mN0qBgEzQ",
         "title": "Tu Hi Re",
         "album": "Bombay",
         "duration": "7:14"
       },
       {
-        "id": "Y7B0T_ZfC98",
+        "id": "4YbAaRFk70o",
         "title": "Khwaja Mere Khwaja",
         "album": "Jodhaa Akbar",
         "duration": "6:58"
       },
       {
-        "id": "qfZ3rM7oKxQ",
+        "id": "6MgsHSAcI9k",
         "title": "Nadaan Parinde",
         "album": "Rockstar",
         "duration": "6:26"
       },
       {
-        "id": "3vK9pL_Z0aM",
+        "id": "Hu6hvzyS_ZY",
         "title": "Patakha Guddi",
         "album": "Highway",
         "duration": "4:44"
       },
       {
-        "id": "jR6v0Y_L7m8",
+        "id": "KbF05fKNT2M",
         "title": "Rehna Tu",
         "album": "Delhi-6",
         "duration": "6:51"
       },
       {
-        "id": "dK_6Z9mX0aY",
+        "id": "dkedupX73xs",
         "title": "Urvashi Urvashi",
         "album": "Humse Hai Muqabla",
         "duration": "5:39"
       },
       {
-        "id": "vK_0Y_7mZ9o",
+        "id": "iDQ1qjCevZE",
         "title": "Roja Janeman",
         "album": "Roja",
         "duration": "5:06"
       },
       {
-        "id": "8Z_0mX_K7aM",
+        "id": "OTaYCjy9vXg",
         "title": "Radha Kaise Na Jale",
         "album": "Lagaan",
         "duration": "5:34"
       },
       {
-        "id": "mK_7Z9mX0aY",
+        "id": "zKnbBXdanGc",
         "title": "Chupke Se",
         "album": "Saathiya",
         "duration": "6:04"
       },
       {
-        "id": "aK_0Y_7mZ9o",
+        "id": "_ikZtcgAMxo",
         "title": "Luka Chuppi",
         "album": "Rang De Basanti",
         "duration": "6:37"
@@ -320,7 +320,7 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "5:41"
       },
       {
-        "id": "vMv3vK6V0j4",
+        "id": "muxtRRMmyhc",
         "title": "Shayad",
         "album": "Love Aaj Kal",
         "duration": "4:07"
@@ -338,13 +338,13 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "4:40"
       },
       {
-        "id": "f6vUSs4pjDY",
+        "id": "mrdRHsIkK_c",
         "title": "Enna Sona",
         "album": "OK Jaanu",
         "duration": "3:33"
       },
       {
-        "id": "VAdGW7QDJUI",
+        "id": "F_jU1KI82kw",
         "title": "Chaleya",
         "album": "Jawan",
         "duration": "3:20"
@@ -356,7 +356,7 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "3:53"
       },
       {
-        "id": "sazKnskXoQ4",
+        "id": "_Wv2iV8b0hA",
         "title": "Satranga",
         "album": "Animal",
         "duration": "4:31"
@@ -368,7 +368,7 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "4:21"
       },
       {
-        "id": "z-diRlyUj9Y",
+        "id": "P5VY01VKL-E",
         "title": "Raabta (Kehte Hain Khuda)",
         "album": "Agent Vinod",
         "duration": "4:04"
@@ -386,13 +386,13 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "3:50"
       },
       {
-        "id": "H2f7MZUsvVE",
+        "id": "H2f7MZaw3Yo",
         "title": "Samjhawan",
         "album": "Humpty Sharma Ki Dulhania",
         "duration": "4:25"
       },
       {
-        "id": "Wd2abR5ZqjM",
+        "id": "tM2-J3_zi8U",
         "title": "Phir Bhi Tumko Chahunga",
         "album": "Half Girlfriend",
         "duration": "5:51"
@@ -503,31 +503,31 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "3:55"
       },
       {
-        "id": "ptbkGpy1e3M",
+        "id": "kY7a_ReAcas",
         "title": "Kho Gaye Hum Kahan",
         "album": "Baar Baar Dekho",
         "duration": "3:34"
       },
       {
-        "id": "3e0X6sM1VlQ",
+        "id": "d1NzVUFb528",
         "title": "Dance Basanti",
         "album": "Ungli",
         "duration": "3:41"
       },
       {
-        "id": "0WbB52v0xN8",
+        "id": "1ieSD44Yjyk",
         "title": "Bezubaan",
         "album": "ABCD",
         "duration": "4:41"
       },
       {
-        "id": "k-W0a6zYtV4",
+        "id": "U9f_YMWuorc",
         "title": "Babaji Ki Booti",
         "album": "Go Goa Gone",
         "duration": "3:48"
       },
       {
-        "id": "TGpG56pnHMU",
+        "id": "_NWaYjsz3qY",
         "title": "Sun Saathiya",
         "album": "ABCD 2",
         "duration": "3:40"
@@ -638,25 +638,25 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "3:56"
       },
       {
-        "id": "7zH8r7yQ1yI",
+        "id": "75xKVU9wTT4",
         "title": "Dus Bahane 2.0",
         "album": "Baaghi 3",
         "duration": "3:21"
       },
       {
-        "id": "ZTmF2v5gpKa",
+        "id": "ZTmF2v59CtI",
         "title": "Sheila Ki Jawani",
         "album": "Tees Maar Khan",
         "duration": "4:43"
       },
       {
-        "id": "K6KzE8Wq5_w",
+        "id": "cKs83ZQxYKA",
         "title": "Dard-E-Disco",
         "album": "Om Shanti Om",
         "duration": "4:31"
       },
       {
-        "id": "k2p34tXmYqU",
+        "id": "deKWaBIUjD4",
         "title": "Right Here Right Now",
         "album": "Bluffmaster",
         "duration": "3:40"
@@ -695,7 +695,7 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "5:12"
       },
       {
-        "id": "rTuxUAu311k",
+        "id": "B6xhz5sZ9Ec",
         "title": "Tera Hone Laga Hoon",
         "album": "Ajab Prem Ki Ghazab Kahani",
         "duration": "4:59"
@@ -707,25 +707,25 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "4:20"
       },
       {
-        "id": "P-V3n5_Qy5k",
+        "id": "EHCG8kno2Lg",
         "title": "Tu Jaane Na",
         "album": "Ajab Prem Ki Ghazab Kahani",
         "duration": "5:38"
       },
       {
-        "id": "w6q8H1Kk_Q4",
+        "id": "pkzOBl1p7y4",
         "title": "Jeene Laga Hoon",
         "album": "Ramaiya Vastavaiya",
         "duration": "3:56"
       },
       {
-        "id": "7bE4W2w-MhY",
+        "id": "-xjhuuVXcF0",
         "title": "Woh Lamhe Woh Baatein",
         "album": "Zeher",
         "duration": "5:18"
       },
       {
-        "id": "ilNt2S5oN4Q",
+        "id": "5mpq_4rzB1U",
         "title": "Tere Sang Yaara",
         "album": "Rustom",
         "duration": "4:50"
@@ -743,13 +743,13 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "4:52"
       },
       {
-        "id": "0Z0gP2w76Kk",
+        "id": "PP7WOMnT288",
         "title": "Bakhuda Tumhi Ho",
         "album": "Kismat Konnection",
         "duration": "4:53"
       },
       {
-        "id": "r6SireSgH7Q",
+        "id": "cE4atI_v-Z0",
         "title": "Main Rang Sharbaton Ka",
         "album": "Phata Poster Nikhla Hero",
         "duration": "4:23"
@@ -761,7 +761,7 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "3:56"
       },
       {
-        "id": "C_A9iYn9c6M",
+        "id": "nD7F40pQpyc",
         "title": "Be Intehaan",
         "album": "Race 2",
         "duration": "4:51"
@@ -773,7 +773,7 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "5:07"
       },
       {
-        "id": "A3q9X7VPdhg",
+        "id": "apyjqhAf4JQ",
         "title": "Hum Kis Gali Jaa Rahe Hai",
         "album": "Doorie",
         "duration": "5:01"
@@ -785,7 +785,7 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "4:16"
       },
       {
-        "id": "EbzR9N9i5nU",
+        "id": "PJWemSzExXs",
         "title": "Baarishein",
         "album": "Single",
         "duration": "4:35"
@@ -812,7 +812,7 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "4:08"
       },
       {
-        "id": "VAdGW7QDJUI",
+        "id": "F_jU1KI82kw",
         "title": "Chaleya",
         "album": "Jawan",
         "duration": "3:20"
@@ -860,7 +860,7 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "3:19"
       },
       {
-        "id": "vMv3vK6V0j4",
+        "id": "muxtRRMmyhc",
         "title": "Dippam Dappam",
         "album": "KRK",
         "duration": "3:37"
@@ -878,13 +878,13 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "3:24"
       },
       {
-        "id": "f6vUSs4pjDY",
+        "id": "mrdRHsIkK_c",
         "title": "Once Upon a Time",
         "album": "Vikram",
         "duration": "2:24"
       },
       {
-        "id": "sazKnskXoQ4",
+        "id": "_Wv2iV8b0hA",
         "title": "Beast Mode",
         "album": "Beast",
         "duration": "3:39"
@@ -896,7 +896,7 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "3:36"
       },
       {
-        "id": "z-diRlyUj9Y",
+        "id": "P5VY01VKL-E",
         "title": "Sirikkadhey",
         "album": "Remo",
         "duration": "3:58"
@@ -908,13 +908,13 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "4:45"
       },
       {
-        "id": "H2f7MZUsvVE",
+        "id": "H2f7MZaw3Yo",
         "title": "Marana Mass",
         "album": "Petta",
         "duration": "3:36"
       },
       {
-        "id": "Wd2abR5ZqjM",
+        "id": "tM2-J3_zi8U",
         "title": "VIP Title Track",
         "album": "Velaiilla Pattadhari",
         "duration": "3:42"
@@ -1001,49 +1001,49 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "7:20"
       },
       {
-        "id": "4kF7j8Q-3-U",
+        "id": "uC3DmRfEigg",
         "title": "Mitwa",
         "album": "Lagaan",
         "duration": "6:47"
       },
       {
-        "id": "8yK6s6D5dHQ",
+        "id": "4etD9K7yN-I",
         "title": "Main Nikla Gaddi Leke",
         "album": "Gadar",
         "duration": "5:26"
       },
       {
-        "id": "pLqL8Jk8Q3A",
+        "id": "ODu7OyAqK-Q",
         "title": "Pehla Nasha",
         "album": "Jo Jeeta Wohi Sikandar",
         "duration": "4:51"
       },
       {
-        "id": "H6w3P4U_K2A",
+        "id": "kfn_ZI0aolk",
         "title": "Papa Kehte Hain",
         "album": "Qayamat Se Qayamat Tak",
         "duration": "5:55"
       },
       {
-        "id": "k7y0A4v-06A",
+        "id": "s_fdQXXDSLw",
         "title": "Jaadu Teri Nazar",
         "album": "Darr",
         "duration": "4:41"
       },
       {
-        "id": "9T-M1U47zU8",
+        "id": "bH_8yww6BAI",
         "title": "Tu Cheez Badi Hai Mast",
         "album": "Mohra",
         "duration": "6:17"
       },
       {
-        "id": "8l4kP8X5R7o",
+        "id": "Irr3fsN9G9c",
         "title": "Tip Tip Barsa Paani",
         "album": "Mohra",
         "duration": "5:58"
       },
       {
-        "id": "7Y4v1s-7R2w",
+        "id": "bKZTnnFU9HA",
         "title": "Kuch Kuch Hota Hai",
         "album": "Kuch Kuch Hota Hai",
         "duration": "4:56"
@@ -1070,109 +1070,109 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "2:59"
       },
       {
-        "id": "k4yXQkGLeAA",
+        "id": "NbyHNASFi6U",
         "title": "Blue Eyes",
         "album": "Single",
         "duration": "3:40"
       },
       {
-        "id": "klMW8_9R_6M",
+        "id": "NrXdauEv9HY",
         "title": "Dope Shope",
         "album": "International Villager",
         "duration": "3:09"
       },
       {
-        "id": "TvNG6yqG2qA",
+        "id": "suDOhCmtCcI",
         "title": "Love Dose",
         "album": "Desi Kalakaar",
         "duration": "3:48"
       },
       {
-        "id": "gV_R9_kX0aM",
+        "id": "RvazQOqAWNc",
         "title": "Desi Kalakaar",
         "album": "Desi Kalakaar",
         "duration": "4:19"
       },
       {
-        "id": "7vK9_mX0aZ8",
+        "id": "_OS2FSIpQ2s",
         "title": "Dheere Dheere",
         "album": "Single",
         "duration": "3:32"
       },
       {
-        "id": "bK_0Y_7mZ9o",
+        "id": "k_g0BBbY--I",
         "title": "Angreji Beat",
         "album": "International Villager",
         "duration": "3:30"
       },
       {
-        "id": "mK_8Z9mX0aY",
+        "id": "5D8wwE4_3sE",
         "title": "Makhna",
         "album": "Single",
         "duration": "3:03"
       },
       {
-        "id": "vK_9mX0aZ7o",
+        "id": "x8F5dz8kv1w",
         "title": "Chaar Botal Vodka",
         "album": "Ragini MMS 2",
         "duration": "3:45"
       },
       {
-        "id": "8K_0Y_7mZ9o",
+        "id": "c-qW_8WddIY",
         "title": "Lungi Dance",
         "album": "Chennai Express",
         "duration": "4:36"
       },
       {
-        "id": "jK_9mX0aZ7o",
+        "id": "1qYq47T8CrE",
         "title": "Sunny Sunny",
         "album": "Yaariyan",
         "duration": "3:58"
       },
       {
-        "id": "xK_0Y_7mZ9o",
+        "id": "uom_jWSs_44",
         "title": "Party All Night",
         "album": "Boss",
         "duration": "4:42"
       },
       {
-        "id": "yK_9mX0aZ7o",
+        "id": "5AcxBxIm-t8",
         "title": "High Heels",
         "album": "Ki & Ka",
         "duration": "3:32"
       },
       {
-        "id": "aK_8Z9mX0aY",
+        "id": "XDCuS2mvaW8",
         "title": "Yaar Naa Miley",
         "album": "Kick",
         "duration": "4:03"
       },
       {
-        "id": "dK_0Y_7mZ9o",
+        "id": "6jmAo0O9A1A",
         "title": "Birthday Bash",
         "album": "Dilliwaali Zaalim Girlfriend",
         "duration": "4:06"
       },
       {
-        "id": "pK_9mX0aZ7o",
+        "id": "VX5_ejScW-Y",
         "title": "Kuley Kuley",
         "album": "Honey 3.0",
         "duration": "3:20"
       },
       {
-        "id": "qK_0Y_7mZ9o",
+        "id": "5oExKMYIE9U",
         "title": "Kalaastar",
         "album": "Honey 3.0",
         "duration": "3:35"
       },
       {
-        "id": "rK_9mX0aZ7o",
+        "id": "XO8wew38VM8",
         "title": "Millionaire",
         "album": "GLORY",
         "duration": "3:18"
       },
       {
-        "id": "sK_0Y_7mZ9o",
+        "id": "hZdfe7E1XR8",
         "title": "Gatividhi",
         "album": "Single",
         "duration": "3:41"
@@ -1259,49 +1259,49 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "5:21"
       },
       {
-        "id": "7q4u7kQ9z8w",
+        "id": "HoDgYV1NzAI",
         "title": "Dil Chahta Hai",
         "album": "Dil Chahta Hai",
         "duration": "5:11"
       },
       {
-        "id": "8R3V1u9uT6Y",
+        "id": "XllMnMHdiLE",
         "title": "Mitwa",
         "album": "Kabhi Alvida Naa Kehna",
         "duration": "6:22"
       },
       {
-        "id": "9m4T2X1Z7oA",
+        "id": "Pc5E85h1NcM",
         "title": "Rock On",
         "album": "Rock On!!",
         "duration": "3:58"
       },
       {
-        "id": "g7t8v0X5R7w",
+        "id": "4dsFQFCvVGU",
         "title": "Kajra Re",
         "album": "Bunty Aur Babli",
         "duration": "8:02"
       },
       {
-        "id": "6l4u7k9Y8zY",
+        "id": "x9FDSf1YLMo",
         "title": "Uff Teri Adaa",
         "album": "Karthik Calling Karthik",
         "duration": "5:04"
       },
       {
-        "id": "7R5v1u9m6T2",
+        "id": "Ax0G_P2dSBw",
         "title": "Zinda",
         "album": "Bhaag Milkha Bhaag",
         "duration": "3:31"
       },
       {
-        "id": "4kL7j8Q-3-Y",
+        "id": "fj2hNnuZgpA",
         "title": "Sajde",
         "album": "Kill Dil",
         "duration": "5:25"
       },
       {
-        "id": "9R2v1s-7R2w",
+        "id": "Ffkn-P61CgM",
         "title": "Pretty Woman",
         "album": "Kal Ho Naa Ho",
         "duration": "5:53"
@@ -1316,121 +1316,121 @@ export const ARTISTS_CATALOG: Artist[] = [
     "bgColor": "#701a75",
     "topTracks": [
       {
-        "id": "8Z0mX_K7aM1",
+        "id": "hkweP9AB9mU",
         "title": "Sunn Raha Hai Na Tu",
         "album": "Aashiqui 2",
         "duration": "6:30"
       },
       {
-        "id": "9Z0mX_K7aM2",
+        "id": "c7xOVwZ_JpE",
         "title": "Deewani Mastani",
         "album": "Bajirao Mastani",
         "duration": "5:40"
       },
       {
-        "id": "aZ0mX_K7aM3",
+        "id": "CWfCp96-yck",
         "title": "Teri Ore",
         "album": "Singh Is Kinng",
         "duration": "5:39"
       },
       {
-        "id": "bZ0mX_K7aM4",
+        "id": "pHkCDCrvOjo",
         "title": "Barso Re",
         "album": "Guru",
         "duration": "5:29"
       },
       {
-        "id": "cZ0mX_K7aM5",
+        "id": "k_7ps4EHVZ0",
         "title": "Chikni Chameli",
         "album": "Agneepath",
         "duration": "5:03"
       },
       {
-        "id": "dZ0mX_K7aM6",
+        "id": "9iIX4PBplAY",
         "title": "Kar Har Maidaan Fateh",
         "album": "Sanju",
         "duration": "5:11"
       },
       {
-        "id": "eZ0mX_K7aM7",
+        "id": "VAt6TO2gdko",
         "title": "Saans Mein Teri",
         "album": "Jab Tak Hai Jaan",
         "duration": "5:28"
       },
       {
-        "id": "fZ0mX_K7aM8",
+        "id": "BmWkUAU1ktk",
         "title": "Nagada Sang Dhol",
         "album": "Goliyon Ki Raasleela Ram-Leela",
         "duration": "4:33"
       },
       {
-        "id": "gZ0mX_K7aM9",
+        "id": "CU1tFtk_NFY",
         "title": "Ghoomar",
         "album": "Padmaavat",
         "duration": "4:42"
       },
       {
-        "id": "hZ0mX_K7aM0",
+        "id": "8qqA2feKu3g",
         "title": "Yeh Ishq Hai",
         "album": "Jab We Met",
         "duration": "4:44"
       },
       {
-        "id": "iZ0mX_K7aM1",
+        "id": "QHdxEyzNI00",
         "title": "Agar Tum Mil Jao",
         "album": "Zeher",
         "duration": "6:00"
       },
       {
-        "id": "jZ0mX_K7aM2",
+        "id": "FPsDQUboH8M",
         "title": "Zoobi Doobi",
         "album": "3 Idiots",
         "duration": "4:08"
       },
       {
-        "id": "kZ0mX_K7aM3",
+        "id": "k6a0ksWo1X4",
         "title": "Bahaara",
         "album": "I Hate Luv Storys",
         "duration": "5:25"
       },
       {
-        "id": "lZ0mX_K7aM4",
+        "id": "d8IT-16kA8M",
         "title": "Manwa Laage",
         "album": "Happy New Year",
         "duration": "4:31"
       },
       {
-        "id": "mZ0mX_K7aM5",
+        "id": "iZ5UItyEpGE",
         "title": "Dola Re Dola",
         "album": "Devdas",
         "duration": "6:35"
       },
       {
-        "id": "nZ0mX_K7aM6",
+        "id": "UrBbZ2f2H6U",
         "title": "Param Sundari",
         "album": "Mimi",
         "duration": "3:20"
       },
       {
-        "id": "oZ0mX_K7aM7",
+        "id": "pp8vAFFc5E0",
         "title": "Ghar More Pardesiya",
         "album": "Kalank",
         "duration": "5:19"
       },
       {
-        "id": "pZ0mX_K7aM8",
+        "id": "p22YcgOGMbc",
         "title": "Thoda Thoda Pyaar",
         "album": "Single",
         "duration": "4:04"
       },
       {
-        "id": "qZ0mX_K7aM9",
+        "id": "ASKJjJdXNU4",
         "title": "Ami Je Tomar",
         "album": "Bhool Bhulaiyaa 2",
         "duration": "6:12"
       },
       {
-        "id": "rZ0mX_K7aM0",
+        "id": "1y5FpWLtifk",
         "title": "Radha",
         "album": "Student of the Year",
         "duration": "5:41"
@@ -1535,31 +1535,31 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "3:29"
       },
       {
-        "id": "Ukl8A2t7Y3M",
+        "id": "V7LwfY5U5WI",
         "title": "Ranjha",
         "album": "Shershaah",
         "duration": "3:48"
       },
       {
-        "id": "7r4v1u9m6T2",
+        "id": "RLzC55ai0eo",
         "title": "Heeriye",
         "album": "Heeriye",
         "duration": "3:14"
       },
       {
-        "id": "ptbkGpy1e3M",
+        "id": "kY7a_ReAcas",
         "title": "Kho Gaye Hum Kahan",
         "album": "Baar Baar Dekho",
         "duration": "3:34"
       },
       {
-        "id": "8l4kP8X5R7o",
+        "id": "Irr3fsN9G9c",
         "title": "Din Shagna Da",
         "album": "Phillauri",
         "duration": "3:36"
       },
       {
-        "id": "9R3v1u9uT6Y",
+        "id": "bpiggjsWjPk",
         "title": "Nachde Ne Saare",
         "album": "Baar Baar Dekho",
         "duration": "3:30"
@@ -1646,49 +1646,49 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "7:01"
       },
       {
-        "id": "6l4u7k9Y8zY",
+        "id": "x9FDSf1YLMo",
         "title": "Namo Namo",
         "album": "Kedarnath",
         "duration": "5:22"
       },
       {
-        "id": "7zH8r7yQ1yI",
+        "id": "75xKVU9wTT4",
         "title": "Iktara",
         "album": "Wake Up Sid",
         "duration": "4:13"
       },
       {
-        "id": "8R3V1u9uT6Y",
+        "id": "XllMnMHdiLE",
         "title": "Qaafirana",
         "album": "Kedarnath",
         "duration": "5:42"
       },
       {
-        "id": "9m4T2X1Z7oA",
+        "id": "Pc5E85h1NcM",
         "title": "Pareshaan",
         "album": "Ishaqzaade",
         "duration": "4:53"
       },
       {
-        "id": "g7t8v0X5R7w",
+        "id": "4dsFQFCvVGU",
         "title": "London Thumakda",
         "album": "Queen",
         "duration": "3:50"
       },
       {
-        "id": "4kF7j8Q-3-U",
+        "id": "uC3DmRfEigg",
         "title": "Love You Zindagi",
         "album": "Dear Zindagi",
         "duration": "3:52"
       },
       {
-        "id": "8yK6s6D5dHQ",
+        "id": "4etD9K7yN-I",
         "title": "Emotional Atyachar",
         "album": "Dev.D",
         "duration": "3:54"
       },
       {
-        "id": "pLqL8Jk8Q3A",
+        "id": "ODu7OyAqK-Q",
         "title": "Sweetheart",
         "album": "Kedarnath",
         "duration": "3:32"
@@ -1799,25 +1799,25 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "6:11"
       },
       {
-        "id": "7k4v1u9m6T2",
+        "id": "Q9h-c9RvKOc",
         "title": "Maiyya Mainu",
         "album": "Jersey",
         "duration": "3:51"
       },
       {
-        "id": "8R3V1u9uT6Y",
+        "id": "XllMnMHdiLE",
         "title": "Humraah",
         "album": "Malang",
         "duration": "4:59"
       },
       {
-        "id": "9R3v1u9uT6Y",
+        "id": "bpiggjsWjPk",
         "title": "Rabb Manneya",
         "album": "Koi Jaane Na",
         "duration": "3:44"
       },
       {
-        "id": "6l4u7k9Y8zY",
+        "id": "x9FDSf1YLMo",
         "title": "Chhor Denge",
         "album": "Single",
         "duration": "4:18"
@@ -1868,7 +1868,7 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "7:11"
       },
       {
-        "id": "7k4v1u9m6T2",
+        "id": "Q9h-c9RvKOc",
         "title": "Taal Se Taal Mila",
         "album": "Taal",
         "duration": "6:18"
@@ -1880,73 +1880,73 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "5:41"
       },
       {
-        "id": "9R3v1u9uT6Y",
+        "id": "bpiggjsWjPk",
         "title": "Ghar Aaja Pardesi",
         "album": "DDLJ",
         "duration": "7:32"
       },
       {
-        "id": "8l4kP8X5R7o",
+        "id": "Irr3fsN9G9c",
         "title": "Tip Tip Barsa Paani",
         "album": "Mohra",
         "duration": "5:58"
       },
       {
-        "id": "7Y4v1s-7R2w",
+        "id": "bKZTnnFU9HA",
         "title": "Choli Ke Peeche",
         "album": "Khalnayak",
         "duration": "8:25"
       },
       {
-        "id": "6k4u7k9Y8zY",
+        "id": "A1vThUPUrmY",
         "title": "Dil Laga Liya Maine",
         "album": "Dil Hai Tumhaara",
         "duration": "4:38"
       },
       {
-        "id": "8yK6s6D5dHQ",
+        "id": "4etD9K7yN-I",
         "title": "Aaye Ho Meri Zindagi Mein",
         "album": "Raja Hindustani",
         "duration": "6:02"
       },
       {
-        "id": "H6w3P4U_K2A",
+        "id": "kfn_ZI0aolk",
         "title": "Kaho Naa Pyaar Hai",
         "album": "Kaho Naa Pyaar Hai",
         "duration": "7:03"
       },
       {
-        "id": "k7y0A4v-06A",
+        "id": "s_fdQXXDSLw",
         "title": "Kuch Kuch Hota Hai",
         "album": "Kuch Kuch Hota Hai",
         "duration": "4:56"
       },
       {
-        "id": "9T-M1U47zU8",
+        "id": "bH_8yww6BAI",
         "title": "Bole Chudiyan",
         "album": "Kabhi Khushi Kabhie Gham",
         "duration": "6:50"
       },
       {
-        "id": "pLqL8Jk8Q3A",
+        "id": "ODu7OyAqK-Q",
         "title": "Suraj Hua Maddham",
         "album": "Kabhi Khushi Kabhie Gham",
         "duration": "7:08"
       },
       {
-        "id": "4kF7j8Q-3-U",
+        "id": "uC3DmRfEigg",
         "title": "Ae Mere Humsafar",
         "album": "Baazigar",
         "duration": "5:56"
       },
       {
-        "id": "8R3V1u9uT6Y",
+        "id": "XllMnMHdiLE",
         "title": "Gazab Ka Hai Din",
         "album": "Qayamat Se Qayamat Tak",
         "duration": "4:26"
       },
       {
-        "id": "g7t8v0X5R7w",
+        "id": "4dsFQFCvVGU",
         "title": "Hum Tumko Nigahon Mein",
         "album": "Garv",
         "duration": "6:01"
@@ -1979,13 +1979,13 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "5:53"
       },
       {
-        "id": "snH8B-zf_EY",
+        "id": "WD5etEr9fM0",
         "title": "Samjho Na LyRics| Himesh Reshmiyaan| LyRics WriTes",
         "album": "Himesh Reshammiya Hits",
         "duration": "6:21"
       },
       {
-        "id": "b4b1cMVZOUU",
+        "id": "EvMKzUCifiU",
         "title": "Full Video: Hookah Bar | Khiladi 786 | Akshay Kumar & Asin | Himesh Reshammiya",
         "album": "Himesh Reshammiya Hits",
         "duration": "2:55"
@@ -2039,43 +2039,43 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "4:09"
       },
       {
-        "id": "6l4u7k9Y8zY",
+        "id": "x9FDSf1YLMo",
         "title": "Aashiq Banaya Aapne",
         "album": "Aashiq Banaya Aapne",
         "duration": "6:04"
       },
       {
-        "id": "7zH8r7yQ1yI",
+        "id": "75xKVU9wTT4",
         "title": "Jhalak Dikhlaaja",
         "album": "Aksar",
         "duration": "5:08"
       },
       {
-        "id": "8R3V1u9uT6Y",
+        "id": "XllMnMHdiLE",
         "title": "Tera Suroor",
         "album": "Aap Kaa Surroor",
         "duration": "5:41"
       },
       {
-        "id": "9m4T2X1Z7oA",
+        "id": "Pc5E85h1NcM",
         "title": "Hookah Bar",
         "album": "Khiladi 786",
         "duration": "4:15"
       },
       {
-        "id": "g7t8v0X5R7w",
+        "id": "4dsFQFCvVGU",
         "title": "Chhed De Pyar Ki Baat",
         "album": "Aap Kaa Surroor",
         "duration": "4:52"
       },
       {
-        "id": "4kF7j8Q-3-U",
+        "id": "uC3DmRfEigg",
         "title": "Zara Jhoom Jhoom",
         "album": "Tom Dick and Harry",
         "duration": "5:32"
       },
       {
-        "id": "8yK6s6D5dHQ",
+        "id": "4etD9K7yN-I",
         "title": "Samjho Na",
         "album": "Aap Kaa Surroor",
         "duration": "5:06"
@@ -2168,43 +2168,43 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "4:31"
       },
       {
-        "id": "7r4v1u9m6T2",
+        "id": "RLzC55ai0eo",
         "title": "Baarishein",
         "album": "Single",
         "duration": "3:27"
       },
       {
-        "id": "8l4kP8X5R7o",
+        "id": "Irr3fsN9G9c",
         "title": "Alag Aasman",
         "album": "Single",
         "duration": "3:32"
       },
       {
-        "id": "9R3v1u9uT6Y",
+        "id": "bpiggjsWjPk",
         "title": "Gul",
         "album": "Single",
         "duration": "3:37"
       },
       {
-        "id": "6k4u7k9Y8zY",
+        "id": "A1vThUPUrmY",
         "title": "Mishri",
         "album": "Single",
         "duration": "3:19"
       },
       {
-        "id": "4kL7j8Q-3-Y",
+        "id": "fj2hNnuZgpA",
         "title": "Ocean",
         "album": "Single",
         "duration": "3:40"
       },
       {
-        "id": "7k4v1u9m6T2",
+        "id": "Q9h-c9RvKOc",
         "title": "Riha",
         "album": "Single",
         "duration": "3:14"
       },
       {
-        "id": "8yK6s6D5dHQ",
+        "id": "4etD9K7yN-I",
         "title": "Maula",
         "album": "Single",
         "duration": "3:58"
@@ -2309,31 +2309,31 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "2:52"
       },
       {
-        "id": "7k4v1u9m6T2",
+        "id": "Q9h-c9RvKOc",
         "title": "No Love",
         "album": "Single",
         "duration": "2:50"
       },
       {
-        "id": "8l4kP8X5R7o",
+        "id": "Irr3fsN9G9c",
         "title": "Baller",
         "album": "Single",
         "duration": "2:28"
       },
       {
-        "id": "9R3v1u9uT6Y",
+        "id": "bpiggjsWjPk",
         "title": "Elevated",
         "album": "Single",
         "duration": "3:20"
       },
       {
-        "id": "6l4u7k9Y8zY",
+        "id": "x9FDSf1YLMo",
         "title": "Cheques",
         "album": "Still Rollin",
         "duration": "3:04"
       },
       {
-        "id": "4kF7j8Q-3-U",
+        "id": "uC3DmRfEigg",
         "title": "We Rollin",
         "album": "Single",
         "duration": "3:19"
@@ -2438,31 +2438,31 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "3:06"
       },
       {
-        "id": "7zH8r7yQ1yI",
+        "id": "75xKVU9wTT4",
         "title": "Jugnu",
         "album": "Single",
         "duration": "3:51"
       },
       {
-        "id": "8R3V1u9uT6Y",
+        "id": "XllMnMHdiLE",
         "title": "Genda Phool",
         "album": "Single",
         "duration": "2:51"
       },
       {
-        "id": "9m4T2X1Z7oA",
+        "id": "Pc5E85h1NcM",
         "title": "DJ Waley Babu",
         "album": "Single",
         "duration": "2:50"
       },
       {
-        "id": "g7t8v0X5R7w",
+        "id": "4dsFQFCvVGU",
         "title": "Kala Chashma",
         "album": "Baar Baar Dekho",
         "duration": "3:07"
       },
       {
-        "id": "6k4u7k9Y8zY",
+        "id": "A1vThUPUrmY",
         "title": "Garmi",
         "album": "Street Dancer 3D",
         "duration": "3:02"
@@ -2537,61 +2537,61 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "3:06"
       },
       {
-        "id": "7k4v1u9m6T2",
+        "id": "Q9h-c9RvKOc",
         "title": "Malang Sajna",
         "album": "Single",
         "duration": "3:11"
       },
       {
-        "id": "8l4kP8X5R7o",
+        "id": "Irr3fsN9G9c",
         "title": "Mehendi Wale Haath",
         "album": "Single",
         "duration": "3:40"
       },
       {
-        "id": "9R3v1u9uT6Y",
+        "id": "bpiggjsWjPk",
         "title": "Chura Liya",
         "album": "Single",
         "duration": "4:02"
       },
       {
-        "id": "6l4u7k9Y8zY",
+        "id": "x9FDSf1YLMo",
         "title": "Tanhaai",
         "album": "Single",
         "duration": "4:46"
       },
       {
-        "id": "4kF7j8Q-3-U",
+        "id": "uC3DmRfEigg",
         "title": "Patli Kamariya",
         "album": "Single",
         "duration": "3:10"
       },
       {
-        "id": "8yK6s6D5dHQ",
+        "id": "4etD9K7yN-I",
         "title": "Is Qadar",
         "album": "Single",
         "duration": "3:48"
       },
       {
-        "id": "H6w3P4U_K2A",
+        "id": "kfn_ZI0aolk",
         "title": "Dil Tod Ke",
         "album": "Single",
         "duration": "4:42"
       },
       {
-        "id": "k7y0A4v-06A",
+        "id": "s_fdQXXDSLw",
         "title": "Lut Gaye",
         "album": "Single",
         "duration": "3:48"
       },
       {
-        "id": "9T-M1U47zU8",
+        "id": "bH_8yww6BAI",
         "title": "Shiv Tandav Stotram",
         "album": "Devotional",
         "duration": "5:12"
       },
       {
-        "id": "pLqL8Jk8Q3A",
+        "id": "ODu7OyAqK-Q",
         "title": "Shree Hanuman Chalisa",
         "album": "Devotional",
         "duration": "9:45"
@@ -2612,19 +2612,19 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "5:06"
       },
       {
-        "id": "7j3Z0u6e6kM",
+        "id": "IN7E5WL29SE",
         "title": "Zara Sa",
         "album": "Jannat",
         "duration": "5:04"
       },
       {
-        "id": "gV_R9_kX0aM",
+        "id": "RvazQOqAWNc",
         "title": "Dil Ibaadat",
         "album": "Tum Mile",
         "duration": "5:29"
       },
       {
-        "id": "8rZ6a5B_UoI",
+        "id": "4dY7aUhLGnE",
         "title": "Kya Mujhe Pyaar Hai",
         "album": "Woh Lamhe",
         "duration": "4:40"
@@ -2636,91 +2636,91 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "5:41"
       },
       {
-        "id": "xNqU2zPkWL8",
+        "id": "jDn2bn7_YSM",
         "title": "Tu Hi Meri Shab Hai",
         "album": "Gangster",
         "duration": "6:28"
       },
       {
-        "id": "f6vUSs4pjDY",
+        "id": "mrdRHsIkK_c",
         "title": "Beete Lamhein",
         "album": "The Train",
         "duration": "5:33"
       },
       {
-        "id": "O-zfZ3Uf_c8",
+        "id": "YYq0zm67bH8",
         "title": "Labon Ko",
         "album": "Bhool Bhulaiyaa",
         "duration": "5:43"
       },
       {
-        "id": "6vYn_kY-Z1Y",
+        "id": "V9mN0qBgEzQ",
         "title": "Aankhon Mein Teri",
         "album": "Om Shanti Om",
         "duration": "4:03"
       },
       {
-        "id": "Y7B0T_ZfC98",
+        "id": "4YbAaRFk70o",
         "title": "Tadap Tadap",
         "album": "Hum Dil De Chuke Sanam",
         "duration": "6:37"
       },
       {
-        "id": "qfZ3rM7oKxQ",
+        "id": "6MgsHSAcI9k",
         "title": "Yaaron",
         "album": "Pal",
         "duration": "4:40"
       },
       {
-        "id": "3vK9pL_Z0aM",
+        "id": "Hu6hvzyS_ZY",
         "title": "Pyaar Ke Pal",
         "album": "Pal",
         "duration": "5:40"
       },
       {
-        "id": "jR6v0Y_L7m8",
+        "id": "KbF05fKNT2M",
         "title": "Tu Aashiqui Hai",
         "album": "Jhankaar Beats",
         "duration": "6:12"
       },
       {
-        "id": "dK_6Z9mX0aY",
+        "id": "dkedupX73xs",
         "title": "Sach Keh Raha Hai Deewana",
         "album": "Rehnaa Hai Terre Dil Mein",
         "duration": "5:28"
       },
       {
-        "id": "vK_0Y_7mZ9o",
+        "id": "iDQ1qjCevZE",
         "title": "Dus Bahane",
         "album": "Dus",
         "duration": "3:25"
       },
       {
-        "id": "8Z_0mX_K7aM",
+        "id": "OTaYCjy9vXg",
         "title": "O Meri Jaan",
         "album": "Life in a... Metro",
         "duration": "5:05"
       },
       {
-        "id": "mK_7Z9mX0aY",
+        "id": "zKnbBXdanGc",
         "title": "Mat Aazma Re",
         "album": "Murder 3",
         "duration": "4:11"
       },
       {
-        "id": "aK_0Y_7mZ9o",
+        "id": "_ikZtcgAMxo",
         "title": "Haan Tu Hain",
         "album": "Jannat",
         "duration": "5:25"
       },
       {
-        "id": "bK_9mX0aZ7o",
+        "id": "sZvtGXhVyY0",
         "title": "Zindagi Do Pal Ki",
         "album": "Kites",
         "duration": "4:15"
       },
       {
-        "id": "cK_0Y_7mZ9o",
+        "id": "9i1Ri8kPoec",
         "title": "Tu Jo Mila",
         "album": "Bajrangi Bhaijaan",
         "duration": "4:02"
@@ -2735,121 +2735,121 @@ export const ARTISTS_CATALOG: Artist[] = [
     "bgColor": "#7c2d12",
     "topTracks": [
       {
-        "id": "g0eO74AkPS8",
+        "id": "oq5Ocx_rEv8",
         "title": "Kal Ho Naa Ho",
         "album": "Kal Ho Naa Ho",
         "duration": "5:21"
       },
       {
-        "id": "k_0Y_7mZ911",
+        "id": "oWKgpB2zpgw",
         "title": "Abhi Mujh Mein Kahin",
         "album": "Agneepath",
         "duration": "6:04"
       },
       {
-        "id": "l_9mX0aZ711",
+        "id": "9sthJUHkzgI",
         "title": "Sandese Aate Hai",
         "album": "Border",
         "duration": "10:33"
       },
       {
-        "id": "m_0Y_7mZ911",
+        "id": "iqNS2Qe4pp0",
         "title": "Suraj Hua Maddham",
         "album": "Kabhi Khushi Kabhie Gham",
         "duration": "7:08"
       },
       {
-        "id": "n_9mX0aZ711",
+        "id": "DAYszemgPxc",
         "title": "Main Agar Kahoon",
         "album": "Om Shanti Om",
         "duration": "5:10"
       },
       {
-        "id": "o_0Y_7mZ911",
+        "id": "taSv__vPt6Y",
         "title": "Saathiya Title Track",
         "album": "Saathiya",
         "duration": "5:58"
       },
       {
-        "id": "p_9mX0aZ711",
+        "id": "jihgrkTp78Y",
         "title": "Soniyo",
         "album": "Raaz: The Mystery Continues",
         "duration": "5:30"
       },
       {
-        "id": "q_0Y_7mZ911",
+        "id": "doqNXyN0mKE",
         "title": "Bole Chudiyan",
         "album": "Kabhi Khushi Kabhie Gham",
         "duration": "6:50"
       },
       {
-        "id": "r_9mX0aZ711",
+        "id": "xteZNX3B4yA",
         "title": "Tumse Milke Dil Ka",
         "album": "Main Hoon Na",
         "duration": "6:02"
       },
       {
-        "id": "s_0Y_7mZ911",
+        "id": "qQXxrO-rhuE",
         "title": "Yeh Dil Deewana",
         "album": "Pardes",
         "duration": "7:04"
       },
       {
-        "id": "t_9mX0aZ711",
+        "id": "dKLpCMfxB5U",
         "title": "Dil Ne Yeh Kaha Hai Dil Se",
         "album": "Dhadkan",
         "duration": "7:05"
       },
       {
-        "id": "u_0Y_7mZ911",
+        "id": "qtz5mpvgAM0",
         "title": "Mere Haath Mein",
         "album": "Fanaa",
         "duration": "4:48"
       },
       {
-        "id": "v_9mX0aZ711",
+        "id": "GGoi6Dwri3U",
         "title": "Kabhi Khushi Kabhie Gham",
         "album": "K3G",
         "duration": "7:33"
       },
       {
-        "id": "w_0Y_7mZ911",
+        "id": "vKKIM2Fzu2g",
         "title": "Tenu Leke",
         "album": "Salaam-E-Ishq",
         "duration": "4:36"
       },
       {
-        "id": "x_9mX0aZ711",
+        "id": "p2VZqlps7OY",
         "title": "Deewana Tera",
         "album": "Deewana",
         "duration": "5:25"
       },
       {
-        "id": "y_0Y_7mZ911",
+        "id": "6bozsbwIONI",
         "title": "Bijuria",
         "album": "Mausam",
         "duration": "4:52"
       },
       {
-        "id": "z_9mX0aZ711",
+        "id": "N4Fl1e0crik",
         "title": "Guzaarish",
         "album": "Ghajini",
         "duration": "5:29"
       },
       {
-        "id": "1_0Y_7mZ911",
+        "id": "FPsDQUboH8M",
         "title": "Zoobi Doobi",
         "album": "3 Idiots",
         "duration": "4:08"
       },
       {
-        "id": "2_9mX0aZ711",
+        "id": "HPsxxBhv9kc",
         "title": "Do Pal",
         "album": "Veer-Zaara",
         "duration": "4:27"
       },
       {
-        "id": "3_0Y_7mZ911",
+        "id": "0eSVgD2V2AQ",
         "title": "Shukran Allah",
         "album": "Kurbaan",
         "duration": "4:49"
@@ -2888,7 +2888,7 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "4:14"
       },
       {
-        "id": "7RV4oty_0qw",
+        "id": "eWyYqYLNNuY",
         "title": "Zindagi Ke Safar Mein Guzar Jate Hain Jo Makam | Kishore Kumar | Lyrical song | #shayarkishore",
         "album": "Kishore Kumar Hits",
         "duration": "6:22"
@@ -2924,61 +2924,61 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "5:22"
       },
       {
-        "id": "Hen8cbNm5-0",
+        "id": "Lv5-fGsZNw8",
         "title": "Roop Tera Mastana",
         "album": "Aradhana",
         "duration": "3:45"
       },
       {
-        "id": "yWw_b5V-Q2w",
+        "id": "iyW4uJY2Jck",
         "title": "Pal Pal Dil Ke Paas",
         "album": "Blackmail",
         "duration": "5:27"
       },
       {
-        "id": "fVpPj2_u1Yw",
+        "id": "h78lTicDMSo",
         "title": "Yeh Shaam Mastani",
         "album": "Kati Patang",
         "duration": "4:36"
       },
       {
-        "id": "q8Y_u0_k5Xw",
+        "id": "-KS4Ne1zd2I",
         "title": "O Saathi Re",
         "album": "Muqaddar Ka Sikandar",
         "duration": "4:30"
       },
       {
-        "id": "7zH8r7yQ1yI",
+        "id": "75xKVU9wTT4",
         "title": "Zindagi Ek Safar Hai Suhana",
         "album": "Andaz",
         "duration": "4:24"
       },
       {
-        "id": "6l4u7k9Y8zY",
+        "id": "x9FDSf1YLMo",
         "title": "Chingari Koi Bhadke",
         "album": "Amar Prem",
         "duration": "5:38"
       },
       {
-        "id": "8R3V1u9uT6Y",
+        "id": "XllMnMHdiLE",
         "title": "Khaike Paan Banaraswala",
         "album": "Don",
         "duration": "3:57"
       },
       {
-        "id": "8yK6s6D5dHQ",
+        "id": "4etD9K7yN-I",
         "title": "Aane Wala Pal Jaane Wala Hai",
         "album": "Gol Maal",
         "duration": "4:40"
       },
       {
-        "id": "pLqL8Jk8Q3A",
+        "id": "ODu7OyAqK-Q",
         "title": "Ek Ladki Bheegi Bhaagi Si",
         "album": "Chalti Ka Naam Gaadi",
         "duration": "3:58"
       },
       {
-        "id": "4kF7j8Q-3-U",
+        "id": "uC3DmRfEigg",
         "title": "Tere Bina Zindagi Se",
         "album": "Aandhi",
         "duration": "5:53"
@@ -3029,7 +3029,7 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "3:57"
       },
       {
-        "id": "P4ofSL-n3s0",
+        "id": "vB1qh0eUv78",
         "title": "Lag Ja Gale Se Phir | Lata Mangeshkar Hits | Woh Kaun Thi? (1964)",
         "album": "Lata Mangeshkar Hits",
         "duration": "4:33"
@@ -3071,43 +3071,43 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "3:35"
       },
       {
-        "id": "7k4v1u9m6T2",
+        "id": "Q9h-c9RvKOc",
         "title": "Lag Jaa Gale",
         "album": "Woh Kaun Thi?",
         "duration": "4:18"
       },
       {
-        "id": "8l4kP8X5R7o",
+        "id": "Irr3fsN9G9c",
         "title": "Ajeeb Dastan Hai Yeh",
         "album": "Dil Apna Aur Preet Parai",
         "duration": "5:16"
       },
       {
-        "id": "9R3v1u9uT6Y",
+        "id": "bpiggjsWjPk",
         "title": "Tujhe Dekha Toh Yeh Jaana",
         "album": "DDLJ",
         "duration": "5:02"
       },
       {
-        "id": "6l4u7k9Y8zY",
+        "id": "x9FDSf1YLMo",
         "title": "Tere Bina Jiya Jaye Na",
         "album": "Ghar",
         "duration": "5:41"
       },
       {
-        "id": "4kF7j8Q-3-U",
+        "id": "uC3DmRfEigg",
         "title": "Kora Kagaz Tha Yeh Man Mera",
         "album": "Aradhana",
         "duration": "5:38"
       },
       {
-        "id": "8yK6s6D5dHQ",
+        "id": "4etD9K7yN-I",
         "title": "Hothon Mein Aisi Baat",
         "album": "Jewel Thief",
         "duration": "8:15"
       },
       {
-        "id": "H6w3P4U_K2A",
+        "id": "kfn_ZI0aolk",
         "title": "Piya Tose Naina Laage Re",
         "album": "Guide",
         "duration": "8:26"
@@ -3200,43 +3200,43 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "4:08"
       },
       {
-        "id": "7zH8r7yQ1yI",
+        "id": "75xKVU9wTT4",
         "title": "Chura Liya Hai Tumne Jo Dil Ko",
         "album": "Yaadon Ki Baaraat",
         "duration": "4:48"
       },
       {
-        "id": "8R3V1u9uT6Y",
+        "id": "XllMnMHdiLE",
         "title": "Kya Hua Tera Wada",
         "album": "Hum Kisise Kum Naheen",
         "duration": "4:24"
       },
       {
-        "id": "9m4T2X1Z7oA",
+        "id": "Pc5E85h1NcM",
         "title": "Gulabi Aankhen",
         "album": "The Train",
         "duration": "3:18"
       },
       {
-        "id": "g7t8v0X5R7w",
+        "id": "4dsFQFCvVGU",
         "title": "Likhe Jo Khat Tujhe",
         "album": "Kanyadaan",
         "duration": "4:32"
       },
       {
-        "id": "6k4u7k9Y8zY",
+        "id": "A1vThUPUrmY",
         "title": "Yeh Reshmi Zulfen",
         "album": "Do Raaste",
         "duration": "4:18"
       },
       {
-        "id": "4kF7j8Q-3-U",
+        "id": "uC3DmRfEigg",
         "title": "Baharon Phool Barsao",
         "album": "Suraj",
         "duration": "4:26"
       },
       {
-        "id": "8yK6s6D5dHQ",
+        "id": "4etD9K7yN-I",
         "title": "Parda Hai Parda",
         "album": "Amar Akbar Anthony",
         "duration": "7:58"
@@ -3329,43 +3329,43 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "4:58"
       },
       {
-        "id": "7k4v1u9m6T2",
+        "id": "Q9h-c9RvKOc",
         "title": "Kamli",
         "album": "Dhoom 3",
         "duration": "5:11"
       },
       {
-        "id": "8l4kP8X5R7o",
+        "id": "Irr3fsN9G9c",
         "title": "Dhoom Machale",
         "album": "Dhoom",
         "duration": "6:17"
       },
       {
-        "id": "9R3v1u9uT6Y",
+        "id": "bpiggjsWjPk",
         "title": "Beedi Jalaile",
         "album": "Omkara",
         "duration": "5:05"
       },
       {
-        "id": "6l4u7k9Y8zY",
+        "id": "x9FDSf1YLMo",
         "title": "Desi Girl",
         "album": "Dostana",
         "duration": "5:06"
       },
       {
-        "id": "4kF7j8Q-3-U",
+        "id": "uC3DmRfEigg",
         "title": "Dance Pe Chance",
         "album": "Rab Ne Bana Di Jodi",
         "duration": "4:22"
       },
       {
-        "id": "8yK6s6D5dHQ",
+        "id": "4etD9K7yN-I",
         "title": "Crazy Kiya Re",
         "album": "Dhoom 2",
         "duration": "4:54"
       },
       {
-        "id": "H6w3P4U_K2A",
+        "id": "kfn_ZI0aolk",
         "title": "Ainvayi Ainvayi",
         "album": "Band Baaja Baaraat",
         "duration": "4:25"
@@ -3470,31 +3470,31 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "5:18"
       },
       {
-        "id": "7zH8r7yQ1yI",
+        "id": "75xKVU9wTT4",
         "title": "Pee Loon",
         "album": "Once Upon A Time In Mumbaai",
         "duration": "4:48"
       },
       {
-        "id": "8R3V1u9uT6Y",
+        "id": "XllMnMHdiLE",
         "title": "Tujhe Bhula Diya",
         "album": "Anjaana Anjaani",
         "duration": "4:39"
       },
       {
-        "id": "9m4T2X1Z7oA",
+        "id": "Pc5E85h1NcM",
         "title": "Masakali",
         "album": "Delhi-6",
         "duration": "4:50"
       },
       {
-        "id": "g7t8v0X5R7w",
+        "id": "4dsFQFCvVGU",
         "title": "Matargashti",
         "album": "Tamasha",
         "duration": "5:28"
       },
       {
-        "id": "6k4u7k9Y8zY",
+        "id": "A1vThUPUrmY",
         "title": "Saadda Haq",
         "album": "Rockstar",
         "duration": "6:05"
@@ -3515,7 +3515,7 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "2:23"
       },
       {
-        "id": "C-33pdc8dUA",
+        "id": "UBOHA9a5NIQ",
         "title": "12 Ladke - Tony Kakkar , Neha Kakkar !",
         "album": "Neha Kakkar Hits",
         "duration": "2:26"
@@ -3581,49 +3581,49 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "4:01"
       },
       {
-        "id": "7k4v1u9m6T2",
+        "id": "Q9h-c9RvKOc",
         "title": "Dilbar",
         "album": "Satyameva Jayate",
         "duration": "3:04"
       },
       {
-        "id": "8l4kP8X5R7o",
+        "id": "Irr3fsN9G9c",
         "title": "Aankh Marey",
         "album": "Simmba",
         "duration": "3:32"
       },
       {
-        "id": "9R3v1u9uT6Y",
+        "id": "bpiggjsWjPk",
         "title": "O Saki Saki",
         "album": "Batla House",
         "duration": "3:11"
       },
       {
-        "id": "6l4u7k9Y8zY",
+        "id": "x9FDSf1YLMo",
         "title": "Garmi",
         "album": "Street Dancer 3D",
         "duration": "3:02"
       },
       {
-        "id": "4kF7j8Q-3-U",
+        "id": "uC3DmRfEigg",
         "title": "Mile Ho Tum",
         "album": "Fever",
         "duration": "4:22"
       },
       {
-        "id": "8yK6s6D5dHQ",
+        "id": "4etD9K7yN-I",
         "title": "Kar Gayi Chull",
         "album": "Kapoor & Sons",
         "duration": "3:07"
       },
       {
-        "id": "H6w3P4U_K2A",
+        "id": "kfn_ZI0aolk",
         "title": "Kala Chashma",
         "album": "Baar Baar Dekho",
         "duration": "3:07"
       },
       {
-        "id": "k7y0A4v-06A",
+        "id": "s_fdQXXDSLw",
         "title": "Cheez Badi",
         "album": "Machine",
         "duration": "3:42"
@@ -3704,55 +3704,55 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "4:03"
       },
       {
-        "id": "7k4v1u9m6T2",
+        "id": "Q9h-c9RvKOc",
         "title": "Raataan Lambiyan",
         "album": "Shershaah",
         "duration": "3:50"
       },
       {
-        "id": "8l4kP8X5R7o",
+        "id": "Irr3fsN9G9c",
         "title": "Lut Gaye",
         "album": "Single",
         "duration": "3:48"
       },
       {
-        "id": "9R3v1u9uT6Y",
+        "id": "bpiggjsWjPk",
         "title": "Tum Hi Aana",
         "album": "Marjaavaan",
         "duration": "4:09"
       },
       {
-        "id": "6l4u7k9Y8zY",
+        "id": "x9FDSf1YLMo",
         "title": "Humnava Mere",
         "album": "Single",
         "duration": "5:45"
       },
       {
-        "id": "4kF7j8Q-3-U",
+        "id": "uC3DmRfEigg",
         "title": "Taaron Ke Shehar",
         "album": "Single",
         "duration": "3:58"
       },
       {
-        "id": "8yK6s6D5dHQ",
+        "id": "4etD9K7yN-I",
         "title": "Dil Galti Kar Baitha Hai",
         "album": "Single",
         "duration": "4:17"
       },
       {
-        "id": "H6w3P4U_K2A",
+        "id": "kfn_ZI0aolk",
         "title": "Meri Aashiqui",
         "album": "Single",
         "duration": "4:30"
       },
       {
-        "id": "k7y0A4v-06A",
+        "id": "s_fdQXXDSLw",
         "title": "Kinna Sona",
         "album": "Marjaavaan",
         "duration": "4:33"
       },
       {
-        "id": "9T-M1U47zU8",
+        "id": "bH_8yww6BAI",
         "title": "Kuch Baatein",
         "album": "Single",
         "duration": "4:32"
@@ -3857,31 +3857,31 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "3:54"
       },
       {
-        "id": "7k4v1u9m6T2",
+        "id": "Q9h-c9RvKOc",
         "title": "Bol Do Na Zara",
         "album": "Azhar",
         "duration": "4:53"
       },
       {
-        "id": "8l4kP8X5R7o",
+        "id": "Irr3fsN9G9c",
         "title": "Sab Tera",
         "album": "Baaghi",
         "duration": "3:48"
       },
       {
-        "id": "9R3v1u9uT6Y",
+        "id": "bpiggjsWjPk",
         "title": "Main Hoon Hero Tera",
         "album": "Hero",
         "duration": "4:44"
       },
       {
-        "id": "6l4u7k9Y8zY",
+        "id": "x9FDSf1YLMo",
         "title": "Pehla Pyaar",
         "album": "Kabir Singh",
         "duration": "4:32"
       },
       {
-        "id": "4kF7j8Q-3-U",
+        "id": "uC3DmRfEigg",
         "title": "Ghar Se Nikalte Hi",
         "album": "Single",
         "duration": "4:12"
@@ -3896,121 +3896,121 @@ export const ARTISTS_CATALOG: Artist[] = [
     "bgColor": "#b45309",
     "topTracks": [
       {
-        "id": "Hq0N7X1hN1g",
+        "id": "mH_LFkWxpI0",
         "title": "Lover",
         "album": "MoonChild Era",
         "duration": "3:08"
       },
       {
-        "id": "cl0a3iPTo4Y",
+        "id": "cl0a3i2wFcc",
         "title": "G.O.A.T.",
         "album": "G.O.A.T.",
         "duration": "3:43"
       },
       {
-        "id": "mK7Z9mX0aY1",
+        "id": "XO1h5G6xytU",
         "title": "POKITO",
         "album": "Single",
         "duration": "2:56"
       },
       {
-        "id": "mK_7Z9mX0a1",
+        "id": "wTHxShYx3WE",
         "title": "Do You Know",
         "album": "Single",
         "duration": "3:37"
       },
       {
-        "id": "aK_0Y_7mZ91",
+        "id": "dCmp56tSSmA",
         "title": "Born to Shine",
         "album": "G.O.A.T.",
         "duration": "3:34"
       },
       {
-        "id": "bK_9mX0aZ71",
+        "id": "zW_qZ2o1EX4",
         "title": "Lemonade",
         "album": "Drive Thru",
         "duration": "3:12"
       },
       {
-        "id": "cK_0Y_7mZ91",
+        "id": "8p7MBDDovvk",
         "title": "Clash",
         "album": "G.O.A.T.",
         "duration": "3:10"
       },
       {
-        "id": "dK_9mX0aZ71",
+        "id": "YmXJp4RtBCM",
         "title": "Proper Patola",
         "album": "Single",
         "duration": "4:06"
       },
       {
-        "id": "eK_0Y_7mZ91",
+        "id": "GnAuqoRn8eA",
         "title": "Peaches",
         "album": "Drive Thru",
         "duration": "3:05"
       },
       {
-        "id": "fK_9mX0aZ71",
+        "id": "fkyPnKNoDbk",
         "title": "Naina",
         "album": "Crew",
         "duration": "3:00"
       },
       {
-        "id": "gK_0Y_7mZ91",
+        "id": "jADTdg-o8i0",
         "title": "Hass Hass",
         "album": "Single ft. Sia",
         "duration": "2:34"
       },
       {
-        "id": "hK_9mX0aZ71",
+        "id": "ejYe2GwBEJ0",
         "title": "Kinni Kinni",
         "album": "Ghost",
         "duration": "3:14"
       },
       {
-        "id": "iK_0Y_7mZ91",
+        "id": "NazIhA_VQWI",
         "title": "Case",
         "album": "Ghost",
         "duration": "3:02"
       },
       {
-        "id": "jK_9mX0aZ71",
+        "id": "MS8WJIajegM",
         "title": "Laembadgini",
         "album": "Single",
         "duration": "3:45"
       },
       {
-        "id": "kK_0Y_7mZ91",
+        "id": "zMSi4VtRZGQ",
         "title": "Raat Di Gedi",
         "album": "Single",
         "duration": "4:15"
       },
       {
-        "id": "lK_9mX0aZ71",
+        "id": "fyBzPE6w6-k",
         "title": "Vibe",
         "album": "MoonChild Era",
         "duration": "2:38"
       },
       {
-        "id": "mK_0Y_7mZ91",
+        "id": "HMIb05Gocqo",
         "title": "5 Taara",
         "album": "Single",
         "duration": "3:39"
       },
       {
-        "id": "nK_9mX0aZ71",
+        "id": "VupkZ5mgAoM",
         "title": "Patiala Peg",
         "album": "Single",
         "duration": "4:02"
       },
       {
-        "id": "oK_0Y_7mZ91",
+        "id": "pAMksXUJjGs",
         "title": "Ikk Kudi",
         "album": "Udta Punjab",
         "duration": "4:35"
       },
       {
-        "id": "pK_9mX0aZ71",
+        "id": "hC-RPSCZHvU",
         "title": "Ishq Di Baajiyaan",
         "album": "Soorma",
         "duration": "4:44"
@@ -4091,55 +4091,55 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "4:36"
       },
       {
-        "id": "7k4v1u9m6T2",
+        "id": "Q9h-c9RvKOc",
         "title": "295",
         "album": "Moosetape",
         "duration": "4:30"
       },
       {
-        "id": "8l4kP8X5R7o",
+        "id": "Irr3fsN9G9c",
         "title": "The Last Ride",
         "album": "Single",
         "duration": "4:22"
       },
       {
-        "id": "9R3v1u9uT6Y",
+        "id": "bpiggjsWjPk",
         "title": "Levels",
         "album": "Single",
         "duration": "3:50"
       },
       {
-        "id": "6l4u7k9Y8zY",
+        "id": "x9FDSf1YLMo",
         "title": "So High",
         "album": "PBX 1",
         "duration": "3:58"
       },
       {
-        "id": "4kF7j8Q-3-U",
+        "id": "uC3DmRfEigg",
         "title": "Same Beef",
         "album": "Single",
         "duration": "4:16"
       },
       {
-        "id": "8yK6s6D5dHQ",
+        "id": "4etD9K7yN-I",
         "title": "Bambiha Bole",
         "album": "Single",
         "duration": "4:24"
       },
       {
-        "id": "H6w3P4U_K2A",
+        "id": "kfn_ZI0aolk",
         "title": "Old Skool",
         "album": "Single",
         "duration": "4:10"
       },
       {
-        "id": "k7y0A4v-06A",
+        "id": "s_fdQXXDSLw",
         "title": "Never Fold",
         "album": "No Name",
         "duration": "3:03"
       },
       {
-        "id": "9T-M1U47zU8",
+        "id": "bH_8yww6BAI",
         "title": "Signed To God",
         "album": "Moosetape",
         "duration": "2:46"
@@ -4244,31 +4244,31 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "2:57"
       },
       {
-        "id": "7k4v1u9m6T2",
+        "id": "Q9h-c9RvKOc",
         "title": "Brown Munde",
         "album": "Single",
         "duration": "4:07"
       },
       {
-        "id": "8l4kP8X5R7o",
+        "id": "Irr3fsN9G9c",
         "title": "Excuses",
         "album": "Single",
         "duration": "2:56"
       },
       {
-        "id": "9R3v1u9uT6Y",
+        "id": "bpiggjsWjPk",
         "title": "Insane",
         "album": "Single",
         "duration": "3:25"
       },
       {
-        "id": "6l4u7k9Y8zY",
+        "id": "x9FDSf1YLMo",
         "title": "With You",
         "album": "Single",
         "duration": "2:34"
       },
       {
-        "id": "4kF7j8Q-3-U",
+        "id": "uC3DmRfEigg",
         "title": "Dil Nu",
         "album": "Hidden Gems",
         "duration": "3:44"
@@ -4373,31 +4373,31 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "3:58"
       },
       {
-        "id": "7k4v1u9m6T2",
+        "id": "Q9h-c9RvKOc",
         "title": "Softly",
         "album": "Making Memories",
         "duration": "2:36"
       },
       {
-        "id": "8l4kP8X5R7o",
+        "id": "Irr3fsN9G9c",
         "title": "Admirin You",
         "album": "Making Memories",
         "duration": "3:34"
       },
       {
-        "id": "9R3v1u9uT6Y",
+        "id": "bpiggjsWjPk",
         "title": "White Brown Black",
         "album": "Single",
         "duration": "2:58"
       },
       {
-        "id": "6l4u7k9Y8zY",
+        "id": "x9FDSf1YLMo",
         "title": "Chitta Kurta",
         "album": "Single",
         "duration": "3:16"
       },
       {
-        "id": "4kF7j8Q-3-U",
+        "id": "uC3DmRfEigg",
         "title": "Don't Look",
         "album": "Single",
         "duration": "3:48"
@@ -4502,31 +4502,31 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "4:02"
       },
       {
-        "id": "7k4v1u9m6T2",
+        "id": "Q9h-c9RvKOc",
         "title": "Maan Meri Jaan",
         "album": "Champagne Talk",
         "duration": "3:14"
       },
       {
-        "id": "8l4kP8X5R7o",
+        "id": "Irr3fsN9G9c",
         "title": "Tu Aake Dekhle",
         "album": "The Carnival",
         "duration": "4:50"
       },
       {
-        "id": "9R3v1u9uT6Y",
+        "id": "bpiggjsWjPk",
         "title": "Oops",
         "album": "Champagne Talk",
         "duration": "2:53"
       },
       {
-        "id": "6l4u7k9Y8zY",
+        "id": "x9FDSf1YLMo",
         "title": "Pablo",
         "album": "The Carnival",
         "duration": "3:25"
       },
       {
-        "id": "4kF7j8Q-3-U",
+        "id": "uC3DmRfEigg",
         "title": "I Icon",
         "album": "The Carnival",
         "duration": "3:18"
@@ -4637,25 +4637,25 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "4:22"
       },
       {
-        "id": "7k4v1u9m6T2",
+        "id": "Q9h-c9RvKOc",
         "title": "Sanam Re",
         "album": "Sanam Re",
         "duration": "5:08"
       },
       {
-        "id": "8l4kP8X5R7o",
+        "id": "Irr3fsN9G9c",
         "title": "Humsafar",
         "album": "Badrinath Ki Dulhania",
         "duration": "4:28"
       },
       {
-        "id": "9R3v1u9uT6Y",
+        "id": "bpiggjsWjPk",
         "title": "Woh Lamhe",
         "album": "Zeher",
         "duration": "5:21"
       },
       {
-        "id": "6l4u7k9Y8zY",
+        "id": "x9FDSf1YLMo",
         "title": "Maula Mere Maula",
         "album": "Anwar",
         "duration": "5:54"
@@ -4760,31 +4760,31 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "5:58"
       },
       {
-        "id": "7k4v1u9m6T2",
+        "id": "Q9h-c9RvKOc",
         "title": "Zingaat",
         "album": "Dhadak",
         "duration": "3:46"
       },
       {
-        "id": "8l4kP8X5R7o",
+        "id": "Irr3fsN9G9c",
         "title": "Dhadak Title Track",
         "album": "Dhadak",
         "duration": "3:55"
       },
       {
-        "id": "9R3v1u9uT6Y",
+        "id": "bpiggjsWjPk",
         "title": "Abhi Mujh Mein Kahin",
         "album": "Agneepath",
         "duration": "6:04"
       },
       {
-        "id": "6l4u7k9Y8zY",
+        "id": "x9FDSf1YLMo",
         "title": "Chikni Chameli",
         "album": "Agneepath",
         "duration": "5:03"
       },
       {
-        "id": "4kF7j8Q-3-U",
+        "id": "uC3DmRfEigg",
         "title": "Deedaani",
         "album": "Sairat",
         "duration": "5:12"
@@ -4877,43 +4877,43 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "6:13"
       },
       {
-        "id": "7k4v1u9m6T2",
+        "id": "Q9h-c9RvKOc",
         "title": "Dheere Dheere Se",
         "album": "Aashiqui",
         "duration": "5:30"
       },
       {
-        "id": "8l4kP8X5R7o",
+        "id": "Irr3fsN9G9c",
         "title": "Mera Dil Bhi Kitna Pagal Hai",
         "album": "Saajan",
         "duration": "5:25"
       },
       {
-        "id": "9R3v1u9uT6Y",
+        "id": "bpiggjsWjPk",
         "title": "Do Dil Mil Rahe Hain",
         "album": "Pardes",
         "duration": "6:37"
       },
       {
-        "id": "6l4u7k9Y8zY",
+        "id": "x9FDSf1YLMo",
         "title": "Chura Ke Dil Mera",
         "album": "Main Khiladi Tu Anari",
         "duration": "7:54"
       },
       {
-        "id": "4kF7j8Q-3-U",
+        "id": "uC3DmRfEigg",
         "title": "Aankh Marey",
         "album": "Tere Mere Sapne",
         "duration": "5:22"
       },
       {
-        "id": "8yK6s6D5dHQ",
+        "id": "4etD9K7yN-I",
         "title": "Ek Ladki Ko Dekha",
         "album": "1942: A Love Story",
         "duration": "4:35"
       },
       {
-        "id": "H6w3P4U_K2A",
+        "id": "kfn_ZI0aolk",
         "title": "Tujhe Dekha Toh",
         "album": "DDLJ",
         "duration": "5:02"
@@ -5000,49 +5000,49 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "4:46"
       },
       {
-        "id": "7k4v1u9m6T2",
+        "id": "Q9h-c9RvKOc",
         "title": "Hothon Se Chhoo Lo Tum",
         "album": "Prem Geet",
         "duration": "5:01"
       },
       {
-        "id": "8l4kP8X5R7o",
+        "id": "Irr3fsN9G9c",
         "title": "Tum Ko Dekha Toh Yeh Khayal Aaya",
         "album": "Saath Saath",
         "duration": "4:50"
       },
       {
-        "id": "9R3v1u9uT6Y",
+        "id": "bpiggjsWjPk",
         "title": "Jhuki Jhuki Si Nazar",
         "album": "Arth",
         "duration": "5:04"
       },
       {
-        "id": "6l4u7k9Y8zY",
+        "id": "x9FDSf1YLMo",
         "title": "Chitthi Na Koi Sandesh",
         "album": "Dushman",
         "duration": "6:42"
       },
       {
-        "id": "4kF7j8Q-3-U",
+        "id": "uC3DmRfEigg",
         "title": "Tum Itna Jo Muskura Rahe Ho",
         "album": "Arth",
         "duration": "5:19"
       },
       {
-        "id": "8yK6s6D5dHQ",
+        "id": "4etD9K7yN-I",
         "title": "Woh Kagaz Ki Kashti",
         "album": "Aaj",
         "duration": "4:00"
       },
       {
-        "id": "H6w3P4U_K2A",
+        "id": "kfn_ZI0aolk",
         "title": "Yeh Daulat Bhi Le Lo",
         "album": "Live",
         "duration": "7:12"
       },
       {
-        "id": "k7y0A4v-06A",
+        "id": "s_fdQXXDSLw",
         "title": "Hazaron Khwahishen Aisi",
         "album": "Mirza Ghalib",
         "duration": "5:38"
@@ -5093,79 +5093,79 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "7:15"
       },
       {
-        "id": "7k4v1u9m6T2",
+        "id": "Q9h-c9RvKOc",
         "title": "Kinna Sohna Tenu Rab Ne Banaya",
         "album": "Qawwali Classics",
         "duration": "10:15"
       },
       {
-        "id": "9R3v1u9uT6Y",
+        "id": "bpiggjsWjPk",
         "title": "Sanu Ik Pal Chain Na Aave",
         "album": "Classic Sufi",
         "duration": "7:40"
       },
       {
-        "id": "8l4kP8X5R7o",
+        "id": "Irr3fsN9G9c",
         "title": "Mera Piya Ghar Aaya",
         "album": "Qawwali Live",
         "duration": "8:20"
       },
       {
-        "id": "6k4u7k9Y8zY",
+        "id": "A1vThUPUrmY",
         "title": "Tumhe Dillagi Bhool Jaani Padegi",
         "album": "Dillagi",
         "duration": "9:15"
       },
       {
-        "id": "7Y4v1s-7R2w",
+        "id": "bKZTnnFU9HA",
         "title": "Dam Mast Qalandar",
         "album": "Sufi Ecstasy",
         "duration": "7:50"
       },
       {
-        "id": "k7y0A4v-06A",
+        "id": "s_fdQXXDSLw",
         "title": "Allah Hoo Allah Hoo",
         "album": "Spiritual Sufi",
         "duration": "8:30"
       },
       {
-        "id": "8yK6s6D5dHQ",
+        "id": "4etD9K7yN-I",
         "title": "Kali Kali Zulfon Ke Phande",
         "album": "Ishq Sufiyana",
         "duration": "11:20"
       },
       {
-        "id": "H6w3P4U_K2A",
+        "id": "kfn_ZI0aolk",
         "title": "Akhiyan Udeek Diyan",
         "album": "Soulful Qawwali",
         "duration": "8:45"
       },
       {
-        "id": "9T-M1U47zU8",
+        "id": "bH_8yww6BAI",
         "title": "Nit Khair Manga Sohneya Main Teri",
         "album": "Evergreen Hits",
         "duration": "7:12"
       },
       {
-        "id": "pLqL8Jk8Q3A",
+        "id": "ODu7OyAqK-Q",
         "title": "Wadhu Wadhu Phirda",
         "album": "Folk Qawwali",
         "duration": "6:55"
       },
       {
-        "id": "4kF7j8Q-3-U",
+        "id": "uC3DmRfEigg",
         "title": "Mast Nazron Se Allah Bachaye",
         "album": "Roohani Qawwali",
         "duration": "8:10"
       },
       {
-        "id": "8R3V1u9uT6Y",
+        "id": "XllMnMHdiLE",
         "title": "Sanso Ki Mala Pe",
         "album": "Devotional Qawwali",
         "duration": "7:35"
       },
       {
-        "id": "g7t8v0X5R7w",
+        "id": "4dsFQFCvVGU",
         "title": "Gham Hai Ya Khushi Hai Tu",
         "album": "Ghazals",
         "duration": "6:48"
@@ -5192,7 +5192,7 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "3:41"
       },
       {
-        "id": "K-vw9BTApec",
+        "id": "neqk34rPJfU",
         "title": "Sanu Ek Pal Chain | Lyrics | Rahat Fateh Ali Khan | Raid",
         "album": "Rahat Fateh Ali Khan Hits",
         "duration": "3:37"
@@ -5270,37 +5270,37 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "5:32"
       },
       {
-        "id": "7k4v1u9m6T2",
+        "id": "Q9h-c9RvKOc",
         "title": "O Re Piya",
         "album": "Aaja Nachle",
         "duration": "6:19"
       },
       {
-        "id": "8l4kP8X5R7o",
+        "id": "Irr3fsN9G9c",
         "title": "Tere Mast Mast Do Nain",
         "album": "Dabangg",
         "duration": "5:59"
       },
       {
-        "id": "9R3v1u9uT6Y",
+        "id": "bpiggjsWjPk",
         "title": "Jag Ghoomeya",
         "album": "Sultan",
         "duration": "4:41"
       },
       {
-        "id": "6l4u7k9Y8zY",
+        "id": "x9FDSf1YLMo",
         "title": "Main Jahaan Rahoon",
         "album": "Namastey London",
         "duration": "5:32"
       },
       {
-        "id": "4kF7j8Q-3-U",
+        "id": "uC3DmRfEigg",
         "title": "Afreen Afreen",
         "album": "Coke Studio",
         "duration": "6:45"
       },
       {
-        "id": "8yK6s6D5dHQ",
+        "id": "4etD9K7yN-I",
         "title": "Sajdaa",
         "album": "My Name Is Khan",
         "duration": "6:05"
@@ -5393,43 +5393,43 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "5:02"
       },
       {
-        "id": "7k4v1u9m6T2",
+        "id": "Q9h-c9RvKOc",
         "title": "O Sanam",
         "album": "Sunoh",
         "duration": "3:46"
       },
       {
-        "id": "8l4kP8X5R7o",
+        "id": "Irr3fsN9G9c",
         "title": "Safarnama",
         "album": "Tamasha",
         "duration": "4:11"
       },
       {
-        "id": "9R3v1u9uT6Y",
+        "id": "bpiggjsWjPk",
         "title": "Aa Bhi Jaa",
         "album": "Sur",
         "duration": "5:17"
       },
       {
-        "id": "6l4u7k9Y8zY",
+        "id": "x9FDSf1YLMo",
         "title": "Jaane Kya Dhoondta Hai",
         "album": "Sur",
         "duration": "5:56"
       },
       {
-        "id": "4kF7j8Q-3-U",
+        "id": "uC3DmRfEigg",
         "title": "Hairat",
         "album": "Anjaana Anjaani",
         "duration": "4:19"
       },
       {
-        "id": "8yK6s6D5dHQ",
+        "id": "4etD9K7yN-I",
         "title": "Gori Teri Aankhein",
         "album": "Gori Teri Aankhein",
         "duration": "5:02"
       },
       {
-        "id": "H6w3P4U_K2A",
+        "id": "kfn_ZI0aolk",
         "title": "Kitni Haseen Zindagi",
         "album": "Aks",
         "duration": "4:45"
@@ -5528,37 +5528,37 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "3:52"
       },
       {
-        "id": "7k4v1u9m6T2",
+        "id": "Q9h-c9RvKOc",
         "title": "cold/mess",
         "album": "cold/mess",
         "duration": "4:24"
       },
       {
-        "id": "8l4kP8X5R7o",
+        "id": "Irr3fsN9G9c",
         "title": "Kasoor",
         "album": "Single",
         "duration": "3:17"
       },
       {
-        "id": "9R3v1u9uT6Y",
+        "id": "bpiggjsWjPk",
         "title": "Kho Gaye Hum Kahan",
         "album": "Baar Baar Dekho",
         "duration": "3:34"
       },
       {
-        "id": "6l4u7k9Y8zY",
+        "id": "x9FDSf1YLMo",
         "title": "Tum Jab Paas",
         "album": "In Tokens & Charms",
         "duration": "3:42"
       },
       {
-        "id": "4kF7j8Q-3-U",
+        "id": "uC3DmRfEigg",
         "title": "Tune Kaha",
         "album": "Single",
         "duration": "3:14"
       },
       {
-        "id": "8yK6s6D5dHQ",
+        "id": "4etD9K7yN-I",
         "title": "Co2",
         "album": "The Way That Too Lovers Do",
         "duration": "2:41"
@@ -5657,37 +5657,37 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "4:38"
       },
       {
-        "id": "7k4v1u9m6T2",
+        "id": "Q9h-c9RvKOc",
         "title": "Teri Mitti",
         "album": "Kesari",
         "duration": "5:14"
       },
       {
-        "id": "8l4kP8X5R7o",
+        "id": "Irr3fsN9G9c",
         "title": "Filhall",
         "album": "Single",
         "duration": "4:15"
       },
       {
-        "id": "9R3v1u9uT6Y",
+        "id": "bpiggjsWjPk",
         "title": "Mann Bharryaa 2.0",
         "album": "Shershaah",
         "duration": "4:50"
       },
       {
-        "id": "6l4u7k9Y8zY",
+        "id": "x9FDSf1YLMo",
         "title": "Ranjha",
         "album": "Shershaah",
         "duration": "3:48"
       },
       {
-        "id": "4kF7j8Q-3-U",
+        "id": "uC3DmRfEigg",
         "title": "Pachtaoge",
         "album": "Jaani Ve",
         "duration": "3:46"
       },
       {
-        "id": "8yK6s6D5dHQ",
+        "id": "4etD9K7yN-I",
         "title": "Filhaal 2 Mohabbat",
         "album": "Single",
         "duration": "4:43"
@@ -5780,43 +5780,43 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "2:23"
       },
       {
-        "id": "7k4v1u9m6T2",
+        "id": "Q9h-c9RvKOc",
         "title": "High Rated Gabru",
         "album": "Single",
         "duration": "3:34"
       },
       {
-        "id": "8l4kP8X5R7o",
+        "id": "Irr3fsN9G9c",
         "title": "Lahore",
         "album": "Single",
         "duration": "3:16"
       },
       {
-        "id": "9R3v1u9uT6Y",
+        "id": "bpiggjsWjPk",
         "title": "Suit Suit",
         "album": "Hindi Medium",
         "duration": "3:10"
       },
       {
-        "id": "6l4u7k9Y8zY",
+        "id": "x9FDSf1YLMo",
         "title": "Ban Ja Rani",
         "album": "Tumhari Sulu",
         "duration": "3:45"
       },
       {
-        "id": "4kF7j8Q-3-U",
+        "id": "uC3DmRfEigg",
         "title": "Patola",
         "album": "Blackmail",
         "duration": "3:04"
       },
       {
-        "id": "8yK6s6D5dHQ",
+        "id": "4etD9K7yN-I",
         "title": "Made in India",
         "album": "Single",
         "duration": "3:24"
       },
       {
-        "id": "H6w3P4U_K2A",
+        "id": "kfn_ZI0aolk",
         "title": "Ishare Tere",
         "album": "Single",
         "duration": "3:09"
@@ -6008,73 +6008,73 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "4:32"
       },
       {
-        "id": "7zH8r7yQ1yI",
+        "id": "75xKVU9wTT4",
         "title": "Mauja Hi Mauja",
         "album": "Jab We Met",
         "duration": "4:04"
       },
       {
-        "id": "6l4u7k9Y8zY",
+        "id": "x9FDSf1YLMo",
         "title": "Subah Hone Na De",
         "album": "Desi Boyz",
         "duration": "4:48"
       },
       {
-        "id": "8R3V1u9uT6Y",
+        "id": "XllMnMHdiLE",
         "title": "Aapka Kya Hoga Janabe Ali",
         "album": "Housefull",
         "duration": "5:08"
       },
       {
-        "id": "8yK6s6D5dHQ",
+        "id": "4etD9K7yN-I",
         "title": "Jumme Ki Raat",
         "album": "Kick",
         "duration": "4:34"
       },
       {
-        "id": "pLqL8Jk8Q3A",
+        "id": "ODu7OyAqK-Q",
         "title": "Gandi Baat",
         "album": "R... Rajkumar",
         "duration": "4:13"
       },
       {
-        "id": "4kF7j8Q-3-U",
+        "id": "uC3DmRfEigg",
         "title": "Dhinka Chika",
         "album": "Ready",
         "duration": "4:32"
       },
       {
-        "id": "H6w3P4U_K2A",
+        "id": "kfn_ZI0aolk",
         "title": "Ibn-E-Batuta",
         "album": "Ishqiya",
         "duration": "3:41"
       },
       {
-        "id": "k7y0A4v-06A",
+        "id": "s_fdQXXDSLw",
         "title": "Pungi",
         "album": "Agent Vinod",
         "duration": "4:15"
       },
       {
-        "id": "9T-M1U47zU8",
+        "id": "bH_8yww6BAI",
         "title": "Chinta Ta Ta Chita Chita",
         "album": "Rowdy Rathore",
         "duration": "4:22"
       },
       {
-        "id": "g7t8v0X5R7w",
+        "id": "4dsFQFCvVGU",
         "title": "Sawan Mein Lag Gayi Aag",
         "album": "Pop Hits",
         "duration": "3:50"
       },
       {
-        "id": "7k4v1u9m6T2",
+        "id": "Q9h-c9RvKOc",
         "title": "Milegi Milegi",
         "album": "Stree",
         "duration": "2:45"
       },
       {
-        "id": "9R3v1u9uT6Y",
+        "id": "bpiggjsWjPk",
         "title": "Madam Ji Bend Kardo",
         "album": "Party Hits",
         "duration": "3:20"
@@ -6179,31 +6179,31 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "4:34"
       },
       {
-        "id": "7k4v1u9m6T2",
+        "id": "Q9h-c9RvKOc",
         "title": "Chak De India",
         "album": "Chak De! India",
         "duration": "4:43"
       },
       {
-        "id": "8l4kP8X5R7o",
+        "id": "Irr3fsN9G9c",
         "title": "Tujh Mein Rab Dikhta Hai",
         "album": "Rab Ne Bana Di Jodi",
         "duration": "4:41"
       },
       {
-        "id": "9R3v1u9uT6Y",
+        "id": "bpiggjsWjPk",
         "title": "Haule Haule",
         "album": "Rab Ne Bana Di Jodi",
         "duration": "4:22"
       },
       {
-        "id": "6l4u7k9Y8zY",
+        "id": "x9FDSf1YLMo",
         "title": "Shukran Allah",
         "album": "Kurbaan",
         "duration": "4:48"
       },
       {
-        "id": "4kF7j8Q-3-U",
+        "id": "uC3DmRfEigg",
         "title": "Maula Mere Maula",
         "album": "Chak De! India",
         "duration": "4:40"
@@ -6308,31 +6308,31 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "4:06"
       },
       {
-        "id": "7k4v1u9m6T2",
+        "id": "Q9h-c9RvKOc",
         "title": "Jashn-E-Bahaaraa",
         "album": "Jodhaa Akbar",
         "duration": "5:15"
       },
       {
-        "id": "8l4kP8X5R7o",
+        "id": "Irr3fsN9G9c",
         "title": "Kun Faya Kun",
         "album": "Rockstar",
         "duration": "7:53"
       },
       {
-        "id": "9R3v1u9uT6Y",
+        "id": "bpiggjsWjPk",
         "title": "Srivalli",
         "album": "Pushpa: The Rise",
         "duration": "3:44"
       },
       {
-        "id": "6l4u7k9Y8zY",
+        "id": "x9FDSf1YLMo",
         "title": "Deewana Kar Raha Hai",
         "album": "Raaz 3",
         "duration": "5:40"
       },
       {
-        "id": "4kF7j8Q-3-U",
+        "id": "uC3DmRfEigg",
         "title": "Guzarish",
         "album": "Ghajini",
         "duration": "5:29"
@@ -6359,13 +6359,13 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "3:40"
       },
       {
-        "id": "4HRC6c5-2lQ",
+        "id": "UwhBGrF_RfM",
         "title": "SANAM - Yeh Raaten Yeh Mausam - Ft. Simran Sehgal",
         "album": "Sanam Hits",
         "duration": "3:40"
       },
       {
-        "id": "JlgkMXex2DI",
+        "id": "Qc0GYPXENms",
         "title": "SANAM - Hai Apna Dil To Awara - Ft. Soogum Sookha",
         "album": "Sanam Hits",
         "duration": "3:26"
@@ -6377,13 +6377,13 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "4:15"
       },
       {
-        "id": "w--g30WTfBs",
+        "id": "TVv8vC0MWHA",
         "title": "SANAM - O Mere Dil Ke Chain",
         "album": "Sanam Hits",
         "duration": "3:49"
       },
       {
-        "id": "M6Ul3ASaFLU",
+        "id": "MOGMfNCF7ns",
         "title": "SANAM - Mere Mehboob Qayamat Hogi",
         "album": "Sanam Hits",
         "duration": "4:24"
@@ -6401,19 +6401,19 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "3:49"
       },
       {
-        "id": "uyzUJwWg9yM",
+        "id": "InLvpqOBL8o",
         "title": "SANAM - Tujhse Naraz Nahi Zindagi",
         "album": "Sanam Hits",
         "duration": "4:13"
       },
       {
-        "id": "XKbiIahG6ok",
+        "id": "b_puBi0VDNk",
         "title": "SANAM - Ek Ladki Ko Dekha - Acoustic",
         "album": "Sanam Hits",
         "duration": "4:03"
       },
       {
-        "id": "BWLYFc9MDFI",
+        "id": "8xzLIArCoLk",
         "title": "SANAM - Aap Ki Nazron Ne Samjha",
         "album": "Sanam Hits",
         "duration": "3:34"
@@ -6425,43 +6425,43 @@ export const ARTISTS_CATALOG: Artist[] = [
         "duration": "3:29"
       },
       {
-        "id": "3A1LgFkIPfA",
+        "id": "CSmFf94xVmo",
         "title": "SANAM - Kuch Na Kaho - Ft. Shirley Setia",
         "album": "Sanam Hits",
         "duration": "4:24"
       },
       {
-        "id": "7k4v1u9m6T2",
+        "id": "Q9h-c9RvKOc",
         "title": "Gulabi Aankhen",
         "album": "Sanam Revelations",
         "duration": "3:40"
       },
       {
-        "id": "8l4kP8X5R7o",
+        "id": "Irr3fsN9G9c",
         "title": "Lag Jaa Gale",
         "album": "Single",
         "duration": "4:05"
       },
       {
-        "id": "9R3v1u9uT6Y",
+        "id": "bpiggjsWjPk",
         "title": "O Mere Dil Ke Chain",
         "album": "Single",
         "duration": "3:50"
       },
       {
-        "id": "6l4u7k9Y8zY",
+        "id": "x9FDSf1YLMo",
         "title": "Mere Mehboob Qayamat Hogi",
         "album": "Single",
         "duration": "4:28"
       },
       {
-        "id": "4kF7j8Q-3-U",
+        "id": "uC3DmRfEigg",
         "title": "Pehla Nasha",
         "album": "Single",
         "duration": "4:15"
       },
       {
-        "id": "8yK6s6D5dHQ",
+        "id": "4etD9K7yN-I",
         "title": "Yeh Raaten Yeh Mausam",
         "album": "Single",
         "duration": "3:45"

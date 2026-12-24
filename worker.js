@@ -681,6 +681,38 @@ function extractDurationFromLockup(vm) {
   return '';
 }
 
+async function filterEmbeddableVideos(items, maxLimit = 20) {
+  if (!Array.isArray(items) || items.length === 0) return [];
+  const batch = items.slice(0, Math.min(items.length, 24));
+  const checks = await Promise.allSettled(
+    batch.map(async (item) => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 2500);
+      try {
+        const res = await fetch(
+          `https://www.youtube.com/oembed?url=${encodeURIComponent(
+            `https://www.youtube.com/watch?v=${item.id}`
+          )}&format=json`,
+          { signal: controller.signal }
+        );
+        return res.ok;
+      } catch {
+        return false;
+      } finally {
+        clearTimeout(timer);
+      }
+    })
+  );
+  const verified = [];
+  for (let i = 0; i < batch.length; i++) {
+    if (checks[i]?.status === 'fulfilled' && checks[i].value === true) {
+      verified.push(batch[i]);
+      if (verified.length >= maxLimit) break;
+    }
+  }
+  return verified.length > 0 ? verified : items.slice(0, maxLimit);
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -727,7 +759,7 @@ export default {
       return new Response(JSON.stringify({
         latestVersion: '3.5.2',
         versionCode: 22,
-        webBuildId: '1796667308978',
+        webBuildId: '1798101457431',
         minVersion: '2.9.0',
         apkUrl: 'https://vybzmusic.online/vybz.apk',
         title: 'VybZ v3.5.2 Clean Master Release, Live Web Sync & Daily Vibes 🚀',
@@ -955,6 +987,15 @@ export default {
       }
 
       try {
+        const cache = typeof caches !== 'undefined' ? caches.default : null;
+        const searchCacheKey = new Request(
+          `https://vybzmusic.online/api/search?v=2&q=${encodeURIComponent(query.toLowerCase().trim())}`
+        );
+        if (cache) {
+          const cachedSearch = await cache.match(searchCacheKey);
+          if (cachedSearch) return cachedSearch;
+        }
+
         const videos = [];
 
         // 1. Primary: High-speed YouTube InnerTube JSON API (~80ms, never blocked on Cloudflare Edge)
@@ -1061,13 +1102,18 @@ export default {
           }
         }
 
-        return new Response(JSON.stringify({ results: videos.slice(0, 20) }), {
+        const verifiedVideos = await filterEmbeddableVideos(videos, 20);
+        const searchResponse = new Response(JSON.stringify({ results: verifiedVideos }), {
           headers: {
             'Content-Type': 'application/json',
             'Access-Control-Allow-Origin': '*',
-            'Cache-Control': 'public, max-age=3600',
+            'Cache-Control': 'public, max-age=1800',
           },
         });
+        if (cache && ctx?.waitUntil && verifiedVideos.length > 0) {
+          ctx.waitUntil(cache.put(searchCacheKey, searchResponse.clone()));
+        }
+        return searchResponse;
       } catch (err) {
         return new Response(JSON.stringify({ error: String(err) }), {
           status: 500,
@@ -1526,7 +1572,8 @@ export default {
           }
         }
 
-        return new Response(JSON.stringify({ results: relatedVideos.slice(0, 20) }), {
+        const verifiedRelated = await filterEmbeddableVideos(relatedVideos, 20);
+        return new Response(JSON.stringify({ results: verifiedRelated }), {
           headers: {
             'Content-Type': 'application/json',
             'Access-Control-Allow-Origin': '*',

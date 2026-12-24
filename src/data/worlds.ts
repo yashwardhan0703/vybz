@@ -337,7 +337,7 @@ export const THEMES: ThemeWorld[] = [
       { id: 'pElk1ShPrcE', title: 'Ainvayi Ainvayi', artist: 'Salim Merchant, Sunidhi Chauhan' },
       { id: 'zE7Pwgl6sLA', title: 'Fevicol Se', artist: 'Mamta Sharma, Wajid' },
       { id: 'ZTmF2v59CtI', title: 'Sheila Ki Jawani', artist: 'Sunidhi Chauhan' },
-      { id: 'H0uL9-8nUCk', title: 'Chikni Chameli', artist: 'Shreya Ghoshal' },
+      { id: 'KCiawLKPbLg', title: 'Chikni Chameli', artist: 'Shreya Ghoshal' },
       { id: '1j5aaDOA9XQ', title: 'Dhating Naach', artist: 'Nakkash Aziz, Neha Kakkar' },
       { id: 'HyHDyw71cqw', title: 'The Disco Song', artist: 'Benny Dayal, Sunidhi Chauhan' },
       { id: 'dv_Qjzca56k', title: 'Jumme Ki Raat', artist: 'Mika Singh, Salman Khan' },
@@ -388,7 +388,7 @@ export const THEMES: ThemeWorld[] = [
       "artist": "Aditya Rikhari"
     },
     {
-      "id": "_XBVWlI8TsQ",
+      "id": "HyGybPmOPEQ",
       "title": "Kahani Suno 2.0",
       "artist": "Kaifi Khalil"
     },
@@ -698,7 +698,7 @@ export const THEMES: ThemeWorld[] = [
       "artist": "Kishore Kumar"
     },
     {
-      "id": "cHLgOcsngTI",
+      "id": "WcsncpEWQZI",
       "title": "Musafir Hoon Yaaron",
       "artist": "Kishore Kumar"
     },
@@ -708,17 +708,17 @@ export const THEMES: ThemeWorld[] = [
       "artist": "Kishore Kumar"
     },
     {
-      "id": "m4o0jUEVtoQ",
+      "id": "njnCoN9Qlvw",
       "title": "Gaadi Bula Rahi Hai",
       "artist": "Kishore Kumar"
     },
     {
-      "id": "UlWAjd9bcKw",
+      "id": "Nw7lcCNSYy8",
       "title": "Mere Sapnon Ki Rani",
       "artist": "Kishore Kumar"
     },
     {
-      "id": "lbfWsIpXsCA",
+      "id": "xP2OcqFcKSY",
       "title": "Yeh Shaam Mastani",
       "artist": "Kishore Kumar"
     },
@@ -798,7 +798,7 @@ export const THEMES: ThemeWorld[] = [
       "artist": "Kishore Kumar"
     },
     {
-      "id": "uPR7qUMNV0k",
+      "id": "QENEpN6ShUI",
       "title": "Rahi Manwa Dukh Ki Chinta",
       "artist": "Mohammed Rafi"
     }

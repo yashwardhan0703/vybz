@@ -649,7 +649,7 @@ export const BEST_OF_90S_TRACKS: QueueTrack[] = [
   { id: 'KC-DuX51NY0', title: 'Yeh Kaali Kaali Aankhen', artist: 'Kumar Sanu, Anu Malik', thumbnail: 'https://img.youtube.com/vi/KC-DuX51NY0/mqdefault.jpg' },
   { id: 'fT4vP4PnLxg', title: 'Tu Cheez Badi Hai Mast Mast', artist: 'Udit Narayan, Kavita Krishnamurthy', thumbnail: 'https://img.youtube.com/vi/fT4vP4PnLxg/mqdefault.jpg' },
   { id: 'OsBqRHx2JAA', title: 'Chhupana Bhi Nahi Aata', artist: 'Vinod Rathod', thumbnail: 'https://img.youtube.com/vi/OsBqRHx2JAA/mqdefault.jpg' },
-  { id: 'dWcvMmY6QDU', title: 'Aisi Deewangi Dekhi Nahi Kahi', artist: 'Alka Yagnik, Vinod Rathod', thumbnail: 'https://img.youtube.com/vi/dWcvMmY6QDU/mqdefault.jpg' },
+  { id: 'qAdvxu736jg', title: 'Aisi Deewangi Dekhi Nahi Kahi', artist: 'Alka Yagnik, Vinod Rathod', thumbnail: 'https://img.youtube.com/vi/dWcvMmY6QDU/mqdefault.jpg' },
   { id: 'G_9i_8sx1EM', title: 'Kuchh Na Kaho', artist: 'Kumar Sanu', thumbnail: 'https://img.youtube.com/vi/G_9i_8sx1EM/mqdefault.jpg' },
   { id: '4pNCnlN0fo4', title: 'Tu Mile Dil Khile', artist: 'Kumar Sanu, Alka Yagnik', thumbnail: 'https://img.youtube.com/vi/4pNCnlN0fo4/mqdefault.jpg' },
   { id: 'Iw5xbunjgSg', title: 'Roja Jaaneman', artist: 'Hariharan, S.P. Balasubrahmanyam', thumbnail: 'https://img.youtube.com/vi/Iw5xbunjgSg/mqdefault.jpg' },

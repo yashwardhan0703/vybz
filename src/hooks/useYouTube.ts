@@ -121,6 +121,41 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
   const verifiedTrackIdsRef = useRef<Set<string>>(new Set());
   const autoAdvancedTrackRef = useRef<string>('');
   const loadingWatchdogRef = useRef<number | null>(null);
+  const loadingAttemptRef = useRef<number>(0);
+
+  const scheduleLoadingWatchdog = useCallback((reset = true) => {
+    if (loadingWatchdogRef.current) window.clearTimeout(loadingWatchdogRef.current);
+    if (reset) loadingAttemptRef.current = 0;
+
+    loadingWatchdogRef.current = window.setTimeout(() => {
+      loadingAttemptRef.current += 1;
+      const p = playerRef.current;
+      let st: number | undefined;
+      try {
+        st = p?.getPlayerState?.();
+      } catch {}
+
+      if (st === 1) {
+        usePlayerStore.getState().setIsLoading(false);
+        return;
+      }
+
+      // If user still intends to play and track is actively buffering (3) or stalled in -1/5,
+      // keep the loading spinner active and gently nudge playback up to ~36s before giving up.
+      if (userIntentPlayingRef.current && loadingAttemptRef.current < 6) {
+        if (st === -1 || st === 5 || st === undefined) {
+          try {
+            p?.playVideo?.();
+          } catch {}
+        }
+        usePlayerStore.getState().setIsLoading(true);
+        scheduleLoadingWatchdog(false);
+        return;
+      }
+
+      usePlayerStore.getState().setIsLoading(false);
+    }, 6000);
+  }, []);
   const wasPlayingBeforeHideRef = useRef<boolean>(false);
   const currentWorldRef = useRef(usePlayerStore.getState().currentWorld);
   const repeatModeRef = useRef(usePlayerStore.getState().repeatMode);
@@ -1049,6 +1084,7 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
               persistState();
             } else if (state === window.YT.PlayerState.BUFFERING) {
               setIsLoading(true);
+              scheduleLoadingWatchdog(true);
               syncPlayerTimes();
             } else if (state === window.YT.PlayerState.CUED || state === -1) {
               if (userIntentPlayingRef.current) {
@@ -1233,10 +1269,7 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
     wasPlayingBeforeHideRef.current = true;
     ensureSilentAudio();
     setIsLoading(true);
-    if (loadingWatchdogRef.current) window.clearTimeout(loadingWatchdogRef.current);
-    loadingWatchdogRef.current = window.setTimeout(() => {
-      setIsLoading(false);
-    }, 8000);
+    scheduleLoadingWatchdog(true);
     const p = playerRef.current;
     if (!p) return;
 
@@ -1322,10 +1355,7 @@ export function useYouTube(containerRef: React.RefObject<HTMLDivElement | null>)
         world_id: currentWorldRef.current?.id || '',
       });
 
-      if (loadingWatchdogRef.current) window.clearTimeout(loadingWatchdogRef.current);
-      loadingWatchdogRef.current = window.setTimeout(() => {
-        setIsLoading(false);
-      }, 8000);
+      scheduleLoadingWatchdog(true);
 
       if (!p) {
         setIsLoading(true);
