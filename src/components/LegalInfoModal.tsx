@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { X, ShieldCheck, HelpCircle, FileText, AlertCircle, Info, Sparkles, Smartphone, Laptop, Globe, Mail } from 'lucide-react';
+import { APP_VERSION } from '../utils/mediaHelpers';
 
 export type LegalTab = 'about' | 'faq' | 'privacy' | 'terms' | 'disclaimer';
 
@@ -197,7 +198,7 @@ export default function LegalInfoModal({
               <div className="rounded-lg bg-white/5 p-3">
                 <h4 className="font-semibold text-amber-300 text-[0.75rem]">Q: How do I play songs in the background on my phone?</h4>
                 <p className="mt-1 text-white/70 text-[0.72rem]">
-                  For Android, install the official VybZ Android APK (v3.3.0) directly from our website. It features an active foreground audio service that keeps playing when your screen is locked. On iOS, add VybZ to your Home Screen from Safari.
+                  For Android, install the official VybZ Android APK (v{APP_VERSION}) directly from our website. It features an active foreground audio service that keeps playing when your screen is locked. On iOS, add VybZ to your Home Screen from Safari.
                 </p>
               </div>
 

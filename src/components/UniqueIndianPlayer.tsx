@@ -42,6 +42,7 @@ import { WORLDS, type ThemeWorld } from '../data/worlds';
 import type { StoredTrack, UserPlaylist } from '../utils/localStorageHelper';
 import type { QueueTrack } from '../hooks/useYouTube';
 import {
+  APP_VERSION,
   SAFE_ARTWORK_FALLBACK,
   handleArtworkError,
   cleanSongTitle,
@@ -305,6 +306,7 @@ export default function UniqueIndianPlayer({
     syncWorldOnly,
     top25Tracks,
     dailyTop25Tracks,
+    top25LastUpdated,
     isTop25Refreshing,
     refreshLiveTop25,
   } = usePlayerStore(
@@ -330,6 +332,7 @@ export default function UniqueIndianPlayer({
       syncWorldOnly: s.syncWorldOnly,
       top25Tracks: s.top25Tracks,
       dailyTop25Tracks: s.dailyTop25Tracks,
+      top25LastUpdated: s.top25LastUpdated,
       isTop25Refreshing: s.isTop25Refreshing,
       refreshLiveTop25: s.refreshLiveTop25,
     }))
@@ -401,9 +404,12 @@ export default function UniqueIndianPlayer({
     const source =
       selectedMoodPill === 'all'
         ? personalizedSuggestions.tracks
-        : getTracksForMoodPill(selectedMoodPill);
+        : getTracksForMoodPill(
+            selectedMoodPill,
+            recentHistory.map((r) => r.id)
+          );
     return source.filter((t) => !brokenSuggestionIds.has(t.id)).slice(0, 25);
-  }, [selectedMoodPill, personalizedSuggestions.tracks, brokenSuggestionIds]);
+  }, [selectedMoodPill, personalizedSuggestions.tracks, brokenSuggestionIds, recentHistory]);
 
   const visibleBest90s = useMemo(
     () => BEST_OF_90S_TRACKS.filter((t) => !broken90sIds.has(t.id)).slice(0, 25),
@@ -2583,13 +2589,18 @@ export default function UniqueIndianPlayer({
                       <div className="relative z-10 max-w-2xl">
                         <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-[0.62rem] sm:text-xs font-bold uppercase tracking-widest text-amber-300">
                           <TrendingUp size={13} className="text-amber-400" />
-                          <span>Official VybZ India Chart • Top 25 Daily</span>
+                          <span>Weekly Hindi &amp; Punjabi Top 25 • VybZ Chart</span>
                         </div>
                         <h1 className="mt-2 text-xl sm:text-3xl font-black text-white leading-tight tracking-tight">
                           Top 25 Trending on vybz
                         </h1>
                         <p className="mt-1 text-xs sm:text-sm text-white/75 max-w-xl leading-relaxed">
-                          Official real-time Indian music charts streaming today&apos;s top daily trending songs across Bollywood, Punjabi, and Indian Pop. 100% ad-free with zero buffer.
+                          Weekly top Hindi &amp; Punjabi music charts across Bollywood and Punjabi Pop. 100% ad-free with fast streaming.
+                          {top25LastUpdated ? (
+                            <span className="ml-2 inline-block font-mono text-[11px] text-amber-300/85">
+                              • Updated {new Date(top25LastUpdated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            </span>
+                          ) : null}
                         </p>
 
                         <div className="mt-3.5 sm:mt-5 flex items-center gap-2.5 flex-wrap">
@@ -3819,7 +3830,7 @@ export default function UniqueIndianPlayer({
                         </div>
                         <h3 className="text-base sm:text-lg font-bold text-white">No Liked Songs Yet</h3>
                         <p className="text-xs text-white/50 mt-1 max-w-xs leading-relaxed">
-                          Tap the heart icon on any song while listening to build your personal offline favorites collection.
+                          Tap the heart icon on any song while listening to save your personal favorites on this device (internet required for playback).
                         </p>
                         <button
                           type="button"
@@ -3861,7 +3872,7 @@ export default function UniqueIndianPlayer({
                     <div className="flex items-center gap-2 text-xs text-amber-400/90 font-medium">
                       <span>100% Ad-Free</span>
                       <span>•</span>
-                      <span>Zero Buffer</span>
+                      <span>Fast Streaming</span>
                       <span>•</span>
                       <span>PWA &amp; APK</span>
                     </div>
@@ -4262,7 +4273,7 @@ export default function UniqueIndianPlayer({
               <div className="min-w-0 flex-1">
                 <h3 className="text-base font-bold text-white">Downloading VybZ Music</h3>
                 <p className="text-xs text-amber-300 font-medium">
-                  Official Android APK (v3.3.0)
+                  Official Android APK (v{APP_VERSION})
                 </p>
               </div>
               <button

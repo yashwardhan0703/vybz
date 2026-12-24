@@ -460,7 +460,9 @@ export function isCandidateMatchingCluster(
   if (cluster.id === 'sad_heartbreak') {
     const sadBlocklist = [
       'party', 'disco', 'dj ', 'club', 'item song', 'bhangra', 'dance number', 'badtameez',
-      'nachde', 'lungi dance', 'chaar botal'
+      'nachde', 'lungi dance', 'chaar botal', 'kesariya', 'i am in love', 'pehli nazar',
+      'hawayein', 'tajdar', 'zara sa', 'kya mujhe pyaar', 'kun faya', 'mast magan',
+      'subhanallah', 'tum se hi', 'dil diyan gallan', 'brown rang', 'blue eyes', 'lover'
     ];
     return !sadBlocklist.some((m) => combined.includes(m));
   }
@@ -483,7 +485,9 @@ export function isCandidateMatchingCluster(
   if (cluster.id === 'modern_romance' || cluster.id === 'nostalgia_90s') {
     const romanceBlocklist = [
       'disco', 'hard rock', 'heavy metal', 'dj ', 'club mix', 'rap ', 'hip hop', 'hip-hop',
-      'drill', 'item song', 'edm', 'bhangra', 'honey singh', 'badshah', 'bhajan', 'aarti'
+      'drill', 'item song', 'edm', 'bhangra', 'honey singh', 'badshah', 'bhajan', 'aarti',
+      'tajdar', 'kun faya', 'khwaja', 'qawwali', 'channa mereya', 'bekhayali', 'mann bharya',
+      'tujhe bhula diya', 'pachtaoge', 'thukra ke'
     ];
     return !romanceBlocklist.some((m) => combined.includes(m));
   }
@@ -790,7 +794,114 @@ const MOOD_PILL_ARTISTS: Record<Exclude<HomeMoodPillId, 'all'>, string[]> = {
   bhakti: [],
 };
 
-export function getTracksForMoodPill(moodId: Exclude<HomeMoodPillId, 'all'>): QueueTrack[] {
+const MOOD_SCORE_RULES: Record<
+  Exclude<HomeMoodPillId, 'all' | 'bhakti' | 'retro_90s'>,
+  {
+    strongInclude: string[];
+    mediumInclude: string[];
+    exclude: string[];
+  }
+> = {
+  romance: {
+    strongInclude: [
+      'kesariya', 'tum hi ho', 'pehli nazar', 'hawayein', 'raabta', 'shayad', 'i am in love',
+      'kya mujhe pyaar', 'zara sa', 'tera ban jaunga', 'tum se hi', 'dil diyan gallan',
+      'pee loon', 'tujh mein rab', 'mast magan', 'subhanallah', 'tere sang yaara',
+      'jeene laga hoon', 'kaun tujhe', 'janam janam', 'bol do na zara', 'humsafar',
+      'saathiya', 'tera chehra', 'ae mere humsafar', 'sochta hoon', 'muskurane',
+      'samjhawan', 'zaalima', 'itni si baat', 'gerua', 'sanam re', 'khamoshiyan'
+    ],
+    mediumInclude: ['love', 'pyaar', 'ishq', 'mohabbat', 'dil', 'sanam', 'romantic', 'jaan'],
+    exclude: [
+      'tajdar', 'kun faya', 'khwaja', 'qawwali', 'channa mereya', 'agar tum saath',
+      'aadat', 'humnava', 'bekhayali', 'tujhe bhula', 'mann bharya', 'filhall',
+      'pachtaoge', 'thukra ke', 'sad', 'dard', 'bewafa', 'party', 'club', 'dj '
+    ],
+  },
+  heartbreak: {
+    strongInclude: [
+      'channa mereya', 'agar tum saath', 'aadat', 'humnava', 'tujhe bhula', 'mann bharya',
+      'filhall', 'phir bhi tumko', 'khairiyat', 'humdard', 'bekhayali', 'ae dil hai mushkil',
+      'hamari adhuri', 'tera yaar hoon', 'pachtaoge', 'lut gaye', 'banjaara', 'ranjha',
+      'main dhoondne', 'thukra ke', 'tu jaane na', 'jo bheji thi dua', 'dil de diya',
+      'aate rehte hain', 'zindagi ch koi', 'dard', 'judai', 'bewafa', 'tanhai', 'sad',
+      'broken', 'rona', 'b praak', 'bhula dena', 'sunn raha hai', 'kabira'
+    ],
+    mediumInclude: ['yaad', 'alvida', 'chhod', 'aansoo', 'tanhai', 'alone', 'missing'],
+    exclude: [
+      'kesariya', 'i am in love', 'pehli nazar', 'hawayein', 'tajdar', 'zara sa',
+      'kya mujhe pyaar', 'kun faya', 'brown rang', 'blue eyes', 'lover', 'party',
+      'dance', 'club', 'bhangra', 'mast magan', 'subhanallah', 'dil diyan gallan'
+    ],
+  },
+  lofi: {
+    strongInclude: [
+      'baarishein', 'husn', 'alag aasmaan', 'kasoor', 'kho gaye', 'heeriye', 'o sanam',
+      'choo lo', 'gul', 'jo tum mere ho', 'cold/mess', 'lo-fi', 'lofi', 'acoustic',
+      'sukoon', 'anuv jain', 'prateek kuhad', 'jasleen royal', 'sahiba', 'aankhon se batana',
+      'mazaak', 'riha', 'sham', 'dekha hai aise bhi'
+    ],
+    mediumInclude: ['chill', 'rain', 'baarish', 'night', 'moon', 'unplugged', 'soft'],
+    exclude: ['party', 'dj ', 'club', 'bhangra', 'item song', 'drill', 'rap'],
+  },
+  long_drive: {
+    strongInclude: [
+      'ilahi', 'safarnama', 'phir se ud chala', 'khaabon ke parinday', 'dil chahta hai',
+      'hairat', 'yun hi chala', 'patakha guddi', 'zindagi ek safar', 'matargashti',
+      'love you zindagi', 'musafir', 'sooraj dooba', 'senorita', 'aaj kal zindagi',
+      'kabira', 'karwaan', 'tanha dil', 'gori teri aankhen', 'kitni haseen zindagi',
+      'long drive', 'highway', 'road trip', 'safar'
+    ],
+    mediumInclude: ['zindagi', 'ud chala', 'parinday', 'chahta hai', 'raahi', 'manzil'],
+    exclude: ['bhajan', 'aarti', 'chalisa', 'rona', 'sad mashup', 'dj remix', 'item song'],
+  },
+  ghazal: {
+    strongInclude: [
+      'hoshwalon ko', 'chithi na koi', 'tum itna jo', 'jhuki jhuki', 'hothon se chhu',
+      'kagaz ki kashti', 'chandi jaisa rang', 'aahista', 'kal chaudhvin', 'woh kagaz',
+      'jagjit singh', 'pankaj udhas', 'ghulam ali', 'mehdi hassan', 'talat aziz',
+      'ghazal', 'mehfil', 'ek pyar ka nagma'
+    ],
+    mediumInclude: ['shayari', 'nazm', 'gazal'],
+    exclude: ['party', 'disco', 'dj ', 'rap', 'hip hop', 'drill', 'club', 'bhangra', 'remix'],
+  },
+  party: {
+    strongInclude: [
+      'brown rang', 'lover', 'tauba tauba', 'blue eyes', 'desi kalakaar', 'dj waley',
+      'kar gayi chull', 'kala chashma', 'badtameez dil', 'balam pichkari', 'london thumakda',
+      'gallan goodiyaan', 'ghungroo', 'nashe si', 'proper patola', 'high rated gabru',
+      'aankh marey', 'jugnu', 'party all night', 'lungi dance', 'saturday saturday',
+      'one bottle down', 'dope shope', 'angreji beat', 'char botal', 'sunny sunny'
+    ],
+    mediumInclude: ['party', 'dance', 'club', 'dj', 'beat', 'patola', 'nach', 'disco'],
+    exclude: ['bin tere', 'channa mereya', 'humnava', 'aadat', 'tajdar', 'kun faya', 'bhajan', 'ghazal'],
+  },
+  attitude: {
+    strongInclude: [
+      '295', 'so high', 'last ride', 'cheques', 'baller', 'no love', 'elevated',
+      'brown munde', 'excuses', 'softly', 'winning speech', '52 bars', 'still rollin',
+      'dior', 'goat', 'born to shine', 'same beef', 'levels', 'chorni', 'hass hass',
+      'old skool', 'never fold', 'one love', 'king shit', 'dawgs'
+    ],
+    mediumInclude: ['sidhu', 'shubh', 'karan aujla', 'ap dhillon', 'swag', 'jatt', 'boss', 'gang'],
+    exclude: ['channa mereya', 'tum hi ho', 'bhajan', 'aarti', 'ghazal', 'humnava'],
+  },
+  sufi: {
+    strongInclude: [
+      'kun faya', 'tajdar', 'o re piya', 'afreen', 'arziyan', 'khwaja', 'maula mere',
+      'piya haji', 'chhap tilak', 'noor e khuda', 'noor-e-khuda', 'saiyyan', 'teri deewani',
+      'allah ke bande', 'mere rashke qamar', 'tumhe dillagi', 'bhar do jholi',
+      'namo namo', 'iktara', 'tere bin', 'sufi', 'qawwali'
+    ],
+    mediumInclude: ['maula', 'rabba', 'khuda', 'rooh', 'piya', 'nusrat', 'rahat fateh'],
+    exclude: ['party', 'disco', 'dj ', 'rap', 'hip hop', 'club', 'bhangra', 'item song'],
+  },
+};
+
+export function getTracksForMoodPill(
+  moodId: Exclude<HomeMoodPillId, 'all'>,
+  recentlyPlayedIds: string[] = []
+): QueueTrack[] {
   if (moodId === 'bhakti') {
     return BHAKTI_BHAJAN_TRACKS.slice(0, 25);
   }
@@ -810,59 +921,64 @@ export function getTracksForMoodPill(moodId: Exclude<HomeMoodPillId, 'all'>): Qu
   };
 
   const cluster = clusterMap[moodId];
+  const rules = MOOD_SCORE_RULES[moodId];
   const preferredArtists = MOOD_PILL_ARTISTS[moodId] || [];
-  const collected: QueueTrack[] = [];
+  const recentSet = new Set(recentlyPlayedIds);
+
+  // Score every verified catalog track (0-100) and keep ONLY relevance >= 75
+  const scored: Array<{ track: QueueTrack; score: number }> = [];
   const seenIds = new Set<string>();
 
-  const pushIfValid = (item: QueueTrack) => {
-    if (!item.id || seenIds.has(item.id)) return;
-    if (collected.some((c) => isDuplicateSong(c.title, item.title))) return;
-    if (!isCandidateMatchingCluster(item.title, item.artist, cluster)) return;
-    seenIds.add(item.id);
-    collected.push({
-      ...item,
-      thumbnail: item.thumbnail || `https://img.youtube.com/vi/${item.id}/mqdefault.jpg`,
-    });
-  };
+  for (const art of ARTISTS_CATALOG) {
+    const isMoodArtist = preferredArtists.some(
+      (n) => aNameMatch(art.name, n)
+    );
+    for (const t of art.topTracks || []) {
+      if (!t.id || seenIds.has(t.id)) continue;
+      if (!isCandidateMatchingCluster(t.title, art.name, cluster)) continue;
 
-  const matchedArtists = ARTISTS_CATALOG.filter((a) =>
-    preferredArtists.some((n) => a.name.toLowerCase() === n.toLowerCase())
-  );
+      const comb = `${t.title} ${art.name}`.toLowerCase();
+      if (rules.exclude.some((ex) => comb.includes(ex))) continue;
 
-  // First pass: keyword-matched tracks for this exact mood across preferred artists
-  for (let round = 0; round < 6 && collected.length < 25; round++) {
-    for (const art of matchedArtists) {
-      const track = art.topTracks?.[round];
-      if (!track) continue;
-      const comb = `${track.title} ${art.name}`.toLowerCase();
-      if (cluster.keywords.some((kw) => comb.includes(kw))) {
-        pushIfValid({
-          id: track.id,
-          title: track.title,
-          artist: art.name,
-          thumbnail: `https://img.youtube.com/vi/${track.id}/mqdefault.jpg`,
-          duration: track.duration,
+      let score = isMoodArtist ? 55 : 35;
+      if (rules.strongInclude.some((kw) => comb.includes(kw))) score += 45; // 80-100
+      else if (rules.mediumInclude.some((kw) => comb.includes(kw))) score += 25; // 80 if moodArtist, else 60
+      if (recentSet.has(t.id)) score -= 12; // Deprioritize recently played
+
+      if (score >= 75) {
+        seenIds.add(t.id);
+        scored.push({
+          track: {
+            id: t.id,
+            title: t.title,
+            artist: art.name,
+            thumbnail: `https://img.youtube.com/vi/${t.id}/mqdefault.jpg`,
+            duration: t.duration,
+          },
+          score,
         });
       }
-      if (collected.length >= 25) break;
     }
   }
 
-  // Second pass: fill remaining up to 25 from preferred mood artists (cluster-guarded)
-  for (let round = 0; round < 6 && collected.length < 25; round++) {
-    for (const art of matchedArtists) {
-      const track = art.topTracks?.[round];
-      if (!track) continue;
-      pushIfValid({
-        id: track.id,
-        title: track.title,
-        artist: art.name,
-        thumbnail: `https://img.youtube.com/vi/${track.id}/mqdefault.jpg`,
-        duration: track.duration,
-      });
-      if (collected.length >= 25) break;
-    }
+  scored.sort((a, b) => b.score - a.score);
+
+  const collected: QueueTrack[] = [];
+  const artistCounts = new Map<string, number>();
+
+  for (const { track } of scored) {
+    if (collected.some((c) => isDuplicateSong(c.title, track.title))) continue;
+    const artKey = track.artist.toLowerCase();
+    const count = artistCounts.get(artKey) || 0;
+    if (count >= 3) continue; // Prevent one artist from dominating the mood pool
+    artistCounts.set(artKey, count + 1);
+    collected.push(track);
+    if (collected.length >= 25) break;
   }
 
   return collected.slice(0, 25);
+}
+
+function aNameMatch(a: string, b: string): boolean {
+  return a.toLowerCase().trim() === b.toLowerCase().trim();
 }

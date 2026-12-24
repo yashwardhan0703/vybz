@@ -223,10 +223,11 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     }
 
     set({ isTop25Refreshing: true });
+    const cacheBust = force ? `&refresh=1&t=${Date.now()}` : '';
     const fetchChartMode = async (mode: 'daily' | 'weekly') => {
-      let res = await fetch(`/api/top25?mode=${mode}`);
+      let res = await fetch(`/api/top25?mode=${mode}${cacheBust}`);
       if (!res.ok) {
-        res = await fetch(`https://vybzmusic.online/api/top25?mode=${mode}`);
+        res = await fetch(`https://vybzmusic.online/api/top25?mode=${mode}${cacheBust}`);
       }
       if (!res.ok) return null;
       return res.json();

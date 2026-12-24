@@ -30,58 +30,128 @@ export function formatTime(sec: number): string {
 }
 
 /** Strips noisy YouTube suffixes like [Official Video] or label tails and separates Movie/Track. */
+export const APP_VERSION = '3.5.2';
+
 export interface TrackDisplayInfo {
   displayTitle: string;
   displaySubtitle: string;
 }
 
+const PURE_NOISE_SEGMENT_RE =
+  /^(official(\s+(music|lyrical|lyric|audio|video))?|lyrical(\s+(video|song))?|lyrics?|full\s+(song|video|audio)|audio(\s+song)?|video(\s+song)?|hd|4k|8k|uhd|1080p|t-?series|zee\s*music(\s*company)?|sony\s*music(\s*india)?|tips(\s*official)?|yrf|speed\s*records|saregama|white\s*hill(\s*music)?|ishtar\s*music|venus|eros\s*now|shemaroo)$/i;
+
+const KNOWN_ARTIST_PREFIXES = [
+  'b praak', 'jagjit singh', 'jasleen royal', 'kumar sanu', 'arijit singh',
+  'atif aslam', 'sidhu moose wala', 'yo yo honey singh', 'honey singh',
+  'diljit dosanjh', 'badshah', 'shreya ghoshal', 'udit narayan', 'alka yagnik',
+  'lata mangeshkar', 'mohammed rafi', 'kishore kumar', 'lucky ali', 'mohit chauhan',
+  'kk', 'rahat fateh ali khan', 'nusrat fateh ali khan', 'jubin nautiyal',
+  'sonu nigam', 'armaan malik', 'darshan raval', 'anuv jain', 'prateek kuhad',
+  'ap dhillon', 'karan aujla', 'shubh', 'pankaj udhas', 'shankar mahadevan',
+  'hariharan', 'vishal mishra', 'sachin-jigar', 'pritam', 'a.r. rahman', 'ar rahman',
+];
+
+function stripTrailingTitleNoise(s: string): string {
+  return s
+    .replace(/\s*[-|]?\s*(official\s+(music\s+|lyrical\s+|lyric\s+)?(video|audio)|lyrical\s+(video|song)|full\s+(video\s+)?song|title\s+song|video\s+song|lyrics?|hd|4k|8k)\s*$/gi, '')
+    .replace(/\s+song\s*$/i, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+function toSmartTitleCase(s: string): string {
+  if (!s) return s;
+  const letters = s.replace(/[^a-zA-Z]/g, '');
+  if (letters.length >= 4 && letters === letters.toUpperCase()) {
+    return s
+      .toLowerCase()
+      .replace(/\b([a-z])/g, (_, ch: string) => ch.toUpperCase());
+  }
+  return s;
+}
+
+function matchesArtistName(segment: string, rawArtist?: string): boolean {
+  const segLow = segment.toLowerCase().trim();
+  if (!segLow) return false;
+  if (KNOWN_ARTIST_PREFIXES.some((a) => segLow === a || segLow.startsWith(`${a} &`) || segLow.startsWith(`${a},`))) {
+    return true;
+  }
+  if (!rawArtist) return false;
+  const artTokens = rawArtist
+    .toLowerCase()
+    .split(/[,&|]+/)
+    .map((t) => t.trim())
+    .filter((t) => t.length >= 3);
+  return artTokens.some((tok) => segLow === tok || segLow.includes(tok));
+}
+
 export function parseTrackMetadata(rawTitle: string, rawArtist?: string): TrackDisplayInfo {
   if (!rawTitle) return { displayTitle: 'VybZ Hit', displaySubtitle: rawArtist || 'VybZ Music' };
 
-  // 1. Strip technical & YouTube noise: [Official Video], (Full Video), (Audio), 4K, HD, etc.
-  let cleaned = rawTitle
-    .replace(/[([][^\])]*?(official|video|audio|lyrics|lyrical|full song|teaser|trailer|4k|hd|remix|slowed|reverb|full video)[^\])]*?[\])]/gi, '')
+  const cleanArtist =
+    rawArtist && !/t-series|zee music|sony music|speed records|saregama|tips|ishtar/i.test(rawArtist)
+      ? rawArtist.trim()
+      : '';
+
+  // 1. Strip bracketed technical/YouTube noise: [Official Video], (Full Video), (Audio), (4K), etc.
+  const cleaned = rawTitle
+    .replace(/[([][^\])]*?(official|video|audio|lyrics|lyrical|full song|teaser|trailer|4k|hd|remix|slowed|reverb|full video|from\s+["']?[^"'\])]+["']?)[^\])]*?[\])]/gi, '')
     .replace(/:\s*(akshay|salman|shah\s*rukh|ranbir|kartik|deepika|alia|katrina|shraddha|kiara|hrithik|varun)[^|]*/gi, '')
-    .replace(/\s*\|\s*(t-series|zee music company|sony music india|tips official|yrf|speed records|saregama|white hill).*$/gi, '')
     .replace(/\s{2,}/g, ' ')
     .trim();
 
-  // 2. Separate Movie/Album and Song if pipe exists
-  if (cleaned.includes('|')) {
-    const parts = cleaned.split('|').map((p) => p.trim()).filter(Boolean);
-    if (parts.length >= 2) {
-      const movie = parts[0];
-      const song = parts[1];
-      const cleanArtist =
-        rawArtist && !/t-series|zee music|sony music|speed records|saregama|tips/i.test(rawArtist)
-          ? rawArtist
-          : '';
-      return {
-        displayTitle: song,
-        displaySubtitle: cleanArtist ? `${movie} • ${cleanArtist}` : movie,
-      };
+  // 2. Split on pipe(s) and discard pure-noise / label segments
+  const pipeParts = cleaned
+    .split(/\|+/)
+    .map((p) => p.trim())
+    .filter((p) => p && !PURE_NOISE_SEGMENT_RE.test(p));
+
+  let primary = pipeParts[0] || cleaned;
+  const secondary = pipeParts[1] || '';
+
+  // 3. Handle "Left - Right" inside primary carefully (never promote LYRICS / Movie / Actor to title)
+  if (primary.includes(' - ')) {
+    const dashParts = primary.split(' - ').map((p) => p.trim()).filter(Boolean);
+    if (dashParts.length >= 2) {
+      const left = stripTrailingTitleNoise(dashParts[0]);
+      const right = stripTrailingTitleNoise(dashParts[1]);
+      if (!right || PURE_NOISE_SEGMENT_RE.test(right)) {
+        primary = left;
+      } else if (matchesArtistName(left, cleanArtist) && !matchesArtistName(right, cleanArtist)) {
+        primary = right;
+      } else {
+        primary = left;
+      }
     }
   }
 
-  // 3. Separate if hyphen " - " exists
-  if (cleaned.includes(' - ')) {
-    const parts = cleaned.split(' - ').map((p) => p.trim()).filter(Boolean);
-    if (parts.length >= 2) {
-      return {
-        displayTitle: parts[1],
-        displaySubtitle: parts[0],
-      };
+  // 4. Clean trailing noise words ("Title Song", "Song", "Lyrical Video") & trailing artist tags
+  let songTitle = stripTrailingTitleNoise(primary);
+  if (cleanArtist) {
+    const artistTokens = cleanArtist
+      .split(/[,&]+/)
+      .map((t) => t.trim())
+      .filter((t) => t.length >= 3);
+    for (const tok of artistTokens) {
+      const escaped = tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const stripped = songTitle
+        .replace(new RegExp(`\\s+(?:by\\s+|feat\\.?\\s+)?${escaped}(?:\\s*&\\s*[a-z\\s]+)?$`, 'i'), '')
+        .trim();
+      if (stripped.length >= 3) {
+        songTitle = stripped;
+      }
     }
   }
+  songTitle = toSmartTitleCase(songTitle) || 'VybZ Hit';
 
-  const cleanArtist =
-    rawArtist && !/t-series|zee music|sony music|speed records|saregama|tips/i.test(rawArtist)
-      ? rawArtist
-      : 'VybZ Music';
+  const subtitle =
+    cleanArtist ||
+    (secondary && !PURE_NOISE_SEGMENT_RE.test(secondary) ? secondary : '') ||
+    'VybZ Music';
 
   return {
-    displayTitle: cleaned || 'VybZ Hit',
-    displaySubtitle: cleanArtist,
+    displayTitle: songTitle,
+    displaySubtitle: subtitle,
   };
 }
 
