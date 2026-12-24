@@ -763,7 +763,7 @@ export default {
       return new Response(JSON.stringify({
         latestVersion: '3.5.2',
         versionCode: 22,
-        webBuildId: '1798104472997',
+        webBuildId: '1798106405314',
         minVersion: '2.9.0',
         apkUrl: 'https://vybzmusic.online/vybz.apk',
         title: 'VybZ v3.5.2 Clean Master Release, Live Web Sync & Daily Vibes 🚀',
@@ -993,7 +993,7 @@ export default {
       try {
         const cache = typeof caches !== 'undefined' ? caches.default : null;
         const searchCacheKey = new Request(
-          `https://vybzmusic.online/api/search?v=3&q=${encodeURIComponent(query.toLowerCase().trim())}`
+          `https://vybzmusic.online/api/search?v=4&q=${encodeURIComponent(query.toLowerCase().trim())}`
         );
         if (cache) {
           const cachedSearch = await cache.match(searchCacheKey);
@@ -1002,7 +1002,7 @@ export default {
 
         const videos = [];
 
-        // 1. Primary: High-speed YouTube Music (WEB_REMIX) Songs Search (~2x faster + pure music)
+        // 1. Primary: YouTube Music (WEB_REMIX) Full Search (Fuzzy Lyrics + Top Result + Songs & Videos)
         try {
           const ytmCtrl = new AbortController();
           const ytmTimer = setTimeout(() => ytmCtrl.abort(), 2500);
@@ -1026,20 +1026,61 @@ export default {
                   },
                 },
                 query,
-                params: 'EgWKAQIIAWoMEAMQBBAJEAoQBRAV',
               }),
             });
 
             if (ytmRes.ok) {
               const ytmData = await ytmRes.json();
-              const tabs =
+              const contents =
                 ytmData?.contents?.tabbedSearchResultsRenderer?.tabs?.[0]?.tabRenderer?.content
                   ?.sectionListRenderer?.contents || [];
-              const shelf = tabs.find((c) => c.musicShelfRenderer)?.musicShelfRenderer?.contents || [];
-              for (const item of shelf) {
+
+              const seenIds = new Set();
+
+              // Extract Top Result Hero Card (musicCardShelfRenderer)
+              const card = contents.find((c) => c.musicCardShelfRenderer)?.musicCardShelfRenderer;
+              if (card) {
+                const cardId =
+                  card.onTap?.watchEndpoint?.videoId ||
+                  card.buttons?.[0]?.buttonRenderer?.command?.watchEndpoint?.videoId ||
+                  '';
+                const cardTitle = (card.title?.runs || []).map((t) => t.text).join('').trim();
+                const cardSubRaw = (card.subtitle?.runs || []).map((t) => t.text).join('').trim();
+                if (cardId && cardId.length === 11 && cardTitle && !isNonMusic(cardTitle, '')) {
+                  const subParts = cardSubRaw.split('•').map((s) => s.trim()).filter(Boolean);
+                  const firstPart = (subParts[0] || '').toLowerCase();
+                  const mediaType = firstPart === 'video' ? 'video' : 'song';
+                  const lastPart = subParts[subParts.length - 1] || '';
+                  const hasDur = /^\d{1,2}:\d{2}(?::\d{2})?$/.test(lastPart);
+                  const duration = hasDur ? lastPart : '';
+                  const cleanParts = subParts.filter(
+                    (p, idx) =>
+                      !(idx === 0 && (p.toLowerCase() === 'song' || p.toLowerCase() === 'video')) &&
+                      !(hasDur && idx === subParts.length - 1)
+                  );
+                  seenIds.add(cardId);
+                  videos.push({
+                    id: cardId,
+                    title: cardTitle,
+                    artist: cleanParts.join(' • ') || 'YouTube Music',
+                    duration,
+                    thumbnail: `https://img.youtube.com/vi/${cardId}/mqdefault.jpg`,
+                    mediaType,
+                    isTopResult: true,
+                  });
+                }
+              }
+
+              // Extract Songs & Videos from both musicShelfRenderer and itemSectionRenderer
+              const listItems = [
+                ...contents.flatMap((c) => c.musicShelfRenderer?.contents || []),
+                ...contents.flatMap((c) => c.itemSectionRenderer?.contents || []),
+              ];
+
+              for (const item of listItems) {
                 const r = item.musicResponsiveListItemRenderer;
                 const id = r?.playlistItemData?.videoId;
-                if (!id || id.length !== 11) continue;
+                if (!id || id.length !== 11 || seenIds.has(id)) continue;
                 const cols = (r.flexColumns || []).map((c) =>
                   (c?.musicResponsiveListItemFlexColumnRenderer?.text?.runs || [])
                     .map((t) => t.text)
@@ -1048,18 +1089,26 @@ export default {
                 const title = (cols[0] || '').trim();
                 const metaRaw = (cols[1] || '').trim();
                 const metaParts = metaRaw.split('•').map((s) => s.trim()).filter(Boolean);
+                const firstPart = (metaParts[0] || '').toLowerCase();
+                const mediaType = firstPart === 'video' ? 'video' : 'song';
                 const lastPart = metaParts[metaParts.length - 1] || '';
                 const hasDur = /^\d{1,2}:\d{2}(?::\d{2})?$/.test(lastPart);
                 const duration = hasDur ? lastPart : '';
-                const artist =
-                  (hasDur ? metaParts.slice(0, -1) : metaParts).join(' • ') || 'YouTube Music';
+                const cleanParts = metaParts.filter(
+                  (p, idx) =>
+                    !(idx === 0 && (p.toLowerCase() === 'song' || p.toLowerCase() === 'video')) &&
+                    !(hasDur && idx === metaParts.length - 1)
+                );
+                const artist = cleanParts.join(' • ') || 'YouTube Music';
                 if (!title || isNonMusic(title, duration)) continue;
+                seenIds.add(id);
                 videos.push({
                   id,
                   title,
                   artist,
                   duration,
                   thumbnail: `https://img.youtube.com/vi/${id}/mqdefault.jpg`,
+                  mediaType,
                 });
               }
             }

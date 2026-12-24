@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Search, X, Play, Music, Loader2, PlayCircle, Clock, Trash2, ArrowLeft, Flame, Disc3, Coffee, MoonStar } from 'lucide-react';
+import { Search, X, Play, Music, Loader2, PlayCircle, Clock, Trash2, ArrowLeft, Flame, Disc3, Coffee, MoonStar, Heart } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import { usePlayerStore } from '../store/playerStore';
 import { THEMES } from '../data/worlds';
@@ -15,6 +15,8 @@ export interface SearchResultItem {
   duration?: string;
   thumbnail: string;
   source: 'youtube' | 'station';
+  mediaType?: 'song' | 'video';
+  isTopResult?: boolean;
 }
 
 interface SearchModalProps {
@@ -83,14 +85,17 @@ function extractYouTubeId(urlOrText: string): string | null {
 }
 
 export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
-  const { isSearchOpen, setSearchOpen } = usePlayerStore(
+  const { isSearchOpen, setSearchOpen, likedSongs, toggleLike } = usePlayerStore(
     useShallow((s) => ({
       isSearchOpen: s.isSearchOpen,
       setSearchOpen: s.setSearchOpen,
+      likedSongs: s.likedSongs,
+      toggleLike: s.toggleLike,
     }))
   );
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResultItem[]>([]);
+  const [searchFilter, setSearchFilter] = useState<'all' | 'song' | 'video'>('all');
   const [isLoading, setIsLoading] = useState(false);
   const [apiOffline, setApiOffline] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(-1);
@@ -314,6 +319,8 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
               duration: item.duration,
               thumbnail: item.thumbnail || `https://img.youtube.com/vi/${item.id}/mqdefault.jpg`,
               source: 'youtube',
+              mediaType: item.mediaType === 'video' ? 'video' : 'song',
+              isTopResult: Boolean(item.isTopResult),
             });
           }
         }
@@ -329,6 +336,7 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
 
     setResults([...localMatches, ...youtubeResults]);
     setSelectedIndex(-1);
+    setSearchFilter('all');
     setIsLoading(false);
   }, []);
 
@@ -627,102 +635,230 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
           </div>
         )}
 
-        {/* Search Results List */}
-        {query && (
-          <div className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden p-1.5 sm:p-3 divide-y divide-white/5">
-            {apiOffline && (
-              <div className="mb-2 rounded-xl border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-[0.7rem] text-amber-200/90">
-                Live search unreachable — showing cached library &amp; Top 25 matches.
-              </div>
-            )}
-            {isLoading && results.length === 0 ? (
-              <div className="space-y-1 p-1">
-                {Array.from({ length: 4 }).map((_, sIdx) => (
-                  <div
-                    key={`search-skel-${sIdx}`}
-                    className="flex items-center justify-between gap-3 p-2 sm:p-3 rounded-xl"
-                  >
-                    <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-                      <div className="size-10 sm:size-12 rounded-lg shimmer-skeleton shrink-0" />
-                      <div className="space-y-1.5 flex-1 min-w-0">
-                        <div className="h-3.5 w-40 sm:w-56 rounded shimmer-skeleton" />
-                        <div className="h-2.5 w-24 sm:w-36 rounded shimmer-skeleton opacity-60" />
-                      </div>
-                    </div>
-                    <div className="size-8 rounded-full shimmer-skeleton shrink-0" />
-                  </div>
-                ))}
-              </div>
-            ) : (
-              results.map((item, idx) => {
-              const isSelected = idx === selectedIndex;
-              return (
-                <div
-                  key={`${item.id}-${idx}`}
-                  onClick={() => handleSelectTrack(item, idx)}
-                  className={`group flex items-center justify-between gap-2.5 sm:gap-3 rounded-xl border p-2 sm:p-3 cursor-pointer transition-all ${
-                    isSelected
-                      ? 'border-amber-400/35 bg-amber-400/10 text-white'
-                      : 'border-transparent hover:bg-white/[0.06] text-white/90'
-                  }`}
-                >
-                  {/* Left: Thumbnail & Song Info */}
-                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-                    <div className="relative size-10 sm:size-12 shrink-0 overflow-hidden rounded-lg bg-neutral-800 shadow aspect-square">
-                      <img
-                        src={item.thumbnail}
-                        alt=""
-                        loading="lazy"
-                        className="size-full object-cover"
-                        onError={handleArtworkError}
-                      />
-                      {/* Play overlay icon on hover */}
-                      <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                        <Play size={16} fill="white" className="text-white" />
-                      </div>
-                    </div>
+        {/* Search Results List (YouTube Music-style Top Result + Filter Pills + Songs/Videos) */}
+        {query && (() => {
+          const filteredResults =
+            searchFilter === 'all'
+              ? results
+              : results.filter((r) => (r.mediaType || 'song') === searchFilter);
+          const showTopCard =
+            searchFilter === 'all' &&
+            filteredResults.length > 0 &&
+            (filteredResults[0].isTopResult || filteredResults[0].source === 'youtube');
+          const topResult = showTopCard ? filteredResults[0] : null;
+          const listResults = topResult ? filteredResults.slice(1) : filteredResults;
+          const isTopLiked = topResult ? likedSongs.some((s) => s.id === topResult.id) : false;
 
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs sm:text-sm font-semibold text-white group-hover:text-amber-300 transition-colors">
-                        {item.title}
-                      </p>
-                      <p className="truncate text-[0.68rem] sm:text-xs text-white/55 mt-0.5 flex items-center gap-1.5">
-                        <PlayCircle size={11} className="text-red-400 shrink-0" />
-                        <span className="truncate">{item.artist}</span>
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Right: Badge & Duration & Play button */}
-                  <div className="flex items-center gap-2 shrink-0">
-                    {item.duration && (
-                      <span className="font-mono text-[0.65rem] sm:text-xs text-white/40 tabular-nums hidden xs:inline">
-                        {item.duration}
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      aria-label="Play song"
-                      className="grid size-8 sm:size-9 place-items-center rounded-full bg-white/10 text-white group-hover:bg-amber-400 group-hover:text-black transition-colors"
-                    >
-                      <Play size={13} fill="currentColor" className="ml-0.5" />
-                    </button>
-                  </div>
+          return (
+            <div className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden p-2 sm:p-4 space-y-3">
+              {apiOffline && (
+                <div className="rounded-xl border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-[0.7rem] text-amber-200/90">
+                  Live search unreachable — showing cached library &amp; Top 25 matches.
                 </div>
-              );
-            })
-            )}
+              )}
 
-            {results.length === 0 && !isLoading && (
-              <div className="py-10 text-center">
-                <Music size={32} className="mx-auto text-white/20 mb-2" />
-                <p className="text-sm text-white/60">
-                  No matching songs found. Try different words or lyrics!
-                </p>
-              </div>
-            )}
-          </div>
-        )}
+              {/* Filter Chips: All / Songs / Videos */}
+              {results.length > 0 && (
+                <div className="flex items-center gap-1.5 px-1">
+                  {(
+                    [
+                      { id: 'all', label: 'All' },
+                      { id: 'song', label: 'Songs' },
+                      { id: 'video', label: 'Videos' },
+                    ] as const
+                  ).map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => {
+                        setSearchFilter(tab.id);
+                        setSelectedIndex(-1);
+                      }}
+                      className={`rounded-full px-3 py-1 text-[11px] font-bold transition-all cursor-pointer ${
+                        searchFilter === tab.id
+                          ? 'bg-white text-black shadow-sm'
+                          : 'border border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {isLoading && results.length === 0 ? (
+                <div className="space-y-1 p-1">
+                  {Array.from({ length: 4 }).map((_, sIdx) => (
+                    <div
+                      key={`search-skel-${sIdx}`}
+                      className="flex items-center justify-between gap-3 p-2 sm:p-3 rounded-xl"
+                    >
+                      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                        <div className="size-10 sm:size-12 rounded-lg shimmer-skeleton shrink-0" />
+                        <div className="space-y-1.5 flex-1 min-w-0">
+                          <div className="h-3.5 w-40 sm:w-56 rounded shimmer-skeleton" />
+                          <div className="h-2.5 w-24 sm:w-36 rounded shimmer-skeleton opacity-60" />
+                        </div>
+                      </div>
+                      <div className="size-8 rounded-full shimmer-skeleton shrink-0" />
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <>
+                  {/* Top Result Hero Card (YouTube Music style) */}
+                  {topResult && (
+                    <div
+                      onClick={() => handleSelectTrack(topResult, 0)}
+                      className={`group relative overflow-hidden rounded-2xl border p-3 sm:p-4 cursor-pointer transition-all ${
+                        selectedIndex === 0
+                          ? 'border-amber-400/60 bg-gradient-to-r from-amber-500/20 via-[#141b2a] to-[#0f1624]'
+                          : 'border-white/12 bg-gradient-to-r from-amber-500/[0.11] via-[#121928] to-[#0d1320] hover:border-amber-400/45'
+                      }`}
+                    >
+                      <div className="mb-2 flex items-center justify-between">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-300 border border-amber-400/25">
+                          Top Result
+                        </span>
+                        {topResult.duration && (
+                          <span className="font-mono text-[11px] text-white/50 tabular-nums">
+                            {topResult.duration}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                        <div className="relative size-14 sm:size-16 shrink-0 overflow-hidden rounded-xl bg-neutral-800 shadow-lg">
+                          <img
+                            src={topResult.thumbnail}
+                            alt={topResult.title}
+                            className="size-full object-cover"
+                            onError={handleArtworkError}
+                          />
+                        </div>
+
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm sm:text-base font-extrabold text-white group-hover:text-amber-300 transition-colors">
+                            {topResult.title}
+                          </p>
+                          <p className="mt-0.5 truncate text-xs text-white/65">
+                            {topResult.mediaType === 'video' ? 'Video' : 'Song'} • {topResult.artist}
+                          </p>
+
+                          <div className="mt-2.5 flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleSelectTrack(topResult, 0);
+                              }}
+                              className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1 text-xs font-bold text-black shadow hover:bg-amber-400 active:scale-95 transition-all cursor-pointer"
+                            >
+                              <Play size={12} fill="currentColor" />
+                              <span>Play</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleLike({
+                                  id: topResult.id,
+                                  title: topResult.title,
+                                  artist: topResult.artist,
+                                  thumbnail: topResult.thumbnail,
+                                  duration: topResult.duration,
+                                });
+                              }}
+                              className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold transition-all cursor-pointer ${
+                                isTopLiked
+                                  ? 'border-amber-400/50 bg-amber-400/15 text-amber-300'
+                                  : 'border-white/15 bg-white/5 text-white/80 hover:bg-white/10 hover:text-white'
+                              }`}
+                            >
+                              <Heart size={12} fill={isTopLiked ? 'currentColor' : 'none'} />
+                              <span>{isTopLiked ? 'Saved' : 'Save'}</span>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Remaining Songs & Videos List */}
+                  <div className="divide-y divide-white/5">
+                    {listResults.map((item, idx) => {
+                      const actualIdx = topResult ? idx + 1 : idx;
+                      const isSelected = actualIdx === selectedIndex;
+                      return (
+                        <div
+                          key={`${item.id}-${actualIdx}`}
+                          onClick={() => handleSelectTrack(item, actualIdx)}
+                          className={`group flex items-center justify-between gap-2.5 sm:gap-3 rounded-xl border p-2 sm:p-2.5 cursor-pointer transition-all ${
+                            isSelected
+                              ? 'border-amber-400/35 bg-amber-400/10 text-white'
+                              : 'border-transparent hover:bg-white/[0.06] text-white/90'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                            <div className="relative size-10 sm:size-12 shrink-0 overflow-hidden rounded-lg bg-neutral-800 shadow aspect-square">
+                              <img
+                                src={item.thumbnail}
+                                alt=""
+                                loading="lazy"
+                                className="size-full object-cover"
+                                onError={handleArtworkError}
+                              />
+                              <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                                <Play size={16} fill="white" className="text-white" />
+                              </div>
+                            </div>
+
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-xs sm:text-sm font-semibold text-white group-hover:text-amber-300 transition-colors">
+                                {item.title}
+                              </p>
+                              <p className="truncate text-[0.68rem] sm:text-xs text-white/55 mt-0.5 flex items-center gap-1.5">
+                                <PlayCircle size={11} className="text-amber-400/80 shrink-0" />
+                                <span className="truncate">
+                                  {item.mediaType === 'video' ? 'Video • ' : ''}
+                                  {item.artist}
+                                </span>
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2 shrink-0">
+                            {item.duration && (
+                              <span className="font-mono text-[0.65rem] sm:text-xs text-white/40 tabular-nums hidden xs:inline">
+                                {item.duration}
+                              </span>
+                            )}
+                            <button
+                              type="button"
+                              aria-label="Play song"
+                              className="grid size-8 sm:size-9 place-items-center rounded-full bg-white/10 text-white group-hover:bg-amber-400 group-hover:text-black transition-colors"
+                            >
+                              <Play size={13} fill="currentColor" className="ml-0.5" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+
+              {filteredResults.length === 0 && !isLoading && (
+                <div className="py-10 text-center">
+                  <Music size={32} className="mx-auto text-white/20 mb-2" />
+                  <p className="text-sm text-white/60">
+                    No matching songs found. Try different words or lyrics!
+                  </p>
+                </div>
+              )}
+            </div>
+          );
+        })()}
 
         {/* Clean Desktop Footer (hidden on mobile to maximize space above keyboard) */}
         <div className="hidden sm:flex items-center justify-between border-t border-white/10 px-5 py-2.5 text-[11px] text-white/40 shrink-0">
