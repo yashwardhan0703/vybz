@@ -466,10 +466,10 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
                   setResults([]);
                   inputRef.current?.focus();
                 }}
-                className="grid size-6 shrink-0 place-items-center rounded-full bg-white/10 text-white/70 hover:bg-white/20 hover:text-white transition-colors"
+                className="grid size-8 sm:size-9 shrink-0 place-items-center rounded-full bg-white/10 text-white/75 hover:bg-white/20 hover:text-white transition-colors"
                 aria-label="Clear query"
               >
-                <X size={13} />
+                <X size={15} />
               </button>
             )}
           </div>
@@ -561,9 +561,9 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
                         }}
                         aria-label={`Remove ${term} from search history`}
                         title="Delete (or hold item)"
-                        className="grid size-7 shrink-0 place-items-center rounded-lg text-white/35 hover:bg-white/10 hover:text-rose-400 active:scale-95 transition-colors cursor-pointer"
+                        className="grid size-8 sm:size-9 shrink-0 place-items-center rounded-lg text-white/40 hover:bg-white/10 hover:text-rose-400 active:scale-95 transition-colors cursor-pointer"
                       >
-                        <X size={14} />
+                        <X size={15} />
                       </button>
                     </li>
                   ))}
@@ -674,7 +674,7 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
                         setSearchFilter(tab.id);
                         setSelectedIndex(-1);
                       }}
-                      className={`rounded-full px-3 py-1 text-[11px] font-bold transition-all cursor-pointer ${
+                      className={`rounded-full px-3.5 py-1.5 text-xs sm:text-[13px] font-bold transition-all cursor-pointer ${
                         searchFilter === tab.id
                           ? 'bg-white text-black shadow-sm'
                           : 'border border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white'
@@ -817,8 +817,8 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
                               <p className="truncate text-xs sm:text-sm font-semibold text-white group-hover:text-amber-300 transition-colors">
                                 {item.title}
                               </p>
-                              <p className="truncate text-[0.68rem] sm:text-xs text-white/55 mt-0.5 flex items-center gap-1.5">
-                                <PlayCircle size={11} className="text-amber-400/80 shrink-0" />
+                              <p className="truncate text-xs text-white/60 mt-0.5 flex items-center gap-1.5">
+                                <PlayCircle size={12} className="text-amber-400/80 shrink-0" />
                                 <span className="truncate">
                                   {item.mediaType === 'video' ? 'Video • ' : ''}
                                   {item.artist}
@@ -829,16 +829,16 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
 
                           <div className="flex items-center gap-2 shrink-0">
                             {item.duration && (
-                              <span className="font-mono text-[0.65rem] sm:text-xs text-white/40 tabular-nums hidden xs:inline">
+                              <span className="font-mono text-xs text-white/45 tabular-nums hidden xs:inline">
                                 {item.duration}
                               </span>
                             )}
                             <button
                               type="button"
                               aria-label="Play song"
-                              className="grid size-8 sm:size-9 place-items-center rounded-full bg-white/10 text-white group-hover:bg-amber-400 group-hover:text-black transition-colors"
+                              className="grid size-9 sm:size-10 place-items-center rounded-full bg-white/10 text-white group-hover:bg-amber-400 group-hover:text-black transition-colors"
                             >
-                              <Play size={13} fill="currentColor" className="ml-0.5" />
+                              <Play size={14} fill="currentColor" className="ml-0.5" />
                             </button>
                           </div>
                         </div>

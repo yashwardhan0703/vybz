@@ -251,24 +251,24 @@ export default function BottomPlayer({
             </div>
 
             <div className="min-w-0 flex-1">
-              <p translate="no" className="notranslate truncate text-xs font-semibold text-white leading-tight">
+              <p translate="no" className="notranslate truncate text-[13px] font-semibold text-white leading-tight">
                 {displayTitle}
               </p>
-              <p translate="no" className="notranslate truncate text-[0.65rem] text-white/55 mt-0.5">
+              <p translate="no" className="notranslate truncate text-xs text-white/60 mt-0.5">
                 {displayArtist}
               </p>
             </div>
           </button>
 
           {/* Right: Touch-friendly controls (Like, Sleep, Prev, Play/Pause, Next, Expand) */}
-          <div className="flex items-center gap-0.5 shrink-0">
+          <div className="flex items-center gap-1 shrink-0">
             <button
               type="button"
               onClick={handleToggleLike}
               aria-label={isLiked ? 'Unlike song' : 'Like song'}
-              className="grid size-8 xs:size-9 place-items-center rounded-full text-white/60 hover:text-rose-500 active:scale-95 transition-all"
+              className="grid size-9 place-items-center rounded-full text-white/65 hover:text-rose-500 active:scale-95 transition-all"
             >
-              <Heart size={15} className={isLiked ? 'fill-rose-500 text-rose-500' : ''} />
+              <Heart size={16} className={isLiked ? 'fill-rose-500 text-rose-500' : ''} />
             </button>
 
             <button
@@ -276,13 +276,13 @@ export default function BottomPlayer({
               onClick={() => setNowPlayingOpen(true)}
               aria-label="Sleep Timer"
               title={sleepBadgeLabel ? `Sleep Timer: ${sleepBadgeLabel}` : 'Sleep Timer'}
-              className={`relative grid size-8 xs:size-9 place-items-center rounded-full active:scale-95 transition-all ${
-                isSleepActive ? 'text-amber-400 bg-amber-400/10' : 'text-white/55 hover:text-amber-400'
+              className={`relative grid size-9 place-items-center rounded-full active:scale-95 transition-all ${
+                isSleepActive ? 'text-amber-400 bg-amber-400/10' : 'text-white/60 hover:text-amber-400'
               }`}
             >
-              <Moon size={15} />
+              <Moon size={16} />
               {sleepBadgeLabel && (
-                <span className="absolute -bottom-0.5 rounded-full bg-amber-400 px-1 text-[0.45rem] font-black leading-tight text-black">
+                <span className="absolute -bottom-0.5 rounded-full bg-amber-400 px-1 text-[9px] font-black leading-tight text-black">
                   {sleepBadgeLabel}
                 </span>
               )}
@@ -296,7 +296,7 @@ export default function BottomPlayer({
               className="hidden xs:grid size-9 place-items-center rounded-full text-white/80 hover:text-white active:scale-95 transition-all"
               title="Previous Song"
             >
-              <SkipBack size={16} fill="currentColor" />
+              <SkipBack size={17} fill="currentColor" />
             </button>
 
             {/* Play / Pause */}
@@ -304,14 +304,14 @@ export default function BottomPlayer({
               type="button"
               onClick={isPlaying ? onPause : onPlay}
               aria-label={isPlaying ? 'Pause' : 'Play'}
-              className="grid size-10 place-items-center rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-black shadow-[0_3px_12px_rgba(245,158,11,0.4)] active:scale-95 transition-all"
+              className="grid size-11 place-items-center rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-black shadow-[0_3px_12px_rgba(245,158,11,0.4)] active:scale-95 transition-all"
             >
               {isLoading || isTuning ? (
-                <Loader2 size={16} className="animate-spin text-black" />
+                <Loader2 size={18} className="animate-spin text-black" />
               ) : isPlaying ? (
-                <Pause size={16} fill="currentColor" />
+                <Pause size={18} fill="currentColor" />
               ) : (
-                <Play size={16} fill="currentColor" className="translate-x-0.5" />
+                <Play size={18} fill="currentColor" className="translate-x-0.5" />
               )}
             </button>
 
@@ -323,7 +323,7 @@ export default function BottomPlayer({
               className="grid size-9 place-items-center rounded-full text-white/80 hover:text-white active:scale-95 transition-all"
               title="Next Song"
             >
-              <SkipForward size={16} fill="currentColor" />
+              <SkipForward size={17} fill="currentColor" />
             </button>
 
             {/* Open Full Player Sheet (compact on small screens, full bar tap expands on all) */}
@@ -331,10 +331,10 @@ export default function BottomPlayer({
               type="button"
               onClick={() => setNowPlayingOpen(true)}
               aria-label="Open Full Player"
-              className="hidden xs:grid size-8 place-items-center rounded-full text-white/45 hover:text-white active:scale-95"
+              className="hidden xs:grid size-9 place-items-center rounded-full text-white/50 hover:text-white active:scale-95"
               title="Expand Player"
             >
-              <ChevronUp size={16} />
+              <ChevronUp size={17} />
             </button>
           </div>
         </div>
@@ -467,19 +467,19 @@ export default function BottomPlayer({
               onClick={toggleShuffle}
               aria-label="Shuffle"
               aria-pressed={isShuffle}
-              className="grid size-8 place-items-center rounded-full text-white/60 hover:bg-white/5 hover:text-white transition-colors"
+              className="grid size-9 place-items-center rounded-full text-white/60 hover:bg-white/5 hover:text-white transition-colors"
               style={{ color: isShuffle ? themeColor : undefined }}
             >
-              <Shuffle size={15} />
+              <Shuffle size={16} />
             </button>
 
             <button
               type="button"
               onClick={onPrev}
               aria-label="Previous track"
-              className="grid size-8 place-items-center rounded-full text-white/80 hover:bg-white/10 hover:text-white active:scale-95 transition-all"
+              className="grid size-9 place-items-center rounded-full text-white/80 hover:bg-white/10 hover:text-white active:scale-95 transition-all"
             >
-              <SkipBack size={17} fill="currentColor" />
+              <SkipBack size={18} fill="currentColor" />
             </button>
 
             <button
@@ -501,19 +501,19 @@ export default function BottomPlayer({
               type="button"
               onClick={onNext}
               aria-label="Next track"
-              className="grid size-8 place-items-center rounded-full text-white/80 hover:bg-white/10 hover:text-white active:scale-95 transition-all"
+              className="grid size-9 place-items-center rounded-full text-white/80 hover:bg-white/10 hover:text-white active:scale-95 transition-all"
             >
-              <SkipForward size={17} fill="currentColor" />
+              <SkipForward size={18} fill="currentColor" />
             </button>
 
             <button
               type="button"
               onClick={cycleRepeat}
               aria-label={`Repeat: ${repeatMode}`}
-              className="grid size-8 place-items-center rounded-full text-white/60 hover:bg-white/5 hover:text-white transition-colors"
+              className="grid size-9 place-items-center rounded-full text-white/60 hover:bg-white/5 hover:text-white transition-colors"
               style={{ color: repeatMode !== 'none' ? themeColor : undefined }}
             >
-              {repeatMode === 'one' ? <Repeat1 size={15} /> : <Repeat size={15} />}
+              {repeatMode === 'one' ? <Repeat1 size={16} /> : <Repeat size={16} />}
             </button>
           </div>
 
@@ -527,9 +527,9 @@ export default function BottomPlayer({
             onClick={handleShare}
             aria-label="Share current song"
             title="Share to WhatsApp / Copy link"
-            className="grid size-8 place-items-center rounded-lg text-white/65 hover:bg-white/10 hover:text-amber-400 transition-colors"
+            className="grid size-9 place-items-center rounded-lg text-white/65 hover:bg-white/10 hover:text-amber-400 transition-colors"
           >
-            <Share2 size={16} />
+            <Share2 size={17} />
           </button>
 
           <button
@@ -537,9 +537,9 @@ export default function BottomPlayer({
             onClick={toggleTrackList}
             aria-label="Open Up Next Queue"
             title="Queue"
-            className="grid size-8 place-items-center rounded-lg text-white/65 hover:bg-white/10 hover:text-white transition-colors"
+            className="grid size-9 place-items-center rounded-lg text-white/65 hover:bg-white/10 hover:text-white transition-colors"
           >
-            <ListMusic size={17} />
+            <ListMusic size={18} />
           </button>
 
           <button
@@ -547,9 +547,9 @@ export default function BottomPlayer({
             onClick={() => setNowPlayingOpen(true)}
             aria-label="Expand Full Screen Player"
             title="Now Playing"
-            className="grid size-8 place-items-center rounded-lg text-white/65 hover:bg-white/10 hover:text-white transition-colors"
+            className="grid size-9 place-items-center rounded-lg text-white/65 hover:bg-white/10 hover:text-white transition-colors"
           >
-            <Maximize2 size={15} />
+            <Maximize2 size={16} />
           </button>
         </div>
       </div>

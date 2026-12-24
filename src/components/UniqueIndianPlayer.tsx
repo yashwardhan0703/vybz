@@ -1344,10 +1344,10 @@ export default function UniqueIndianPlayer({
             type="button"
             onClick={toggleSearch}
             aria-label="Search songs, artists, or lyrics"
-            className="flex md:hidden flex-1 min-w-0 items-center gap-2 rounded-full border border-amber-400/35 bg-[#101726] px-3 py-1.5 shadow-[0_0_14px_rgba(245,158,11,0.08)] hover:border-amber-400/65 active:scale-[0.99] transition-all text-left"
+            className="flex md:hidden flex-1 min-w-0 items-center gap-2 rounded-full border border-amber-400/35 bg-[#101726] px-3.5 py-2 min-h-[38px] shadow-[0_0_14px_rgba(245,158,11,0.08)] hover:border-amber-400/65 active:scale-[0.99] transition-all text-left"
           >
-            <Search size={14} className="text-amber-400 shrink-0" />
-            <span className="truncate text-xs text-white/65">
+            <Search size={15} className="text-amber-400 shrink-0" />
+            <span className="truncate text-[13px] text-white/70">
               Search songs...
             </span>
           </button>
@@ -1356,13 +1356,13 @@ export default function UniqueIndianPlayer({
           <button
             type="button"
             onClick={toggleSearch}
-            className="hidden md:flex items-center gap-2.5 rounded-full border border-amber-400/30 bg-[#101726] px-4 py-2 shadow-[0_0_14px_rgba(245,158,11,0.06)] hover:border-amber-400/60 hover:bg-[#131b2c] transition-colors flex-1 max-w-md text-left"
+            className="hidden md:flex items-center gap-2.5 rounded-full border border-amber-400/30 bg-[#101726] px-4 py-2.5 shadow-[0_0_14px_rgba(245,158,11,0.06)] hover:border-amber-400/60 hover:bg-[#131b2c] transition-colors flex-1 max-w-md text-left"
           >
-            <Search size={15} className="text-amber-400 shrink-0" />
-            <span className="truncate text-xs text-white/55">
+            <Search size={16} className="text-amber-400 shrink-0" />
+            <span className="truncate text-sm text-white/60">
               Search songs, artists, or lyrics...
             </span>
-            <kbd className="ml-auto rounded bg-white/10 px-1.5 py-0.5 text-[0.6rem] font-mono text-white/45 shrink-0">
+            <kbd className="ml-auto rounded bg-white/10 px-2 py-0.5 text-[11px] font-mono text-white/50 shrink-0">
               /
             </kbd>
           </button>
@@ -1382,9 +1382,9 @@ export default function UniqueIndianPlayer({
                 });
               }}
               aria-label="Share VybZ Music with friends"
-              className="hidden md:flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 hover:border-amber-400/40 hover:bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/80 hover:text-white transition-all active:scale-95 cursor-pointer"
+              className="hidden md:flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 hover:border-amber-400/40 hover:bg-white/10 px-3.5 py-2 text-xs sm:text-[13px] font-semibold text-white/85 hover:text-white transition-all active:scale-95 cursor-pointer"
             >
-              <Share2 size={13} className="text-amber-400 shrink-0" />
+              <Share2 size={14} className="text-amber-400 shrink-0" />
               <span>Share</span>
             </button>
 
@@ -1393,9 +1393,9 @@ export default function UniqueIndianPlayer({
                 type="button"
                 onClick={handleInstallClick}
                 aria-label={isAndroid ? 'Download VybZ Android APK' : isIOS ? 'Install VybZ on iOS' : 'Install VybZ App'}
-                className="flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-2.5 sm:px-3.5 py-1.5 text-[0.72rem] sm:text-xs font-bold text-black shadow-md hover:brightness-110 active:scale-95 transition-all"
+                className="flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-3.5 py-2 text-xs sm:text-[13px] font-bold text-black shadow-md hover:brightness-110 active:scale-95 transition-all"
               >
-                <Download size={13} className="shrink-0" />
+                <Download size={14} className="shrink-0" />
                 <span className="hidden xs:inline">
                   {isAndroid ? 'Download APK' : 'Install App'}
                 </span>
@@ -2160,7 +2160,7 @@ export default function UniqueIndianPlayer({
                             </button>
                           )}
                         </div>
-                        <p className="text-[0.68rem] sm:text-xs text-white/50 truncate mt-0.5">
+                        <p className="text-xs sm:text-[13px] text-white/55 truncate mt-0.5">
                           {selectedMoodPill === 'all'
                             ? personalizedSuggestions.subtitle
                             : activeMoodMeta.subtitle}
@@ -2172,17 +2172,17 @@ export default function UniqueIndianPlayer({
                           type="button"
                           onClick={() => scrollCarousel(suggestionsScrollRef.current, 'left')}
                           aria-label="Scroll suggestions left"
-                          className="grid size-8 place-items-center rounded-full border border-white/10 bg-[#0e1420] text-white/70 hover:border-amber-400/40 hover:text-amber-300 active:scale-95 transition-all cursor-pointer"
+                          className="grid size-9 place-items-center rounded-full border border-white/10 bg-[#0e1420] text-white/75 hover:border-amber-400/40 hover:text-amber-300 active:scale-95 transition-all cursor-pointer"
                         >
-                          <ChevronLeft size={16} />
+                          <ChevronLeft size={17} />
                         </button>
                         <button
                           type="button"
                           onClick={() => scrollCarousel(suggestionsScrollRef.current, 'right')}
                           aria-label="Scroll suggestions right"
-                          className="grid size-8 place-items-center rounded-full border border-white/10 bg-[#0e1420] text-white/70 hover:border-amber-400/40 hover:text-amber-300 active:scale-95 transition-all cursor-pointer"
+                          className="grid size-9 place-items-center rounded-full border border-white/10 bg-[#0e1420] text-white/75 hover:border-amber-400/40 hover:text-amber-300 active:scale-95 transition-all cursor-pointer"
                         >
-                          <ChevronRight size={16} />
+                          <ChevronRight size={17} />
                         </button>
                       </div>
                     </div>
@@ -2218,7 +2218,7 @@ export default function UniqueIndianPlayer({
                                 );
                               }
                             }}
-                            className={`group w-[136px] xs:w-[148px] sm:w-[168px] lg:w-[174px] shrink-0 snap-start rounded-2xl border p-2 sm:p-2.5 text-left transition-all cursor-pointer ${
+                            className={`group w-[148px] xs:w-[156px] sm:w-[172px] lg:w-[180px] shrink-0 snap-start rounded-2xl border p-2.5 text-left transition-all cursor-pointer ${
                               isCur
                                 ? 'border-amber-400/50 bg-[#151d2e] shadow-lg shadow-amber-500/10'
                                 : 'border-white/[0.07] bg-[#0c111c]/90 hover:border-amber-400/35 hover:bg-[#121929]'
@@ -2298,7 +2298,7 @@ export default function UniqueIndianPlayer({
                             Today&apos;s Top Hits
                           </h2>
                         </div>
-                        <p className="text-[0.68rem] sm:text-xs text-white/50 truncate mt-0.5">
+                        <p className="text-xs sm:text-[13px] text-white/55 truncate mt-0.5">
                           Updated daily • Aaj ke sabse fast-rising Indian songs
                         </p>
                       </div>
@@ -2308,17 +2308,17 @@ export default function UniqueIndianPlayer({
                           type="button"
                           onClick={() => scrollCarousel(dailyScrollRef.current, 'left')}
                           aria-label="Scroll Today's Top Hits left"
-                          className="grid size-8 place-items-center rounded-full border border-white/10 bg-[#0e1420] text-white/70 hover:border-amber-400/40 hover:text-amber-300 active:scale-95 transition-all cursor-pointer"
+                          className="grid size-9 place-items-center rounded-full border border-white/10 bg-[#0e1420] text-white/75 hover:border-amber-400/40 hover:text-amber-300 active:scale-95 transition-all cursor-pointer"
                         >
-                          <ChevronLeft size={16} />
+                          <ChevronLeft size={17} />
                         </button>
                         <button
                           type="button"
                           onClick={() => scrollCarousel(dailyScrollRef.current, 'right')}
                           aria-label="Scroll Today's Top Hits right"
-                          className="grid size-8 place-items-center rounded-full border border-white/10 bg-[#0e1420] text-white/70 hover:border-amber-400/40 hover:text-amber-300 active:scale-95 transition-all cursor-pointer"
+                          className="grid size-9 place-items-center rounded-full border border-white/10 bg-[#0e1420] text-white/75 hover:border-amber-400/40 hover:text-amber-300 active:scale-95 transition-all cursor-pointer"
                         >
-                          <ChevronRight size={16} />
+                          <ChevronRight size={17} />
                         </button>
                       </div>
                     </div>
@@ -2334,7 +2334,7 @@ export default function UniqueIndianPlayer({
                             key={`daily-hit-${song.id}-${idx}`}
                             type="button"
                             onClick={() => handleTogglePlayTrending(song, idx, dailyTop25Tracks)}
-                            className={`group w-[136px] xs:w-[148px] sm:w-[168px] lg:w-[174px] shrink-0 snap-start rounded-2xl border p-2 sm:p-2.5 text-left transition-all cursor-pointer ${
+                            className={`group w-[148px] xs:w-[156px] sm:w-[172px] lg:w-[180px] shrink-0 snap-start rounded-2xl border p-2.5 text-left transition-all cursor-pointer ${
                               isCur
                                 ? 'border-amber-400/50 bg-[#151d2e] shadow-lg shadow-amber-500/10'
                                 : 'border-white/[0.07] bg-[#0c111c]/90 hover:border-amber-400/35 hover:bg-[#121929]'
@@ -2424,7 +2424,7 @@ export default function UniqueIndianPlayer({
                               Curated Mood & Vibe Stations
                             </h2>
                           </div>
-                          <p className="text-[0.68rem] sm:text-xs text-white/45 mt-0.5">
+                          <p className="text-xs sm:text-[13px] text-white/50 mt-0.5">
                             Handcrafted Indian soundscapes & nostalgic ambient radios
                           </p>
                         </div>
@@ -2487,7 +2487,7 @@ export default function UniqueIndianPlayer({
                                 >
                                   <VibeStationIcon worldId={world.id} size={16} />
                                 </span>
-                                <span className="font-mono text-[0.6rem] sm:text-xs uppercase tracking-wider text-amber-300/80 font-bold px-2 py-0.5 rounded-full bg-white/5 border border-white/5">
+                                <span className="font-mono text-[11px] sm:text-xs uppercase tracking-wider text-amber-300/85 font-bold px-2.5 py-0.5 rounded-full bg-white/5 border border-white/5">
                                   {world.tracks.length} Songs
                                 </span>
                               </div>
@@ -2505,10 +2505,10 @@ export default function UniqueIndianPlayer({
                                   {world.nameHindi}
                                 </a>
                               </h3>
-                              <p className="font-mono text-[0.65rem] sm:text-xs text-amber-400/90 font-medium truncate mt-0.5">
+                              <p className="font-mono text-xs text-amber-400/90 font-medium truncate mt-0.5">
                                 {world.name}
                               </p>
-                              <p className="text-[0.62rem] sm:text-xs text-white/55 line-clamp-1 sm:line-clamp-2 mt-1 leading-relaxed">
+                              <p className="text-[11px] sm:text-xs text-white/60 line-clamp-1 sm:line-clamp-2 mt-1 leading-relaxed">
                                 {world.tagline || world.subtitle}
                               </p>
                             </div>
@@ -2949,7 +2949,7 @@ export default function UniqueIndianPlayer({
                             key={`recent-${track.id}-${idx}`}
                             type="button"
                             onClick={() => handleTogglePlayStored(track, idx, recentSnapshot)}
-                            className={`group w-[136px] xs:w-[148px] sm:w-[168px] lg:w-[174px] shrink-0 snap-start rounded-2xl border p-2 sm:p-2.5 text-left transition-all cursor-pointer ${
+                            className={`group w-[148px] xs:w-[156px] sm:w-[172px] lg:w-[180px] shrink-0 snap-start rounded-2xl border p-2.5 text-left transition-all cursor-pointer ${
                               isCur
                                 ? 'border-amber-400/50 bg-[#151d2e] shadow-lg shadow-amber-500/10'
                                 : 'border-white/[0.07] bg-[#0c111c]/90 hover:border-amber-400/35 hover:bg-[#121929]'
@@ -3070,7 +3070,7 @@ export default function UniqueIndianPlayer({
                                 );
                               }
                             }}
-                            className={`group w-[136px] xs:w-[148px] sm:w-[168px] lg:w-[174px] shrink-0 snap-start rounded-2xl border p-2 sm:p-2.5 text-left transition-all cursor-pointer ${
+                            className={`group w-[148px] xs:w-[156px] sm:w-[172px] lg:w-[180px] shrink-0 snap-start rounded-2xl border p-2.5 text-left transition-all cursor-pointer ${
                               isCur
                                 ? 'border-amber-400/50 bg-[#151d2e] shadow-lg shadow-amber-500/10'
                                 : 'border-white/[0.07] bg-[#0c111c]/90 hover:border-amber-400/35 hover:bg-[#121929]'
@@ -3206,7 +3206,7 @@ export default function UniqueIndianPlayer({
                                 );
                               }
                             }}
-                            className={`group w-[136px] xs:w-[148px] sm:w-[168px] lg:w-[174px] shrink-0 snap-start rounded-2xl border p-2 sm:p-2.5 text-left transition-all cursor-pointer ${
+                            className={`group w-[148px] xs:w-[156px] sm:w-[172px] lg:w-[180px] shrink-0 snap-start rounded-2xl border p-2.5 text-left transition-all cursor-pointer ${
                               isCur
                                 ? 'border-amber-400/50 bg-[#151d2e] shadow-lg shadow-amber-500/10'
                                 : 'border-white/[0.07] bg-[#0c111c]/90 hover:border-amber-400/35 hover:bg-[#121929]'

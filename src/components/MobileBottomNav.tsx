@@ -34,18 +34,18 @@ export default function MobileBottomNav({ onCategorySelect }: MobileBottomNavPro
     label: string;
     icon: React.ReactNode;
   }> = [
-    { id: 'all', label: 'Home', icon: <LayoutGrid size={17} /> },
-    { id: 'trending', label: 'Top 25', icon: <Flame size={17} /> },
-    { id: 'vibes', label: 'Vibes', icon: <Radio size={17} /> },
-    { id: 'artists', label: 'Artists', icon: <Mic2 size={17} /> },
-    { id: 'playlists', label: 'Playlists', icon: <FolderHeart size={17} /> },
+    { id: 'all', label: 'Home', icon: <LayoutGrid size={19} /> },
+    { id: 'trending', label: 'Top 25', icon: <Flame size={19} /> },
+    { id: 'vibes', label: 'Vibes', icon: <Radio size={19} /> },
+    { id: 'artists', label: 'Artists', icon: <Mic2 size={19} /> },
+    { id: 'playlists', label: 'Playlists', icon: <FolderHeart size={19} /> },
     {
       id: 'favorites',
       label: 'Liked',
       icon: (
         <span className="relative inline-flex">
           <Heart
-            size={17}
+            size={19}
             className={
               activeCategory === 'favorites'
                 ? 'fill-rose-400 text-rose-400'
@@ -55,7 +55,7 @@ export default function MobileBottomNav({ onCategorySelect }: MobileBottomNavPro
             }
           />
           {likedSongs.length > 0 && (
-            <span className="absolute -right-2 -top-1 rounded-full bg-rose-500 px-1 text-[0.5rem] font-bold leading-tight text-white">
+            <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold leading-none text-white">
               {likedSongs.length > 99 ? '99+' : likedSongs.length}
             </span>
           )}
@@ -86,12 +86,12 @@ export default function MobileBottomNav({ onCategorySelect }: MobileBottomNavPro
                 onCategorySelect?.();
               }}
               aria-current={isActive ? 'page' : undefined}
-              className={`flex flex-1 min-w-0 flex-col items-center justify-center gap-0.5 py-1 min-h-[46px] transition-colors active:scale-95 ${
+              className={`flex flex-1 min-w-0 flex-col items-center justify-center gap-0.5 py-1.5 min-h-[48px] transition-colors active:scale-95 ${
                 isActive ? 'text-amber-400' : 'text-white/55 hover:text-white/90'
               }`}
             >
               {item.icon}
-              <span className="truncate max-w-full px-0.5 text-[0.6rem] font-medium tracking-tight">
+              <span className="truncate max-w-full px-0.5 text-[11px] font-medium tracking-tight">
                 {item.label}
               </span>
             </button>
