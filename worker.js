@@ -252,6 +252,29 @@ function getRouteBodyHtml(canonicalPath, meta) {
     }
   }
 
+  if (clean === '/moods') {
+    const moodItems = [
+      { slug: 'romance', title: 'Romantic Bollywood Songs', desc: 'Melodic Hindi & Bollywood love songs.' },
+      { slug: 'heartbreak', title: 'Heartbreak & Sad Hindi Songs', desc: 'Soulful emotional breakup songs.' },
+      { slug: 'lofi', title: 'Hindi Lo-Fi & Chill', desc: 'Soft acoustic, indie sukoon & chill beats.' },
+      { slug: 'long-drive', title: 'Long Drive & Safar Songs', desc: 'Highway road trip Bollywood tracks.' },
+      { slug: 'ghazal', title: 'Ghazal & Mehfil Classics', desc: 'Jagjit Singh, Pankaj Udhas & timeless ghazals.' },
+      { slug: 'party', title: 'Bollywood Party & Desi Beats', desc: 'High-energy dance & club bangers.' },
+      { slug: 'attitude', title: 'Punjabi Swag & Attitude Mix', desc: 'Sidhu Moose Wala, Karan Aujla & workout hits.' },
+      { slug: '90s', title: 'Best of 90s Bollywood Classics', desc: 'Kumar Sanu, Udit Narayan & Alka Yagnik classics.' },
+      { slug: 'sufi', title: 'Sufi & Roohani Soul', desc: 'Nusrat, Rahat, A.R. Rahman & spiritual qawwalis.' },
+      { slug: 'bhakti', title: 'Bhakti & Bhajan', desc: 'Hanuman Chalisa, Shiv Tandav & morning aartis.' },
+    ].map((m) => `<li><a href="/moods/${m.slug}"><strong>${m.title}</strong></a> — ${m.desc}</li>`).join('\n');
+    return `<main id="seo-main-body">
+      <article>
+        <h2>Explore All 10 Indian Music Moods on VybZ Music</h2>
+        <p>Pick your mood and stream curated Hindi, Bollywood, Punjabi, and Sufi mixes 100% ad-free without login.</p>
+        <ul>${moodItems}</ul>
+        <nav aria-label="Explore VybZ"><p><a href="/">Discover Home</a> • <a href="/vibes">10 Vibe Stations</a> • <a href="/top-25">Top 25 Hits</a> • <a href="/artists">50 Indian Artists</a></p></nav>
+      </article>
+    </main>`;
+  }
+
   if (clean === '/top-25' || clean === '/top25') {
     const top25Html = TOP_25_TRENDING_INDIAN.map((t) => {
       const movieStr = t.movie ? ` (${escapeHtml(t.movie)})` : '';
@@ -535,7 +558,8 @@ function getRouteMetadata(pathname) {
       .join(' ');
     return {
       title: `${formatted} Radio – Indian Ambient Vibe Station | VybZ Music`,
-      description: `Stream ${formatted} ambient vibe music on VybZ Music. 100% ad-free with zero buffer.`,
+      description: `Stream ${formatted} ambient vibe music on VybZ Music. 100% ad-free with fast streaming.`,
+      isUnknown: !SLUG_TO_WORLD_ID[slug],
     };
   }
 
@@ -543,6 +567,13 @@ function getRouteMetadata(pathname) {
     return {
       title: 'Search Hindi, Bollywood & Punjabi Songs – Ad-Free | VybZ Music',
       description: 'Instantly search 1,000+ curated Bollywood, 90s, Punjabi & Indie songs, artists, and lyrics ad-free without login on VybZ Music.',
+    };
+  }
+
+  if (clean === '/moods') {
+    return {
+      title: 'Explore Indian Music Moods – Romance, Heartbreak, Lo-Fi, Ghazal & Bhakti | VybZ Music',
+      description: 'Browse all 10 curated Indian music moods on VybZ Music: Romance, Heartbreak, Lo-Fi & Chill, Long Drive, Ghazal, Party, Attitude, 90s Classics, Sufi & Bhakti.',
     };
   }
 
@@ -566,6 +597,11 @@ function getRouteMetadata(pathname) {
         description: `Stream curated ${slug.replace('-', ' ')} Indian songs 100% free and ad-free without login on VybZ Music.`,
       };
     }
+    return {
+      title: 'Mood Not Found | VybZ Music',
+      description: 'Explore 10 curated Indian music moods on VybZ Music.',
+      isUnknown: true,
+    };
   }
 
   if (clean === '/artists') {
@@ -883,7 +919,7 @@ export default {
       return new Response(JSON.stringify({
         latestVersion: '3.5.2',
         versionCode: 22,
-        webBuildId: '1798119336115',
+        webBuildId: '1798134777579',
         minVersion: '2.9.0',
         apkUrl: 'https://vybzmusic.online/vybz.apk',
         title: 'VybZ v3.5.2 Clean Master Release, Live Web Sync & Daily Vibes 🚀',
@@ -1916,6 +1952,8 @@ export default {
 
         // Redirect common typos & alias routes to canonical URLs (301 Permanent)
         const typoRedirects = {
+          '/top25': '/top-25',
+          '/app': '/download',
           '/downloads': '/download',
           '/vybz.app': '/download',
           '/vybzmusic.apk': '/download',
@@ -2126,7 +2164,7 @@ ${JSON.stringify({
           h.delete('Expires');
         }
         return new Response(request.method === 'HEAD' ? null : html, {
-          status: 200,
+          status: meta && meta.isUnknown ? 404 : 200,
           headers: h,
         });
       }

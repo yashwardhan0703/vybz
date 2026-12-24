@@ -397,7 +397,14 @@ export default function UniqueIndianPlayer({
     })
   );
 
-  const [selectedMoodPill, setSelectedMoodPill] = useState<HomeMoodPillId>('all');
+  const [selectedMoodPill, setSelectedMoodPill] = useState<HomeMoodPillId>(() => {
+    if (typeof window === 'undefined') return 'all';
+    return (parseRoute().moodId as HomeMoodPillId) || 'all';
+  });
+  const [isMoodsDirectory, setIsMoodsDirectory] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return Boolean(parseRoute().isMoodsDirectory);
+  });
   const moodTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const backupInputRef = useRef<HTMLInputElement | null>(null);
   const [backupStatusMsg, setBackupStatusMsg] = useState<string | null>(null);
@@ -412,6 +419,7 @@ export default function UniqueIndianPlayer({
   };
 
   const selectMoodAndSyncUrl = (moodId: HomeMoodPillId) => {
+    setIsMoodsDirectory(false);
     setSelectedMoodPill(moodId);
     suggestionsScrollRef.current?.scrollTo({ left: 0, behavior: 'smooth' });
     if (moodId === 'all') {
@@ -644,9 +652,6 @@ export default function UniqueIndianPlayer({
     });
   };
 
-  // 5-by-5 Pagination State & Dynamic Search for Selected Artist (Defaults to true so user sees all 20 songs instantly)
-  const [artistPage, setArtistPage] = useState<number>(1);
-  const [isArtistExpandAll, setIsArtistExpandAll] = useState<boolean>(true);
   const [artistTracksMap, setArtistTracksMap] = useState<Record<string, ArtistSong[]>>({});
   const [isSearchingArtist, setIsSearchingArtist] = useState<boolean>(false);
 
@@ -804,6 +809,7 @@ export default function UniqueIndianPlayer({
         setSelectedVibeWorld(targetWorld);
       }
     }
+    setIsMoodsDirectory(Boolean(route.isMoodsDirectory));
     if (route.moodId) {
       setSelectedMoodPill(route.moodId as HomeMoodPillId);
     }
@@ -811,8 +817,6 @@ export default function UniqueIndianPlayer({
       const targetArtist = ARTISTS_CATALOG.find((a) => a.id === route.artistId) || null;
       if (targetArtist) {
         setSelectedArtist(targetArtist);
-        setArtistPage(1);
-        setIsArtistExpandAll(true);
       }
     }
     // Ensure document.title & meta tags are synced
@@ -831,14 +835,10 @@ export default function UniqueIndianPlayer({
         setLegalModalTab(null);
       }
       const route = parseRoute();
-      if (route.moodId) {
-      setSelectedMoodPill(route.moodId as HomeMoodPillId);
-    }
-    if (route.artistId) {
+      setIsMoodsDirectory(Boolean(route.isMoodsDirectory));
+      if (route.artistId) {
         const nextArtist = ARTISTS_CATALOG.find((a) => a.id === route.artistId) || null;
         setSelectedArtist((prev) => (prev?.id === nextArtist?.id ? prev : nextArtist));
-        setArtistPage(1);
-        setIsArtistExpandAll(true);
       } else {
         setSelectedArtist(null);
       }
@@ -886,12 +886,11 @@ export default function UniqueIndianPlayer({
   };
 
   const openArtist = (artist: Artist) => {
+    setIsMoodsDirectory(false);
     navigateTo(`/artist/${artist.id}`);
     setSelectedArtist(artist);
     setSelectedVibeWorld(null);
     setSelectedPlaylistId(null);
-    setArtistPage(1);
-    setIsArtistExpandAll(true);
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   };
 
@@ -1006,6 +1005,7 @@ export default function UniqueIndianPlayer({
     navigateTo(pathMap[cat] || '/');
     setActiveCategory(cat);
     setSelectedPlaylistId(null);
+    setIsMoodsDirectory(false);
     if (selectedArtist) {
       setSelectedArtist(null);
     }
@@ -1227,10 +1227,7 @@ export default function UniqueIndianPlayer({
     return genuineCurated;
   }, [selectedArtist, artistTracksMap]);
 
-  const artistStartIdx = (artistPage - 1) * 5;
-  const visibleArtistTracks = isArtistExpandAll
-    ? currentArtistTracks
-    : currentArtistTracks.slice(artistStartIdx, artistStartIdx + 5);
+  const visibleArtistTracks = currentArtistTracks;
 
   const currentVibeTracks = useMemo(() => {
     return selectedVibeWorld?.tracks || [];
@@ -1627,60 +1624,19 @@ export default function UniqueIndianPlayer({
                   </div>
                 </div>
 
-                {/* 5-BY-5 ARTIST SONGS CONTAINER */}
+                {/* TOP SONGS LIST (All 20 Rendered Directly for Instant Discovery & SEO) */}
                 <div className="rounded-2xl sm:rounded-3xl border border-white/10 bg-[#0c121b] p-3 sm:p-6 shadow-xl space-y-3">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-white/5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-white/5">
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="text-base sm:text-lg font-bold text-white">Top Songs</h3>
-                        <span className="rounded-full bg-amber-400/20 px-2 py-0.5 text-[0.62rem] sm:text-[0.65rem] font-bold text-amber-300">
-                          {isArtistExpandAll
-                            ? `All ${currentArtistTracks.length}`
-                            : `Page ${artistPage}/4 (${artistStartIdx + 1}-${Math.min(artistStartIdx + 5, currentArtistTracks.length)})`}
+                        <span className="rounded-full bg-amber-400/20 px-2.5 py-0.5 text-[0.65rem] sm:text-xs font-bold text-amber-300">
+                          All {currentArtistTracks.length} Tracks
                         </span>
                       </div>
                       <p className="text-[0.7rem] sm:text-xs text-white/45 mt-0.5">
-                        5-song chunks for instant loading across devices
+                        Complete verified discography • Tap any song to start radio
                       </p>
-                    </div>
-
-                    <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar py-0.5 touch-pan-x">
-                      {[
-                        { page: 1, label: '1-5' },
-                        { page: 2, label: '6-10' },
-                        { page: 3, label: '11-15' },
-                        { page: 4, label: '16-20' },
-                      ].map(({ page, label }) => {
-                        const isActive = !isArtistExpandAll && artistPage === page;
-                        return (
-                          <button
-                            key={`art-page-${page}`}
-                            type="button"
-                            onClick={() => {
-                              setIsArtistExpandAll(false);
-                              setArtistPage(page);
-                            }}
-                            className={`rounded-lg sm:rounded-xl px-3 py-1.5 text-xs font-mono font-bold transition-colors shrink-0 ${
-                              isActive
-                                ? 'bg-amber-400 text-black shadow'
-                                : 'border border-white/10 bg-white/5 text-white/60 hover:text-white hover:bg-white/10'
-                            }`}
-                          >
-                            {label}
-                          </button>
-                        );
-                      })}
-                      <button
-                        type="button"
-                        onClick={() => setIsArtistExpandAll((prev) => !prev)}
-                        className={`rounded-lg sm:rounded-xl px-3 py-1.5 text-xs font-mono font-bold transition-colors shrink-0 ${
-                          isArtistExpandAll
-                            ? 'bg-amber-400 text-black shadow'
-                            : 'border border-white/10 bg-white/5 text-white/60 hover:text-white hover:bg-white/10'
-                        }`}
-                      >
-                        {isArtistExpandAll ? '5-by-5' : 'All 20'}
-                      </button>
                     </div>
                   </div>
 
@@ -1711,7 +1667,7 @@ export default function UniqueIndianPlayer({
                     <div className="divide-y divide-white/5">
                       {visibleArtistTracks.map((song, i) => {
                         if (!song) return null;
-                        const overallIndex = isArtistExpandAll ? i : artistStartIdx + i;
+                        const overallIndex = i;
                         const isSongCurrent = currentTrackId === song.id;
                         return (
                           <div
@@ -1798,47 +1754,56 @@ export default function UniqueIndianPlayer({
                       })}
                     </div>
                   )}
+                </div>
+              </div>
+            ) : isMoodsDirectory ? (
+              <div className="space-y-6 animate-fade-in">
+                <div className="flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMoodsDirectory(false);
+                      navigateTo('/');
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-amber-300 hover:bg-white/10 transition-colors"
+                  >
+                    ← Back to Discover
+                  </button>
+                </div>
 
-                  {/* Artist Pagination Bar */}
-                  <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-white/5">
-                    {!isArtistExpandAll && artistPage > 1 ? (
-                      <button
-                        type="button"
-                        onClick={() => setArtistPage((p) => Math.max(1, p - 1))}
-                        className="flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-3 sm:px-4 py-1.5 text-[0.7rem] sm:text-xs font-semibold text-white/80 hover:bg-white/10 transition-colors"
+                <div className="rounded-2xl sm:rounded-3xl border border-amber-400/25 bg-gradient-to-r from-amber-500/15 via-[#0d131f] to-[#0a0f18] p-5 sm:p-8 shadow-xl">
+                  <h1 className="text-xl sm:text-3xl font-black text-white leading-tight">
+                    Explore Indian Music Moods
+                  </h1>
+                  <p className="mt-1.5 text-xs sm:text-sm text-white/70 max-w-2xl">
+                    Pick a mood to stream curated Bollywood, Hindi, Punjabi, Ghazal, Sufi &amp; Bhakti mixes 100% ad-free without login.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                  {HOME_MOOD_PILLS.filter((p) => p.id !== 'all').map((pill) => {
+                    const slug = MOOD_ID_TO_SLUG[pill.id] || pill.id;
+                    return (
+                      <a
+                        key={`dir-mood-${pill.id}`}
+                        href={`/moods/${slug}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          selectMoodAndSyncUrl(pill.id);
+                        }}
+                        className="group rounded-2xl border border-white/10 bg-[#0d131f] p-4 sm:p-5 hover:border-amber-400/45 hover:bg-[#131b2b] transition-all flex flex-col justify-between gap-2"
                       >
-                        ← Prev 5
-                      </button>
-                    ) : (
-                      <div />
-                    )}
-
-                    <div className="flex items-center gap-2">
-                      {!isArtistExpandAll &&
-                        artistPage < 4 &&
-                        currentArtistTracks.length > artistPage * 5 && (
-                          <button
-                            type="button"
-                            onClick={() => setArtistPage((p) => Math.min(4, p + 1))}
-                            className="flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-3.5 sm:px-5 py-1.5 text-[0.7rem] sm:text-xs font-bold text-black shadow hover:scale-102 active:scale-98 transition-transform"
-                          >
-                            <span>
-                              Next 5 ({artistPage * 5 + 1}-
-                              {Math.min((artistPage + 1) * 5, currentArtistTracks.length)})
-                            </span>
-                            <ChevronRight size={13} />
-                          </button>
-                        )}
-
-                      <button
-                        type="button"
-                        onClick={() => setIsArtistExpandAll((prev) => !prev)}
-                        className="rounded-full border border-amber-400/30 bg-amber-400/10 px-3 sm:px-4 py-1.5 text-[0.7rem] sm:text-xs font-semibold text-amber-300 hover:bg-amber-400/20 transition-colors"
-                      >
-                        {isArtistExpandAll ? 'Show 5' : 'All 20'}
-                      </button>
-                    </div>
-                  </div>
+                        <div>
+                          <h2 className="text-base font-bold text-white group-hover:text-amber-300 transition-colors">
+                            {pill.label}
+                          </h2>
+                          <p className="text-xs text-amber-300/85 font-medium mt-0.5">{pill.mixTitle}</p>
+                          <p className="text-xs text-white/55 mt-1.5 leading-relaxed">{pill.subtitle}</p>
+                        </div>
+                        <span className="text-xs font-semibold text-amber-400 mt-1">Open Mood Mix →</span>
+                      </a>
+                    );
+                  })}
                 </div>
               </div>
             ) : selectedVibeWorld ? (
@@ -4198,7 +4163,7 @@ export default function UniqueIndianPlayer({
                       { label: 'Heartbreak Songs', path: '/moods/heartbreak', onClick: () => { handleSelectCategory('all'); selectMoodAndSyncUrl('heartbreak'); } },
                       { label: 'Lo-Fi & Chill', path: '/moods/lofi', onClick: () => { handleSelectCategory('all'); selectMoodAndSyncUrl('lofi'); } },
                       { label: '90s Classics', path: '/moods/90s', onClick: () => { handleSelectCategory('all'); selectMoodAndSyncUrl('retro_90s'); } },
-                      { label: 'Explore All Moods →', path: '/', onClick: () => { handleSelectCategory('all'); selectMoodAndSyncUrl('all'); } },
+                      { label: 'Explore All Moods →', path: '/moods', onClick: () => { setSelectedArtist(null); setSelectedVibeWorld(null); setSelectedPlaylistId(null); setIsMoodsDirectory(true); navigateTo('/moods'); } },
                     ].map((item) => (
                       <li key={item.label}>
                         <a

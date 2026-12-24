@@ -5,6 +5,7 @@ export interface RouteMeta {
   category?: PlayerCategory | 'download';
   isDownload?: boolean;
   isSearch?: boolean;
+  isMoodsDirectory?: boolean;
   legalTab?: 'about' | 'faq' | 'privacy' | 'terms' | 'disclaimer';
   artistId?: string;
   vibeSlug?: string;
@@ -274,7 +275,15 @@ export function parseRoute(pathname = window.location.pathname, hash = window.lo
     };
   }
 
-  // 3b. Dedicated Mood Filter route (/moods/:slug)
+  // 3b. Dedicated Mood Directory (/moods) & Mood Filter route (/moods/:slug)
+  if (cleanPath === '/moods') {
+    return {
+      category: 'all',
+      isMoodsDirectory: true,
+      title: 'Explore Indian Music Moods – Romance, Heartbreak, Lo-Fi, Ghazal & Bhakti | VybZ Music',
+      description: 'Browse all 10 curated Indian music moods on VybZ Music: Romance, Heartbreak, Lo-Fi & Chill, Long Drive, Ghazal, Party, Attitude, 90s Classics, Sufi & Bhakti.',
+    };
+  }
   if (cleanPath.startsWith('/moods/')) {
     const slug = (cleanPath.split('/')[2] || '').toLowerCase();
     const moodMeta = MOOD_SLUG_TO_ID[slug];

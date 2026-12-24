@@ -39,6 +39,8 @@ const artists = artistMatches.map((m) => ({
 console.log(`[Sitemap Generator] Found ${worlds.length} Vibe Stations and ${artists.length} Artists.`);
 
 const today = new Date().toISOString().split('T')[0];
+const STATIC_CURATED_DATE = '2026-12-01';
+const MOODS_RELEASE_DATE = '2026-12-24';
 
 let xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -57,49 +59,55 @@ let xml = `<?xml version="1.0" encoding="UTF-8"?>
   </url>
   <url>
     <loc>https://vybzmusic.online/download</loc>
-    <lastmod>${today}</lastmod>
+    <lastmod>${MOODS_RELEASE_DATE}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
     <loc>https://vybzmusic.online/vibes</loc>
-    <lastmod>${today}</lastmod>
+    <lastmod>${STATIC_CURATED_DATE}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://vybzmusic.online/moods</loc>
+    <lastmod>${MOODS_RELEASE_DATE}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://vybzmusic.online/artists</loc>
-    <lastmod>${today}</lastmod>
+    <lastmod>${STATIC_CURATED_DATE}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://vybzmusic.online/about</loc>
-    <lastmod>${today}</lastmod>
+    <lastmod>${STATIC_CURATED_DATE}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://vybzmusic.online/faq</loc>
-    <lastmod>${today}</lastmod>
+    <lastmod>${STATIC_CURATED_DATE}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://vybzmusic.online/privacy</loc>
-    <lastmod>${today}</lastmod>
+    <lastmod>${STATIC_CURATED_DATE}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://vybzmusic.online/terms</loc>
-    <lastmod>${today}</lastmod>
+    <lastmod>${STATIC_CURATED_DATE}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://vybzmusic.online/dmca</loc>
-    <lastmod>${today}</lastmod>
+    <lastmod>${STATIC_CURATED_DATE}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -111,7 +119,7 @@ const MOOD_SLUGS = ['romance', 'heartbreak', 'lofi', 'long-drive', 'ghazal', 'pa
 for (const slug of MOOD_SLUGS) {
   xml += `  <url>
     <loc>https://vybzmusic.online/moods/${slug}</loc>
-    <lastmod>${today}</lastmod>
+    <lastmod>${MOODS_RELEASE_DATE}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>\n`;
@@ -122,7 +130,7 @@ xml += `\n  <!-- Curated Mood & Vibe Stations (Auto-synced from worlds.ts) -->\n
 for (const w of worlds) {
   xml += `  <url>
     <loc>https://vybzmusic.online/vibes/${w.slug}</loc>
-    <lastmod>${today}</lastmod>
+    <lastmod>${STATIC_CURATED_DATE}</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
   </url>\n`;
@@ -133,7 +141,7 @@ xml += `\n  <!-- Popular Artists (Auto-synced from artistsData.ts) -->\n`;
 for (const a of artists) {
   xml += `  <url>
     <loc>https://vybzmusic.online/artist/${a.id}</loc>
-    <lastmod>${today}</lastmod>
+    <lastmod>${STATIC_CURATED_DATE}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>\n`;
