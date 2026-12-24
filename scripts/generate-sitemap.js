@@ -70,12 +70,6 @@ let xml = `<?xml version="1.0" encoding="UTF-8"?>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://vybzmusic.online/moods</loc>
-    <lastmod>${MOODS_RELEASE_DATE}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
     <loc>https://vybzmusic.online/artists</loc>
     <lastmod>${STATIC_CURATED_DATE}</lastmod>
     <changefreq>weekly</changefreq>

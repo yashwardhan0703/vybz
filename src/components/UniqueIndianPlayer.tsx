@@ -401,10 +401,6 @@ export default function UniqueIndianPlayer({
     if (typeof window === 'undefined') return 'all';
     return (parseRoute().moodId as HomeMoodPillId) || 'all';
   });
-  const [isMoodsDirectory, setIsMoodsDirectory] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    return Boolean(parseRoute().isMoodsDirectory);
-  });
   const moodTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const backupInputRef = useRef<HTMLInputElement | null>(null);
   const [backupStatusMsg, setBackupStatusMsg] = useState<string | null>(null);
@@ -419,7 +415,6 @@ export default function UniqueIndianPlayer({
   };
 
   const selectMoodAndSyncUrl = (moodId: HomeMoodPillId) => {
-    setIsMoodsDirectory(false);
     setSelectedMoodPill(moodId);
     suggestionsScrollRef.current?.scrollTo({ left: 0, behavior: 'smooth' });
     if (moodId === 'all') {
@@ -809,7 +804,6 @@ export default function UniqueIndianPlayer({
         setSelectedVibeWorld(targetWorld);
       }
     }
-    setIsMoodsDirectory(Boolean(route.isMoodsDirectory));
     if (route.moodId) {
       setSelectedMoodPill(route.moodId as HomeMoodPillId);
     }
@@ -835,7 +829,6 @@ export default function UniqueIndianPlayer({
         setLegalModalTab(null);
       }
       const route = parseRoute();
-      setIsMoodsDirectory(Boolean(route.isMoodsDirectory));
       if (route.artistId) {
         const nextArtist = ARTISTS_CATALOG.find((a) => a.id === route.artistId) || null;
         setSelectedArtist((prev) => (prev?.id === nextArtist?.id ? prev : nextArtist));
@@ -886,7 +879,6 @@ export default function UniqueIndianPlayer({
   };
 
   const openArtist = (artist: Artist) => {
-    setIsMoodsDirectory(false);
     navigateTo(`/artist/${artist.id}`);
     setSelectedArtist(artist);
     setSelectedVibeWorld(null);
@@ -1005,7 +997,6 @@ export default function UniqueIndianPlayer({
     navigateTo(pathMap[cat] || '/');
     setActiveCategory(cat);
     setSelectedPlaylistId(null);
-    setIsMoodsDirectory(false);
     if (selectedArtist) {
       setSelectedArtist(null);
     }
@@ -1754,56 +1745,6 @@ export default function UniqueIndianPlayer({
                       })}
                     </div>
                   )}
-                </div>
-              </div>
-            ) : isMoodsDirectory ? (
-              <div className="space-y-6 animate-fade-in">
-                <div className="flex items-center justify-between gap-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMoodsDirectory(false);
-                      navigateTo('/');
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-amber-300 hover:bg-white/10 transition-colors"
-                  >
-                    ← Back to Discover
-                  </button>
-                </div>
-
-                <div className="rounded-2xl sm:rounded-3xl border border-amber-400/25 bg-gradient-to-r from-amber-500/15 via-[#0d131f] to-[#0a0f18] p-5 sm:p-8 shadow-xl">
-                  <h1 className="text-xl sm:text-3xl font-black text-white leading-tight">
-                    Explore Indian Music Moods
-                  </h1>
-                  <p className="mt-1.5 text-xs sm:text-sm text-white/70 max-w-2xl">
-                    Pick a mood to stream curated Bollywood, Hindi, Punjabi, Ghazal, Sufi &amp; Bhakti mixes 100% ad-free without login.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-                  {HOME_MOOD_PILLS.filter((p) => p.id !== 'all').map((pill) => {
-                    const slug = MOOD_ID_TO_SLUG[pill.id] || pill.id;
-                    return (
-                      <a
-                        key={`dir-mood-${pill.id}`}
-                        href={`/moods/${slug}`}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          selectMoodAndSyncUrl(pill.id);
-                        }}
-                        className="group rounded-2xl border border-white/10 bg-[#0d131f] p-4 sm:p-5 hover:border-amber-400/45 hover:bg-[#131b2b] transition-all flex flex-col justify-between gap-2"
-                      >
-                        <div>
-                          <h2 className="text-base font-bold text-white group-hover:text-amber-300 transition-colors">
-                            {pill.label}
-                          </h2>
-                          <p className="text-xs text-amber-300/85 font-medium mt-0.5">{pill.mixTitle}</p>
-                          <p className="text-xs text-white/55 mt-1.5 leading-relaxed">{pill.subtitle}</p>
-                        </div>
-                        <span className="text-xs font-semibold text-amber-400 mt-1">Open Mood Mix →</span>
-                      </a>
-                    );
-                  })}
                 </div>
               </div>
             ) : selectedVibeWorld ? (
@@ -4163,7 +4104,7 @@ export default function UniqueIndianPlayer({
                       { label: 'Heartbreak Songs', path: '/moods/heartbreak', onClick: () => { handleSelectCategory('all'); selectMoodAndSyncUrl('heartbreak'); } },
                       { label: 'Lo-Fi & Chill', path: '/moods/lofi', onClick: () => { handleSelectCategory('all'); selectMoodAndSyncUrl('lofi'); } },
                       { label: '90s Classics', path: '/moods/90s', onClick: () => { handleSelectCategory('all'); selectMoodAndSyncUrl('retro_90s'); } },
-                      { label: 'Explore All Moods →', path: '/moods', onClick: () => { setSelectedArtist(null); setSelectedVibeWorld(null); setSelectedPlaylistId(null); setIsMoodsDirectory(true); navigateTo('/moods'); } },
+                      { label: 'Explore All Moods →', path: '/', onClick: () => { handleSelectCategory('all'); selectMoodAndSyncUrl('all'); } },
                     ].map((item) => (
                       <li key={item.label}>
                         <a
