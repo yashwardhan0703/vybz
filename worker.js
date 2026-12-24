@@ -717,9 +717,67 @@ async function filterEmbeddableVideos(items, maxLimit = 20, maxBatch = 20, timeo
   return verified.length > 0 ? verified : items.slice(0, maxLimit);
 }
 
+const ALLOWED_API_ORIGINS = new Set([
+  'https://vybzmusic.online',
+  'https://www.vybzmusic.online',
+  'https://vybz.7yashshakya.workers.dev',
+]);
+
+function isAllowedOriginValue(origin) {
+  if (!origin) return false;
+  if (ALLOWED_API_ORIGINS.has(origin)) return true;
+  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
+}
+
+function isApiRequestAuthorized(request) {
+  const ua = request.headers.get('User-Agent') || '';
+  if (ua.includes('VybZApp/')) return true;
+
+  const origin = request.headers.get('Origin') || '';
+  if (origin) {
+    return isAllowedOriginValue(origin);
+  }
+
+  const referer = request.headers.get('Referer') || '';
+  if (referer) {
+    try {
+      const refOrigin = new URL(referer).origin;
+      return isAllowedOriginValue(refOrigin);
+    } catch {
+      return false;
+    }
+  }
+
+  // Allow direct same-origin / server health checks with no browser Origin/Referer
+  return true;
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+
+    // Block external websites from hotlinking /api/* endpoints
+    if (url.pathname.startsWith('/api/')) {
+      const reqOrigin = request.headers.get('Origin') || '';
+      if (!isApiRequestAuthorized(request)) {
+        return new Response(JSON.stringify({ error: 'Forbidden' }), {
+          status: 403,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      if (request.method === 'OPTIONS') {
+        return new Response(null, {
+          status: 204,
+          headers: {
+            'Access-Control-Allow-Origin': isAllowedOriginValue(reqOrigin)
+              ? reqOrigin
+              : 'https://vybzmusic.online',
+            'Access-Control-Allow-Methods': 'GET, OPTIONS',
+            'Access-Control-Allow-Headers': 'Content-Type',
+          },
+        });
+      }
+    }
 
     // -1. Dedicated APK Download Endpoint (Supports https://vybzmusic.online/vybz.apk, /vybz-v2.9.3.apk, etc.)
     if (url.pathname.toLowerCase().endsWith('.apk')) {
@@ -763,7 +821,7 @@ export default {
       return new Response(JSON.stringify({
         latestVersion: '3.5.2',
         versionCode: 22,
-        webBuildId: '1798106405314',
+        webBuildId: '1798111039631',
         minVersion: '2.9.0',
         apkUrl: 'https://vybzmusic.online/vybz.apk',
         title: 'VybZ v3.5.2 Clean Master Release, Live Web Sync & Daily Vibes 🚀',
