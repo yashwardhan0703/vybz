@@ -1500,7 +1500,7 @@ export default function UniqueIndianPlayer({
         </header>
 
         {/* NATIVE WINDOW SCROLL DISCOVERY CONTENT (Zero-blank fling scrolling on Android WebView & Mobile) */}
-        <main ref={mainScrollRef} className="relative z-10 flex-1 min-w-0 overflow-x-hidden px-3 sm:px-6 lg:px-8 pt-3 sm:pt-5 pb-4 md:pb-5">
+        <main ref={mainScrollRef} className="relative z-10 flex-1 min-w-0 overflow-x-hidden px-3 sm:px-6 lg:px-8 pt-3 sm:pt-5 pb-2 md:pb-3">
           <div className="mx-auto w-full min-w-0 max-w-[1440px] space-y-6 sm:space-y-8">
             {/* ========================================================
                 ARTIST DETAIL VIEW
@@ -3987,15 +3987,13 @@ export default function UniqueIndianPlayer({
                 3-TIER RESPONSIVE FOOTER (APK Compact / Mobile 2-Col / Desktop 4-Col)
                ======================================================== */}
             {isNativeApp ? (
-              <footer className="mt-5 rounded-2xl border border-white/10 bg-[#0d131f]/85 p-4 text-white/60 space-y-3">
+              <footer className="mt-5 border-t border-white/10 pt-4 pb-2 text-white/60 space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-sm font-black tracking-tight text-white">
                       vybz <span className="text-amber-400">music</span>
                     </p>
-                    <p className="text-[11px] text-white/50 truncate">
-                      Your Mood. Your Music. · v{APP_VERSION}
-                    </p>
+                    <p className="text-[11px] text-white/50 truncate">Your Mood. Your Music.</p>
                   </div>
                   <button
                     type="button"
@@ -4003,41 +4001,44 @@ export default function UniqueIndianPlayer({
                     className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-white/90 hover:border-amber-400/40 active:scale-95 transition-all"
                   >
                     <Share2 size={13} className="text-amber-400" />
-                    <span>Share App</span>
+                    <span>Share VybZ App</span>
                   </button>
                 </div>
 
-                <div className="border-t border-white/10 pt-2.5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[11px] text-white/55">
-                  <a href="/about" onClick={(e) => { e.preventDefault(); openLegalModal('about'); }} className="hover:text-amber-300">About</a>
-                  <span className="text-white/25">·</span>
-                  <a href="/faq" onClick={(e) => { e.preventDefault(); openLegalModal('faq'); }} className="hover:text-amber-300">FAQ</a>
-                  <span className="text-white/25">·</span>
-                  <a href="/privacy" onClick={(e) => { e.preventDefault(); openLegalModal('privacy'); }} className="hover:text-amber-300">Privacy</a>
-                  <span className="text-white/25">·</span>
-                  <a href="/terms" onClick={(e) => { e.preventDefault(); openLegalModal('terms'); }} className="hover:text-amber-300">Terms</a>
-                  <span className="text-white/25">·</span>
-                  <a href="/dmca" onClick={(e) => { e.preventDefault(); openLegalModal('disclaimer'); }} className="hover:text-amber-300">DMCA</a>
+                <div className="border-t border-white/5 pt-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-xs text-white/55">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <a href="/about" onClick={(e) => { e.preventDefault(); openLegalModal('about'); }} className="hover:text-amber-300">About Us</a>
+                    <span className="text-white/25">·</span>
+                    <a href="/faq" onClick={(e) => { e.preventDefault(); openLegalModal('faq'); }} className="hover:text-amber-300">FAQ</a>
+                    <span className="text-white/25">·</span>
+                    <a href="/privacy" onClick={(e) => { e.preventDefault(); openLegalModal('privacy'); }} className="hover:text-amber-300">Privacy</a>
+                    <span className="text-white/25">·</span>
+                    <a href="/terms" onClick={(e) => { e.preventDefault(); openLegalModal('terms'); }} className="hover:text-amber-300">Terms</a>
+                    <span className="text-white/25">·</span>
+                    <a href="/dmca" onClick={(e) => { e.preventDefault(); openLegalModal('disclaimer'); }} className="hover:text-amber-300">DMCA</a>
+                  </div>
+                  <div className="flex items-center gap-2.5">
+                    <button type="button" onClick={() => openSupportModal('contact')} className="hover:text-amber-300">
+                      Contact Us
+                    </button>
+                    <span className="text-white/25">·</span>
+                    <button type="button" onClick={() => openSupportModal('report')} className="text-amber-300/90 hover:text-amber-300 font-medium">
+                      Report a Problem
+                    </button>
+                  </div>
                 </div>
 
-                <div className="flex items-center justify-center gap-3 text-xs">
-                  <button type="button" onClick={() => openSupportModal('contact')} className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-medium text-white/80 hover:text-amber-300 active:scale-95 transition-all">
-                    Contact Us
-                  </button>
-                  <button type="button" onClick={() => openSupportModal('report')} className="rounded-full border border-amber-400/25 bg-amber-400/10 px-3 py-1 text-[11px] font-semibold text-amber-300 hover:bg-amber-400/20 active:scale-95 transition-all">
-                    Report a Problem
-                  </button>
-                </div>
-
-                <div className="border-t border-white/5 pt-2 text-center text-[11px] text-white/45">
-                  <p className="inline-flex items-center justify-center gap-1">
+                <div className="border-t border-white/5 pt-2 flex items-center justify-between gap-2 text-[11px] text-white/45">
+                  <p className="inline-flex items-center gap-1">
                     <span>Made with</span>
                     <Heart size={10} className="text-rose-500 fill-rose-500" />
-                    <span>in India · © 2026 VybZ Music</span>
+                    <span>in India</span>
                   </p>
+                  <p>© 2026 VybZ Music · v{APP_VERSION}</p>
                 </div>
               </footer>
             ) : (
-            <footer className="mt-8 sm:mt-10 border-t border-white/10 pt-7 sm:pt-9 pb-4 text-white/60 space-y-6">
+            <footer className="mt-6 sm:mt-8 border-t border-white/10 pt-6 pb-2 text-white/60 space-y-5">
               {/* Mobile Web Layout (< md): Brand + 2-Col Discover/Vibes + Inline Support */}
               <div className="md:hidden space-y-5 text-xs">
                 <div className="flex items-center justify-between gap-3">
@@ -4299,11 +4300,11 @@ export default function UniqueIndianPlayer({
                 </div>
               </div>
 
-              <div className="border-t border-white/10 pt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/45 text-center sm:text-left">
+              <div className="border-t border-white/10 pt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-[11px] text-white/45 text-center sm:text-left">
                 <p>© 2026 VybZ Music. All rights reserved.</p>
                 <p className="inline-flex items-center gap-1.5">
                   <span>Made with</span>
-                  <Heart size={12} className="text-rose-500 fill-rose-500" />
+                  <Heart size={11} className="text-rose-500 fill-rose-500" />
                   <span>in India</span>
                 </p>
                 <p>100% Free • Ad-Free • No Login Required</p>
