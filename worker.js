@@ -681,13 +681,13 @@ function extractDurationFromLockup(vm) {
   return '';
 }
 
-async function filterEmbeddableVideos(items, maxLimit = 20) {
+async function filterEmbeddableVideos(items, maxLimit = 20, maxBatch = 20, timeoutMs = 1800) {
   if (!Array.isArray(items) || items.length === 0) return [];
-  const batch = items.slice(0, Math.min(items.length, 24));
+  const batch = items.slice(0, Math.min(items.length, maxBatch));
   const checks = await Promise.allSettled(
     batch.map(async (item) => {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 2500);
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
         const res = await fetch(
           `https://www.youtube.com/oembed?url=${encodeURIComponent(
@@ -695,9 +695,13 @@ async function filterEmbeddableVideos(items, maxLimit = 20) {
           )}&format=json`,
           { signal: controller.signal }
         );
-        return res.ok;
+        if (res.status === 401 || res.status === 403 || res.status === 404) {
+          return false;
+        }
+        return true;
       } catch {
-        return false;
+        // Keep tentatively on timeout so slow edge sockets never stall or drop valid search results
+        return true;
       } finally {
         clearTimeout(timer);
       }
@@ -759,7 +763,7 @@ export default {
       return new Response(JSON.stringify({
         latestVersion: '3.5.2',
         versionCode: 22,
-        webBuildId: '1798101457431',
+        webBuildId: '1798102917748',
         minVersion: '2.9.0',
         apkUrl: 'https://vybzmusic.online/vybz.apk',
         title: 'VybZ v3.5.2 Clean Master Release, Live Web Sync & Daily Vibes 🚀',
@@ -1102,7 +1106,7 @@ export default {
           }
         }
 
-        const verifiedVideos = await filterEmbeddableVideos(videos, 20);
+        const verifiedVideos = await filterEmbeddableVideos(videos, 15, 14, 750);
         const searchResponse = new Response(JSON.stringify({ results: verifiedVideos }), {
           headers: {
             'Content-Type': 'application/json',

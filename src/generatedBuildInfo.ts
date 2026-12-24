@@ -1,2 +1,2 @@
 // Auto-generated on build by scripts/generate-sitemap.js
-export const VYBZ_WEB_BUILD_ID: string = '1798101457431';
+export const VYBZ_WEB_BUILD_ID: string = '1798102917748';

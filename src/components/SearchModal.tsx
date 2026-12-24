@@ -4,7 +4,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { usePlayerStore } from '../store/playerStore';
 import { THEMES } from '../data/worlds';
 import { ARTISTS_CATALOG } from '../data/artistsData';
-import { isMovieOrNonMusic } from '../utils/vibeRecommender';
+import { BEST_OF_90S_TRACKS, BHAKTI_BHAJAN_TRACKS, isMovieOrNonMusic } from '../utils/vibeRecommender';
 import type { QueueTrack } from '../hooks/useYouTube';
 import { handleArtworkError } from '../utils/mediaHelpers';
 
@@ -93,7 +93,7 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
   const [results, setResults] = useState<SearchResultItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [apiOffline, setApiOffline] = useState(false);
-  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [selectedIndex, setSelectedIndex] = useState(-1);
   const [searchHistory, setSearchHistory] = useState<string[]>(loadSearchHistory);
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -227,7 +227,7 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
               id: t.id,
               title: t.title,
               artist: `${artist.name} • ${t.album || 'Top Track'}`,
-              duration: t.duration,
+              duration: t.duration !== undefined ? String(t.duration) : undefined,
               thumbnail: `https://img.youtube.com/vi/${t.id}/mqdefault.jpg`,
               source: 'station',
             });
@@ -255,10 +255,45 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
       });
     });
 
-    if (localMatches.length > 0) {
-      setResults(localMatches);
-      setSelectedIndex(0);
-    }
+    usePlayerStore.getState().dailyTop25Tracks.forEach((track) => {
+      if (
+        track.title.toLowerCase().includes(lower) ||
+        track.singers.toLowerCase().includes(lower) ||
+        track.movie.toLowerCase().includes(lower)
+      ) {
+        if (!localMatches.some((fr) => fr.id === track.id)) {
+          localMatches.push({
+            id: track.id,
+            title: track.title,
+            artist: `${track.singers} • Today's Top Hits`,
+            duration: track.duration,
+            thumbnail: track.thumbnail,
+            source: 'station',
+          });
+        }
+      }
+    });
+
+    [...BEST_OF_90S_TRACKS, ...BHAKTI_BHAJAN_TRACKS].forEach((t) => {
+      if (
+        t.title.toLowerCase().includes(lower) ||
+        t.artist.toLowerCase().includes(lower)
+      ) {
+        if (!localMatches.some((fr) => fr.id === t.id)) {
+          localMatches.push({
+            id: t.id,
+            title: t.title,
+            artist: t.artist,
+            duration: t.duration !== undefined ? String(t.duration) : undefined,
+            thumbnail: t.thumbnail,
+            source: 'station',
+          });
+        }
+      }
+    });
+
+    setResults(localMatches);
+    setSelectedIndex(-1);
 
     // 3. Fetch live YouTube Search results in parallel
     const youtubeResults: SearchResultItem[] = [];
@@ -293,7 +328,7 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
     if (controller.signal.aborted) return;
 
     setResults([...localMatches, ...youtubeResults]);
-    setSelectedIndex(0);
+    setSelectedIndex(-1);
     setIsLoading(false);
   }, []);
 
@@ -312,7 +347,7 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
     setIsLoading(true);
     debounceTimerRef.current = setTimeout(() => {
       executeSearch(val);
-    }, 280);
+    }, 160);
   };
 
   const handleSelectTrack = useCallback(
@@ -353,12 +388,14 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
       setSelectedIndex((prev) => Math.min(results.length - 1, prev + 1));
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      setSelectedIndex((prev) => Math.max(0, prev - 1));
+      setSelectedIndex((prev) => Math.max(-1, prev - 1));
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      if (results.length > 0 && selectedIndex >= 0 && selectedIndex < results.length) {
+      if (selectedIndex >= 0 && selectedIndex < results.length) {
         handleSelectTrack(results[selectedIndex], selectedIndex);
       } else if (query.trim()) {
+        if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+        setIsLoading(true);
         addToSearchHistory(query.trim());
         executeSearch(query.trim());
       }
@@ -689,7 +726,7 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
 
         {/* Clean Desktop Footer (hidden on mobile to maximize space above keyboard) */}
         <div className="hidden sm:flex items-center justify-between border-t border-white/10 px-5 py-2.5 text-[11px] text-white/40 shrink-0">
-          <span>Use ↑ ↓ and Enter to play quickly</span>
+          <span>Press Enter to search • ↑ ↓ to pick a song</span>
           <span className="text-amber-400/80 font-medium">VybZ Ad-Free Search</span>
         </div>
       </div>
