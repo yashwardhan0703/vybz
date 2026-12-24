@@ -6,7 +6,43 @@ import { THEMES } from '../data/worlds';
 import { ARTISTS_CATALOG } from '../data/artistsData';
 import { BEST_OF_90S_TRACKS, BHAKTI_BHAJAN_TRACKS, isMovieOrNonMusic } from '../utils/vibeRecommender';
 import type { QueueTrack } from '../hooks/useYouTube';
-import { handleArtworkError } from '../utils/mediaHelpers';
+import { handleArtworkError, parseTrackMetadata } from '../utils/mediaHelpers';
+
+function normalizeFuzzy(str: string): string {
+  return (str || '')
+    .toLowerCase()
+    .replace(/aa/g, 'a')
+    .replace(/ee/g, 'i')
+    .replace(/oo/g, 'u')
+    .replace(/th/g, 't')
+    .replace(/bh/g, 'b')
+    .replace(/kh/g, 'k')
+    .replace(/ph/g, 'f')
+    .replace(/[^a-z0-9\u0900-\u097f\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function fuzzyScoreMatch(query: string, title: string, artist: string, album = ''): number {
+  const qNorm = normalizeFuzzy(query);
+  if (!qNorm) return 0;
+  const tNorm = normalizeFuzzy(title);
+  const aNorm = normalizeFuzzy(artist);
+  const alNorm = normalizeFuzzy(album);
+  const combined = `${tNorm} ${aNorm} ${alNorm}`;
+
+  if (tNorm === qNorm) return 100;
+  if (tNorm.startsWith(qNorm)) return 92;
+  if (tNorm.includes(qNorm)) return 85;
+  if (combined.replace(/\s+/g, '').includes(qNorm.replace(/\s+/g, ''))) return 80;
+
+  const qTokens = qNorm.split(' ').filter((t) => t.length >= 2);
+  if (qTokens.length === 0) return 0;
+  const matched = qTokens.filter((tok) => combined.includes(tok)).length;
+  if (matched === qTokens.length) return 75;
+  if (qTokens.length >= 2 && matched >= Math.ceil(qTokens.length * 0.7)) return 55;
+  return 0;
+}
 
 export interface SearchResultItem {
   id: string;
@@ -141,9 +177,9 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
         setSelectedIndex(0);
       }, 50);
 
-      // Push #search to history so pressing back closes modal
-      if (!window.location.hash.includes('search')) {
-        window.history.pushState({ modal: 'search' }, '', '#search');
+      // Push /search to history so pressing back closes search page
+      if (window.location.pathname !== '/search') {
+        window.history.pushState({ modal: 'search' }, '', '/search');
       }
 
       const handlePopState = () => {
@@ -159,8 +195,13 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
   }, [isSearchOpen, setSearchOpen]);
 
   const closeSearch = useCallback(() => {
-    if (window.location.hash.includes('search')) {
-      window.history.back();
+    if (window.location.pathname === '/search') {
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.history.replaceState(null, '', '/');
+        setSearchOpen(false);
+      }
     } else {
       setSearchOpen(false);
     }
@@ -201,106 +242,92 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
       return;
     }
 
-    // 2. Instant Local Matches First (0ms latency)
-    const localMatches: SearchResultItem[] = [];
-    const lower = q.toLowerCase();
+    // 2. Instant 0ms Fuzzy Local Matches Across All 1,000+ Catalog Songs
+    const scoredLocal: Array<{ item: SearchResultItem; score: number }> = [];
+    const seenIds = new Set<string>();
+
+    const considerLocal = (item: SearchResultItem, album = '') => {
+      if (!item.id || seenIds.has(item.id)) return;
+      const sc = fuzzyScoreMatch(q, item.title, item.artist, album);
+      if (sc <= 0) return;
+      seenIds.add(item.id);
+      scoredLocal.push({ item, score: sc });
+    };
 
     usePlayerStore.getState().top25Tracks.forEach((track) => {
-      if (
-        track.title.toLowerCase().includes(lower) ||
-        track.singers.toLowerCase().includes(lower) ||
-        track.movie.toLowerCase().includes(lower)
-      ) {
-        if (!localMatches.some((fr) => fr.id === track.id)) {
-          localMatches.push({
-            id: track.id,
-            title: track.title,
-            artist: `${track.singers} • ${track.movie}`,
-            duration: track.duration,
-            thumbnail: track.thumbnail,
-            source: 'station',
-          });
-        }
-      }
+      considerLocal(
+        {
+          id: track.id,
+          title: track.title,
+          artist: `${track.singers} • ${track.movie}`,
+          duration: track.duration,
+          thumbnail: track.thumbnail,
+          source: 'station',
+        },
+        track.movie
+      );
+    });
+
+    usePlayerStore.getState().dailyTop25Tracks.forEach((track) => {
+      considerLocal(
+        {
+          id: track.id,
+          title: track.title,
+          artist: `${track.singers} • Today's Top Hits`,
+          duration: track.duration,
+          thumbnail: track.thumbnail,
+          source: 'station',
+        },
+        track.movie
+      );
     });
 
     ARTISTS_CATALOG.forEach((artist) => {
-      if (artist.name.toLowerCase().includes(lower)) {
-        artist.topTracks?.forEach((t) => {
-          if (!localMatches.some((fr) => fr.id === t.id)) {
-            localMatches.push({
-              id: t.id,
-              title: t.title,
-              artist: `${artist.name} • ${t.album || 'Top Track'}`,
-              duration: t.duration !== undefined ? String(t.duration) : undefined,
-              thumbnail: `https://img.youtube.com/vi/${t.id}/mqdefault.jpg`,
-              source: 'station',
-            });
-          }
-        });
-      }
+      artist.topTracks?.forEach((t) => {
+        considerLocal(
+          {
+            id: t.id,
+            title: t.title,
+            artist: `${artist.name}${t.album ? ` • ${t.album}` : ''}`,
+            duration: t.duration !== undefined ? String(t.duration) : undefined,
+            thumbnail: `https://img.youtube.com/vi/${t.id}/mqdefault.jpg`,
+            source: 'station',
+          },
+          t.album || ''
+        );
+      });
     });
 
     THEMES.forEach((theme) => {
       theme.tracks.forEach((t) => {
-        if (
-          t.title.toLowerCase().includes(lower) ||
-          t.artist.toLowerCase().includes(lower)
-        ) {
-          if (!localMatches.some((fr) => fr.id === t.id)) {
-            localMatches.push({
-              id: t.id,
-              title: t.title,
-              artist: `${t.artist} • ${theme.nameHindi}`,
-              thumbnail: `https://img.youtube.com/vi/${t.id}/mqdefault.jpg`,
-              source: 'station',
-            });
-          }
-        }
+        considerLocal({
+          id: t.id,
+          title: t.title,
+          artist: `${t.artist} • ${theme.nameHindi}`,
+          thumbnail: `https://img.youtube.com/vi/${t.id}/mqdefault.jpg`,
+          source: 'station',
+        });
       });
     });
 
-    usePlayerStore.getState().dailyTop25Tracks.forEach((track) => {
-      if (
-        track.title.toLowerCase().includes(lower) ||
-        track.singers.toLowerCase().includes(lower) ||
-        track.movie.toLowerCase().includes(lower)
-      ) {
-        if (!localMatches.some((fr) => fr.id === track.id)) {
-          localMatches.push({
-            id: track.id,
-            title: track.title,
-            artist: `${track.singers} • Today's Top Hits`,
-            duration: track.duration,
-            thumbnail: track.thumbnail,
-            source: 'station',
-          });
-        }
-      }
+    [...BEST_OF_90S_TRACKS, ...BHAKTI_BHAJAN_TRACKS].forEach((t) => {
+      considerLocal({
+        id: t.id,
+        title: t.title,
+        artist: t.artist,
+        duration: t.duration !== undefined ? String(t.duration) : undefined,
+        thumbnail: t.thumbnail,
+        source: 'station',
+      });
     });
 
-    [...BEST_OF_90S_TRACKS, ...BHAKTI_BHAJAN_TRACKS].forEach((t) => {
-      if (
-        t.title.toLowerCase().includes(lower) ||
-        t.artist.toLowerCase().includes(lower)
-      ) {
-        if (!localMatches.some((fr) => fr.id === t.id)) {
-          localMatches.push({
-            id: t.id,
-            title: t.title,
-            artist: t.artist,
-            duration: t.duration !== undefined ? String(t.duration) : undefined,
-            thumbnail: t.thumbnail,
-            source: 'station',
-          });
-        }
-      }
-    });
+    scoredLocal.sort((a, b) => b.score - a.score);
+    const localMatches = scoredLocal.slice(0, 20).map((s) => s.item);
 
     setResults(localMatches);
     setSelectedIndex(-1);
 
-    // 3. Fetch live YouTube Search results in parallel
+    // 3. Fetch live YouTube Search results in parallel (debounced)
     const youtubeResults: SearchResultItem[] = [];
     try {
       const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`, {
@@ -312,10 +339,11 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
           for (const item of data.results) {
             if (isMovieOrNonMusic(item.title, item.duration)) continue;
             if (localMatches.some((lm) => lm.id === item.id)) continue;
+            const parsed = parseTrackMetadata(item.title, item.artist);
             youtubeResults.push({
               id: item.id,
-              title: item.title,
-              artist: item.artist,
+              title: parsed.displayTitle,
+              artist: parsed.displaySubtitle,
               duration: item.duration,
               thumbnail: item.thumbnail || `https://img.youtube.com/vi/${item.id}/mqdefault.jpg`,
               source: 'youtube',
@@ -355,7 +383,7 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
     setIsLoading(true);
     debounceTimerRef.current = setTimeout(() => {
       executeSearch(val);
-    }, 160);
+    }, 350);
   };
 
   const handleSelectTrack = useCallback(
@@ -421,19 +449,20 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
         aria-hidden="true"
       />
 
-      {/* Full-screen native search on mobile (< sm), sleek Spotlight dialog on sm+ */}
+      {/* Dedicated Full-Screen Search Page (Mobile/APK + Desktop) */}
       <div
         role="dialog"
         aria-label="VybZ Music & Lyrics Search"
-        className="fixed inset-0 sm:inset-auto sm:top-16 sm:left-1/2 sm:-translate-x-1/2 z-50 w-full max-w-full sm:w-[94vw] sm:max-w-2xl flex flex-col h-[100dvh] sm:h-auto sm:max-h-[78dvh] overflow-hidden rounded-none sm:rounded-3xl border-0 sm:border sm:border-white/15 bg-[#090d16] shadow-[0_30px_90px_rgba(0,0,0,0.98)]"
+        className="fixed inset-0 z-50 w-full flex flex-col h-[100dvh] overflow-hidden bg-[#070b12]"
       >
+        <div className="flex flex-col flex-1 min-h-0 w-full max-w-4xl mx-auto">
         {/* Top Search Input Header */}
-        <div className="flex w-full min-w-0 items-center gap-2 border-b border-white/10 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2.5 sm:px-5 sm:py-3.5 shrink-0">
+        <div className="flex w-full min-w-0 items-center gap-2.5 border-b border-white/10 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 sm:px-6 sm:py-4 shrink-0">
           <button
             type="button"
             onClick={closeSearch}
             aria-label="Back"
-            className="sm:hidden grid size-9 shrink-0 place-items-center rounded-full text-white/75 hover:bg-white/10 active:scale-95 transition-all"
+            className="grid size-9 sm:size-10 shrink-0 place-items-center rounded-full border border-white/10 bg-white/5 text-white/80 hover:bg-white/10 hover:text-white active:scale-95 transition-all cursor-pointer"
           >
             <ArrowLeft size={19} />
           </button>
@@ -864,6 +893,7 @@ export default function SearchModal({ onPlayCustomVideoId }: SearchModalProps) {
         <div className="hidden sm:flex items-center justify-between border-t border-white/10 px-5 py-2.5 text-[11px] text-white/40 shrink-0">
           <span>Press Enter to search • ↑ ↓ to pick a song</span>
           <span className="text-amber-400/80 font-medium">VybZ Ad-Free Search</span>
+        </div>
         </div>
       </div>
     </>

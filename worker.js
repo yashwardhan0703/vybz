@@ -219,6 +219,39 @@ function getRouteBodyHtml(canonicalPath, meta) {
     </main>`;
   }
 
+  if (clean.startsWith('/moods/')) {
+    const slug = (clean.split('/')[2] || '').toLowerCase();
+    const MOOD_SSR = {
+      romance: { name: 'Romantic Bollywood Songs', desc: 'Melodic Hindi & Bollywood love songs — stream ad-free without login on VybZ Music.' },
+      heartbreak: { name: 'Heartbreak & Sad Hindi Songs', desc: 'Soulful Bollywood heartbreak & emotional sad songs — zero party interruptions.' },
+      lofi: { name: 'Hindi Lo-Fi & Chill', desc: 'Soft acoustic, indie sukoon & late-night Hindi Lo-Fi beats online free.' },
+      'long-drive': { name: 'Long Drive & Safar Hindi Songs', desc: 'Highway road trip & feel-good Bollywood safar tracks — 100% ad-free.' },
+      ghazal: { name: 'Ghazal & Mehfil Classics', desc: 'Jagjit Singh, Pankaj Udhas & timeless soulful ghazals online free.' },
+      party: { name: 'Bollywood Party & Desi Beats', desc: 'High-energy Bollywood dance, club hits & Punjabi party bangers.' },
+      attitude: { name: 'Punjabi Swag & Attitude Mix', desc: 'Sidhu Moose Wala, Karan Aujla, Shubh & high-energy gym tracks.' },
+      '90s': { name: 'Best of 90s Bollywood Classics', desc: 'Kumar Sanu, Udit Narayan, Alka Yagnik & golden 90s cassette hits.' },
+      sufi: { name: 'Sufi & Roohani Soul', desc: 'Nusrat Fateh Ali Khan, Rahat, A.R. Rahman & spiritual Sufi qawwalis.' },
+      bhakti: { name: 'Bhakti & Bhajan', desc: 'Hanuman Chalisa, Shiv Tandav, morning aartis & devotional bhajans ad-free.' },
+    }[slug];
+    if (MOOD_SSR) {
+      const moodLinks = [
+        'romance', 'heartbreak', 'lofi', 'long-drive', 'ghazal', 'party', 'attitude', '90s', 'sufi', 'bhakti'
+      ].map((s) => `<a href="/moods/${s}">${escapeHtml(s.replace('-', ' ').toUpperCase())}</a>`).join(' • ');
+      const artistLinks = ARTISTS_CATALOG.slice(0, 15)
+        .map((a) => `<a href="/artist/${escapeHtml(a.id)}">${escapeHtml(a.name)}</a>`)
+        .join(' • ');
+      return `<main id="seo-main-body">
+        <article>
+          <h2>${escapeHtml(MOOD_SSR.name)} — Ad-Free Indian Mood Radio</h2>
+          <p>${escapeHtml(MOOD_SSR.desc)}</p>
+          <p>Explore more moods: ${moodLinks}</p>
+          <p>Featured artists: ${artistLinks}</p>
+          <nav aria-label="Explore VybZ"><p><a href="/">Discover Home</a> • <a href="/top-25">Top 25 Hits</a> • <a href="/vibes">10 Vibe Stations</a> • <a href="/artists">50 Indian Artists</a></p></nav>
+        </article>
+      </main>`;
+    }
+  }
+
   if (clean === '/top-25' || clean === '/top25') {
     const top25Html = TOP_25_TRENDING_INDIAN.map((t) => {
       const movieStr = t.movie ? ` (${escapeHtml(t.movie)})` : '';
@@ -504,6 +537,35 @@ function getRouteMetadata(pathname) {
       title: `${formatted} Radio – Indian Ambient Vibe Station | VybZ Music`,
       description: `Stream ${formatted} ambient vibe music on VybZ Music. 100% ad-free with zero buffer.`,
     };
+  }
+
+  if (clean === '/search') {
+    return {
+      title: 'Search Hindi, Bollywood & Punjabi Songs – Ad-Free | VybZ Music',
+      description: 'Instantly search 1,000+ curated Bollywood, 90s, Punjabi & Indie songs, artists, and lyrics ad-free without login on VybZ Music.',
+    };
+  }
+
+  if (clean.startsWith('/moods/')) {
+    const slug = (clean.split('/')[2] || '').toLowerCase();
+    const titles = {
+      romance: 'Romantic Bollywood Songs – Ad-Free Love Mix | VybZ Music',
+      heartbreak: 'Heartbreak & Sad Hindi Songs – Emotional Mix | VybZ Music',
+      lofi: 'Hindi Lo-Fi & Chill – Late Night Acoustic Mix | VybZ Music',
+      'long-drive': 'Long Drive & Safar Hindi Songs – Road Trip Mix | VybZ Music',
+      ghazal: 'Ghazal & Mehfil – Jagjit Singh & Timeless Ghazals | VybZ Music',
+      party: 'Bollywood Party & Desi Dance Beats | VybZ Music',
+      attitude: 'Punjabi Swag, Attitude & Workout Mix | VybZ Music',
+      '90s': 'Best of 90s Bollywood Songs – Kumar Sanu & Udit Narayan | VybZ Music',
+      sufi: 'Sufi & Roohani Soul – Qawwali & A.R. Rahman Hits | VybZ Music',
+      bhakti: 'Bhakti & Bhajan – Hanuman Chalisa, Aarti & Mantras | VybZ Music',
+    };
+    if (titles[slug]) {
+      return {
+        title: titles[slug],
+        description: `Stream curated ${slug.replace('-', ' ')} Indian songs 100% free and ad-free without login on VybZ Music.`,
+      };
+    }
   }
 
   if (clean === '/artists') {
@@ -821,7 +883,7 @@ export default {
       return new Response(JSON.stringify({
         latestVersion: '3.5.2',
         versionCode: 22,
-        webBuildId: '1798117358443',
+        webBuildId: '1798119336115',
         minVersion: '2.9.0',
         apkUrl: 'https://vybzmusic.online/vybz.apk',
         title: 'VybZ v3.5.2 Clean Master Release, Live Web Sync & Daily Vibes 🚀',

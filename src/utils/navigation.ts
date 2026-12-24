@@ -4,6 +4,7 @@ import type { PlayerCategory } from '../store/playerStore';
 export interface RouteMeta {
   category?: PlayerCategory | 'download';
   isDownload?: boolean;
+  isSearch?: boolean;
   legalTab?: 'about' | 'faq' | 'privacy' | 'terms' | 'disclaimer';
   artistId?: string;
   vibeSlug?: string;
@@ -285,6 +286,16 @@ export function parseRoute(pathname = window.location.pathname, hash = window.lo
         description: moodMeta.desc,
       };
     }
+  }
+
+  // 3c. Dedicated Search Page (/search)
+  if (cleanPath === '/search') {
+    return {
+      category: 'all',
+      isSearch: true,
+      title: 'Search Hindi, Bollywood & Punjabi Songs – Ad-Free | VybZ Music',
+      description: 'Instantly search 1,000+ curated Bollywood, 90s, Punjabi & Indie songs, artists, and lyrics ad-free without login on VybZ Music.',
+    };
   }
 
   // 4. Artists index

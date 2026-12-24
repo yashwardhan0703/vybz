@@ -38,7 +38,7 @@ export interface TrackDisplayInfo {
 }
 
 const PURE_NOISE_SEGMENT_RE =
-  /^(official(\s+(music|lyrical|lyric|audio|video))?|lyrical(\s+(video|song))?|lyrics?|full\s+(song|video|audio)|audio(\s+song)?|video(\s+song)?|hd|4k|8k|uhd|1080p|t-?series|zee\s*music(\s*company)?|sony\s*music(\s*india)?|tips(\s*official)?|yrf|speed\s*records|saregama|white\s*hill(\s*music)?|ishtar\s*music|venus|eros\s*now|shemaroo)$/i;
+  /^(official(\s+(music|lyrical|lyric|audio|video))?|lyrical(\s+(video|song))?|lyrics?|full\s+(song|video|audio)|audio(\s+song)?|video(\s+song)?|hd|4k|8k|uhd|1080p|t-?series|zee\s*music(\s*company)?|sony\s*music(\s*india)?|tips(\s*official)?|yrf|speed\s*records|saregama|white\s*hill(\s*music)?|ishtar\s*music|venus|eros\s*now|shemaroo|पूरा\s*(वीडियो|ऑडियो)\s*(गाना)?|लिरिकल\s*वीडियो|फुल\s*(वीडियो|सॉन्ग)|लिरिक्स)$/i;
 
 const KNOWN_ARTIST_PREFIXES = [
   'b praak', 'jagjit singh', 'jasleen royal', 'kumar sanu', 'arijit singh',
@@ -53,8 +53,10 @@ const KNOWN_ARTIST_PREFIXES = [
 
 function stripTrailingTitleNoise(s: string): string {
   return s
+    .replace(/\s*[-|']?\s*(पूरा\s*(वीडियो|ऑडियो)\s*(गाना)?|लिरिकल\s*वीडियो|फुल\s*(वीडियो|सॉन्ग)|ऑफिशियल\s*(वीडियो|ऑडियो)|लिरिक्स)\s*$/gi, '')
     .replace(/\s*[-|]?\s*(official\s+(music\s+|lyrical\s+|lyric\s+)?(video|audio)|lyrical\s+(video|song)|full\s+(video\s+)?song|title\s+song|video\s+song|lyrics?|hd|4k|8k)\s*$/gi, '')
     .replace(/\s+song\s*$/i, '')
+    .replace(/['"`]+$/g, '')
     .replace(/\s{2,}/g, ' ')
     .trim();
 }

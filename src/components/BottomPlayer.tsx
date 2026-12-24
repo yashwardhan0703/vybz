@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import { usePlayerStore } from '../store/playerStore';
-import { formatTime, handleArtworkError } from '../utils/mediaHelpers';
+import { formatTime, handleArtworkError, parseTrackMetadata } from '../utils/mediaHelpers';
 import { MiniProgressStrip, TrackSeekBar } from './TrackProgress';
 
 interface BottomPlayerProps {
@@ -183,14 +183,17 @@ export default function BottomPlayer({
   if (!currentTrackId) return null;
 
   const activeTrack = currentWorld.tracks?.[trackIndex] || currentWorld.tracks?.[0];
-  const displayTitle =
+  const rawTitle =
     trackTitle && trackTitle !== 'Tuning in…'
       ? trackTitle
       : activeTrack?.title || currentWorld.nameHindi;
-  const displayArtist =
+  const rawArtist =
     trackArtist ||
     activeTrack?.artist ||
     `${currentWorld.name} • ${trackIndex + 1}/${trackCount || currentWorld.tracks?.length || 5}`;
+  const parsedMeta = parseTrackMetadata(rawTitle, rawArtist);
+  const displayTitle = parsedMeta.displayTitle;
+  const displayArtist = parsedMeta.displaySubtitle;
   const displayThumbnail =
     trackThumbnail ||
     (activeTrack?.id ? `https://img.youtube.com/vi/${activeTrack.id}/mqdefault.jpg` : currentWorld.bg);

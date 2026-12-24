@@ -783,6 +783,9 @@ export default function UniqueIndianPlayer({
     if (route.isDownload) {
       setIsDownloadPage(true);
     }
+    if (route.isSearch) {
+      usePlayerStore.getState().setSearchOpen(true);
+    }
     if (route.category && route.category !== 'download' && route.category !== activeCategory) {
       setActiveCategory(route.category);
     }
@@ -3882,6 +3885,7 @@ export default function UniqueIndianPlayer({
                         {likedSongs.slice(0, 15).map((track, i) => {
                           if (!track) return null;
                           const isCur = currentTrackId === track.id;
+                          const parsedLiked = parseTrackMetadata(track.title, track.artist);
                           return (
                             <div
                               key={`liked-${track.id}-${i}`}
@@ -3911,13 +3915,13 @@ export default function UniqueIndianPlayer({
                                         : 'text-white group-hover:text-amber-300'
                                     }`}
                                   >
-                                    {track.title}
+                                    {parsedLiked.displayTitle}
                                   </p>
                                   <p
                                     translate="no"
-                                    className="notranslate truncate text-[0.68rem] sm:text-xs text-white/50"
+                                    className="notranslate truncate text-xs text-white/55"
                                   >
-                                    {track.artist}
+                                    {parsedLiked.displaySubtitle}
                                   </p>
                                 </div>
                               </div>
@@ -3971,206 +3975,30 @@ export default function UniqueIndianPlayer({
             )}
 
             {/* ========================================================
-                SLIM & STREAMLINED FOOTER (All Routes)
+                CLEAN 4-COLUMN FOOTER (Zero Duplication, Web + APK Responsive)
                ======================================================== */}
-            <footer className="mt-8 sm:mt-10 border-t border-white/5 pt-6 sm:pt-8 pb-3 text-white/50 space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-xs">
-                  {/* Column 1: Brand Info */}
-                  <div className="space-y-2.5">
-                    <div className="flex items-center gap-2">
-                      <div className="size-7 rounded-xl bg-amber-400 text-black font-black grid place-items-center text-sm shadow">
-                        V
-                      </div>
-                      <div>
-                        <span className="text-sm font-black text-white tracking-tight">
-                          vybz <span className="text-amber-400">music</span>
-                        </span>
-                        <p className="font-mono text-[0.55rem] uppercase tracking-widest text-amber-400/80">
-                          Indian Audio Hub
-                        </p>
-                      </div>
+            <footer className="mt-8 sm:mt-10 border-t border-white/10 pt-7 sm:pt-9 pb-4 text-white/60 space-y-7">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7 text-xs">
+                {/* Column 1: VybZ Music */}
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2.5">
+                    <div className="size-8 rounded-xl bg-amber-400/15 border border-amber-400/30 p-1 shadow shrink-0">
+                      <img src="/logo.png" alt="VybZ Music" className="size-full object-contain" />
                     </div>
-                    <p className="text-[0.72rem] text-white/50 leading-relaxed">
-                      India's nostalgic free music app without ads. Garam Chai Tapri retro classics, Deluxe 90s Salon cassette hits, Hostel Ki Raat 2 AM jams, Train Ki Khidki safar songs, Daily Top 25 hits & 50+ artists — online without login.
-                    </p>
-                    <div className="flex items-center gap-2 text-xs text-amber-400/90 font-medium">
-                      <span>100% Ad-Free</span>
-                      <span>•</span>
-                      <span>Fast Streaming</span>
-                      <span>•</span>
-                      <span>PWA &amp; APK</span>
-                    </div>
-                  </div>
-
-                  {/* Column 2: Exact Live Ambient Vibe Stations */}
-                  <div className="space-y-2">
-                    <h3 className="font-mono text-[0.68rem] uppercase tracking-wider text-white/90 font-bold">
-                      Mood & Vibe Stations ({WORLDS.length})
-                    </h3>
-                    <ul className="space-y-1 text-[0.72rem] text-white/50">
-                      {WORLDS.map((w) => {
-                        const slug = WORLD_ID_TO_SLUG[w.id] || w.id.replace(/_/g, '-');
-                        return (
-                          <li key={`footer-vibe-${w.id}`}>
-                            <a
-                              href={`/vibes/${slug}`}
-                              onClick={(e) => {
-                                e.preventDefault();
-                                handlePlayVibeStation(w, false);
-                              }}
-                              className="hover:text-amber-300 transition-colors text-left flex items-center gap-1.5"
-                            >
-                              <VibeStationIcon worldId={w.id} size={13} className="text-amber-400/75 shrink-0" />
-                              <span>{w.nameHindi} ({w.name})</span>
-                            </a>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </div>
-
-                  {/* Column 3: Top Artist Discographies */}
-                  <div className="space-y-2">
-                    <h3 className="font-mono text-[0.68rem] uppercase tracking-wider text-white/90 font-bold">
-                      Top Artists (20 Hits Each)
-                    </h3>
-                    <ul className="grid grid-cols-2 gap-x-2 gap-y-1 text-[0.72rem] text-white/50">
-                      {ARTISTS_CATALOG.slice(0, 10).map((a) => (
-                        <li key={`footer-art-${a.id}`}>
-                          <a
-                            href={`/artist/${a.id}`}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              openArtist(a);
-                            }}
-                            className="hover:text-amber-300 transition-colors text-left truncate block w-full"
-                          >
-                            {a.name}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  {/* Column 4: Platform Actions */}
-                  <div className="space-y-2.5">
-                    <h3 className="font-mono text-[0.68rem] uppercase tracking-wider text-white/90 font-bold">
-                      Quick Share & App
-                    </h3>
-                    <div className="flex flex-col gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleShareTrack()}
-                        className="flex items-center justify-center gap-1.5 rounded-lg border border-amber-400/30 bg-amber-400/10 py-1.5 px-3 text-xs font-semibold text-amber-300 hover:bg-amber-400/20 active:scale-95 transition-all shadow-sm"
-                      >
-                        <Share2 size={13} /> Share VybZ with Friends
-                      </button>
-                      {showInstallBtn && (
-                        <button
-                          type="button"
-                          onClick={handleInstallClick}
-                          className="flex items-center justify-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-400/15 py-1.5 px-3 text-xs font-semibold text-amber-300 hover:bg-amber-400/25 active:scale-95 transition-all shadow-sm"
-                        >
-                          <Download size={13} className="text-amber-400" />
-                          <span>{isAndroid ? 'Download Android App (APK)' : isIOS ? 'Install on iPhone (Web App)' : 'Install Desktop App'}</span>
-                        </button>
-                      )}
-                      <p className="text-[0.65rem] text-white/40 leading-relaxed">
-                        {isAndroid
-                          ? 'Get the official 60FPS background audio Android APK directly.'
-                          : isIOS
-                          ? 'Add VybZ directly to your iPhone Home Screen via Safari.'
-                          : 'Install VybZ as a desktop app on your PC.'}
+                    <div>
+                      <span className="text-sm font-black text-white tracking-tight">
+                        vybz <span className="text-amber-400">music</span>
+                      </span>
+                      <p className="font-mono text-[10px] uppercase tracking-widest text-amber-400/80">
+                        Your Mood. Your Music.
                       </p>
                     </div>
                   </div>
-                </div>
-
-                <div className="border-t border-white/5 pt-4 flex flex-col gap-3 text-[0.68rem] text-white/35">
-                  {/* Complete Crawlable Artist Directory Links */}
-                  <nav aria-label="All 50 Indian Artists" className="flex flex-wrap items-center justify-center sm:justify-start gap-x-2.5 gap-y-1 text-[0.62rem] text-white/35 leading-relaxed">
-                    <span className="font-mono uppercase tracking-wider text-white/45 mr-1">All Artists:</span>
-                    {ARTISTS_CATALOG.map((a) => (
-                      <a
-                        key={`dir-art-${a.id}`}
-                        href={`/artist/${a.id}`}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          openArtist(a);
-                        }}
-                        className="hover:text-amber-300 transition-colors"
-                      >
-                        {a.name}
-                      </a>
-                    ))}
-                  </nav>
-
-                  {/* Row 1: Legal & Information Links (Fully responsive: centered & wrapped on mobile, neat row on desktop) */}
-                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 sm:gap-x-4 gap-y-1.5 text-white/45">
-                    <a
-                      href="/about"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        openLegalModal('about');
-                      }}
-                      className="hover:text-amber-300 transition-colors cursor-pointer"
-                    >
-                      About VybZ
-                    </a>
-                    <span className="text-white/20 hidden sm:inline">•</span>
-                    <a
-                      href="/faq"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        openLegalModal('faq');
-                      }}
-                      className="hover:text-amber-300 transition-colors cursor-pointer"
-                    >
-                      FAQ & Devices
-                    </a>
-                    <span className="text-white/20 hidden sm:inline">•</span>
-                    <a
-                      href="/privacy"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        openLegalModal('privacy');
-                      }}
-                      className="hover:text-amber-300 transition-colors cursor-pointer"
-                    >
-                      Privacy Policy
-                    </a>
-                    <span className="text-white/20 hidden sm:inline">•</span>
-                    <a
-                      href="/terms"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        openLegalModal('terms');
-                      }}
-                      className="hover:text-amber-300 transition-colors cursor-pointer"
-                    >
-                      Terms of Service
-                    </a>
-                    <span className="text-white/20 hidden sm:inline">•</span>
-                    <a
-                      href="/dmca"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        openLegalModal('disclaimer');
-                      }}
-                      className="hover:text-amber-300 transition-colors cursor-pointer"
-                    >
-                      DMCA & Disclaimer
-                    </a>
-                  </div>
-
-                  {/* Row 2: Copyright & Badges */}
-                  <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
-                    <p>© 2026 VybZ Music • Official India Audio Hub • https://vybzmusic.online</p>
-                    <div className="flex items-center gap-3">
-                      <span>Crafted for Indian Music Lovers ❤️</span>
-                      <span>•</span>
-                      <span>No Ads</span>
-                      <span>•</span>
+                  <p className="text-xs text-white/55 leading-relaxed">
+                    Free, ad-free music for every mood.
+                  </p>
+                  <div className="flex flex-wrap gap-2 pt-0.5">
+                    {!isNativeApp && (
                       <a
                         href="/download"
                         onClick={(e) => {
@@ -4178,14 +4006,153 @@ export default function UniqueIndianPlayer({
                           setIsDownloadPage(true);
                           navigateTo('/download');
                         }}
-                        className="hover:text-amber-300 underline transition-colors"
+                        className="inline-block inline-flex items-center gap-1.5 rounded-lg border border-amber-400/35 bg-amber-400/15 px-3 py-1.5 text-xs font-semibold text-amber-300 hover:bg-amber-400/25 active:scale-95 transition-all"
                       >
-                        Android APK (v3.5.2)
+                        <Download size={13} />
+                        <span>Android APK</span>
                       </a>
-                    </div>
+                    )}
+                    <button
+                      type="button"
+                      onClick={isNativeApp ? () => handleShareTrack() : handleInstallClick}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/85 hover:border-amber-400/40 hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
+                    >
+                      {isNativeApp ? <Share2 size={13} className="text-amber-400" /> : <Download size={13} className="text-amber-400" />}
+                      <span>{isNativeApp ? 'Share VybZ App' : 'Install Web App'}</span>
+                    </button>
                   </div>
                 </div>
-              </footer>
+
+                {/* Column 2: Discover */}
+                <div className="space-y-2.5">
+                  <h3 className="font-mono text-[11px] uppercase tracking-wider text-white font-bold">
+                    Discover
+                  </h3>
+                  <ul className="space-y-1.5 text-xs text-white/60">
+                    {[
+                      { label: 'Top 25 Hits', path: '/top-25', onClick: () => handleSelectCategory('trending') },
+                      { label: 'Popular Artists', path: '/artists', onClick: () => handleSelectCategory('artists') },
+                      { label: 'Romantic Songs', path: '/moods/romance', onClick: () => { handleSelectCategory('all'); selectMoodAndSyncUrl('romance'); } },
+                      { label: 'Heartbreak Songs', path: '/moods/heartbreak', onClick: () => { handleSelectCategory('all'); selectMoodAndSyncUrl('heartbreak'); } },
+                      { label: 'Lo-Fi & Chill', path: '/moods/lofi', onClick: () => { handleSelectCategory('all'); selectMoodAndSyncUrl('lofi'); } },
+                      { label: '90s Classics', path: '/moods/90s', onClick: () => { handleSelectCategory('all'); selectMoodAndSyncUrl('retro_90s'); } },
+                      { label: 'Explore All Moods →', path: '/', onClick: () => { handleSelectCategory('all'); selectMoodAndSyncUrl('all'); } },
+                    ].map((item) => (
+                      <li key={item.label}>
+                        <a
+                          href={item.path}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            item.onClick();
+                          }}
+                          className="inline-block py-0.5 hover:text-amber-300 transition-colors"
+                        >
+                          {item.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Column 3: Vibe Stations */}
+                <div className="space-y-2.5">
+                  <h3 className="font-mono text-[11px] uppercase tracking-wider text-white font-bold">
+                    Vibe Stations
+                  </h3>
+                  <ul className="space-y-1.5 text-xs text-white/60">
+                    {[
+                      { label: 'Chai Tapri', slug: 'chai-tapri' },
+                      { label: 'Hostel Ki Raat', slug: 'hostel-ki-raat' },
+                      { label: 'Train Ki Khidki', slug: 'train-ki-khidki' },
+                      { label: 'Monsoon Baarish', slug: 'monsoon-baarish' },
+                      { label: 'Deluxe Salon', slug: 'deluxe-salon' },
+                    ].map((v) => {
+                      const worldObj = findWorldBySlug(v.slug);
+                      return (
+                        <li key={v.slug}>
+                          <a
+                            href={`/vibes/${v.slug}`}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              if (worldObj) handlePlayVibeStation(worldObj, false);
+                            }}
+                            className="inline-block py-0.5 hover:text-amber-300 transition-colors"
+                          >
+                            {v.label}
+                          </a>
+                        </li>
+                      );
+                    })}
+                    <li>
+                      <a
+                        href="/vibes"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleSelectCategory('vibes');
+                        }}
+                        className="inline-block py-0.5 font-semibold text-amber-300/90 hover:text-amber-300 transition-colors"
+                      >
+                        Explore All Vibes →
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+
+                {/* Column 4: Company & Support */}
+                <div className="space-y-2.5">
+                  <h3 className="font-mono text-[11px] uppercase tracking-wider text-white font-bold">
+                    Company &amp; Support
+                  </h3>
+                  <ul className="space-y-1.5 text-xs text-white/60">
+                    <li>
+                      <a href="/about" onClick={(e) => { e.preventDefault(); openLegalModal('about'); }} className="inline-block py-0.5 hover:text-amber-300 transition-colors">
+                        About Us
+                      </a>
+                    </li>
+                    <li>
+                      <a href="mailto:vybzmusic7@gmail.com" className="inline-block py-0.5 hover:text-amber-300 transition-colors">
+                        Contact Us
+                      </a>
+                    </li>
+                    <li>
+                      <a href="/faq" onClick={(e) => { e.preventDefault(); openLegalModal('faq'); }} className="inline-block py-0.5 hover:text-amber-300 transition-colors">
+                        FAQ
+                      </a>
+                    </li>
+                    <li>
+                      <a href="/privacy" onClick={(e) => { e.preventDefault(); openLegalModal('privacy'); }} className="inline-block py-0.5 hover:text-amber-300 transition-colors">
+                        Privacy Policy
+                      </a>
+                    </li>
+                    <li>
+                      <a href="/terms" onClick={(e) => { e.preventDefault(); openLegalModal('terms'); }} className="inline-block py-0.5 hover:text-amber-300 transition-colors">
+                        Terms of Service
+                      </a>
+                    </li>
+                    <li>
+                      <a href="/dmca" onClick={(e) => { e.preventDefault(); openLegalModal('disclaimer'); }} className="inline-block py-0.5 hover:text-amber-300 transition-colors">
+                        DMCA &amp; Disclaimer
+                      </a>
+                    </li>
+                    <li>
+                      <a href="mailto:vybzmusic7@gmail.com?subject=Problem%20Report%20-%20VybZ%20Music" className="inline-block py-0.5 hover:text-amber-300 transition-colors">
+                        Report a Problem
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <div className="border-t border-white/10 pt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/45 text-center sm:text-left">
+                <p>© 2026 VybZ Music. All rights reserved.</p>
+                <p className="inline-flex items-center gap-1.5">
+                  <span>Made with</span>
+                  <Heart size={12} className="text-rose-500 fill-rose-500" />
+                  <span>in India</span>
+                </p>
+                <p>100% Free • Ad-Free • No Login Required</p>
+              </div>
+            </footer>
           </div>
         </main>
       </div>
